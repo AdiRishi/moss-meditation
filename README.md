@@ -45,52 +45,45 @@ The complete foundation lives in the repository:
 
 ## Engineering
 
-Moss is a TypeScript monorepo scaffold whose current product is built for iOS and Android. The app uses Expo and React Native, keeps preferences and practice history in on-device SQLite, and does not require an account or server connection.
+Moss is a TypeScript monorepo built on [expo-uniwind-starter](https://github.com/AdiRishi/expo-uniwind-starter). The app targets iOS and Android, keeps preferences and practice history in on-device SQLite, and needs no account or server connection.
 
-| Layer     | Technology                                          |
-| --------- | --------------------------------------------------- |
-| App       | Expo 57, React Native 0.86, React 19, Expo Router   |
-| Interface | HeroUI Native, Uniwind, Tailwind CSS v4, Reanimated |
-| Data      | Expo SQLite, Zod, local notifications               |
-| Quality   | Strict TypeScript, Jest, ESLint, Oxfmt              |
-| Workspace | pnpm, Turborepo                                     |
+| Layer     | Technology                                                |
+| --------- | --------------------------------------------------------- |
+| App       | Expo SDK 58, React Native 0.88, React 19.3, Expo Router   |
+| Interface | HeroUI Native, Uniwind, Tailwind CSS v4, Reanimated, Skia |
+| Data      | Expo SQLite, Zod, local notifications                     |
+| Quality   | Strict TypeScript, Jest, e2e device tests, Oxlint, Oxfmt  |
+| Workspace | pnpm catalogs, Turborepo                                  |
 
 ## Quick start
 
-You will need the Node.js version in [`.node-version`](./.node-version), pnpm 11, and Xcode or Android Studio for native development.
+You need the Node.js version in [`.node-version`](./.node-version), the pnpm version in `package.json`, and Xcode or Android Studio.
 
 ```bash
 git clone https://github.com/AdiRishi/moss-meditation.git
 cd moss-meditation
-pnpm install
+pnpm bootstrap
+pnpm ios          # or: pnpm android
 ```
 
-Generate the native projects when needed and start the app:
-
-```bash
-pnpm run prebuild
-pnpm ios
-
-# Or:
-pnpm android
-```
+`pnpm ios` builds the development variant, which installs beside the store app as "Moss (Dev)".
 
 ## Everyday commands
 
 | Command                          | Purpose                                        |
 | -------------------------------- | ---------------------------------------------- |
-| `pnpm run compile`               | Compile shared internal packages through Turbo |
-| `pnpm run check`                 | Run lint, formatting checks, and TypeScript    |
-| `pnpm run test`                  | Run workspace tests through Turbo              |
-| `pnpm run docs:dev`              | Start the public Blume site locally            |
-| `pnpm run docs:build`            | Build the public Blume site                    |
-| `pnpm run format`                | Format the repository with Oxfmt               |
-| `pnpm run prebuild`              | Regenerate the native iOS and Android projects |
+| `pnpm check`                     | Run lint, TypeScript, and formatting checks    |
+| `pnpm test`                      | Run unit and integration tests through Turbo   |
+| `pnpm test:e2e:ios`              | Run device E2E tests on an iOS simulator       |
+| `pnpm fix`                       | Apply lint fixes and format with Oxfmt         |
+| `pnpm build`                     | Build the public Blume site                    |
+| `pnpm docs:dev`                  | Start the public Blume site locally            |
+| `pnpm prebuild`                  | Regenerate the native iOS and Android projects |
 | `pnpm release:prepare --dry-run` | Preview the next version and release notes     |
 
 ## Releasing iOS
 
-Moss uses an annotated `v*` tag and `RELEASE_NOTES.md` as its release history. The interactive release command analyzes commits since the latest tag, recommends the smallest safe semantic version bump, generates user-facing notes, synchronizes the root package, mobile package, and Expo app versions, runs repository checks, and creates the release commit and tag.
+Moss uses an annotated `v*` tag and `RELEASE_NOTES.md` as its release history. The interactive release command analyzes commits since the latest tag, recommends the smallest safe semantic version bump, generates user-facing notes, synchronizes the root and mobile package versions, which `app.config.ts` reads, runs repository checks, and creates the release commit and tag.
 
 Prepare and review a release from a clean `main` branch:
 
@@ -114,9 +107,11 @@ Pushing the release commit triggers the EAS workflow in `apps/mobile/.eas/workfl
 ## Repository guide
 
 ```text
-apps/mobile/     Expo app, routes, screens, and interface components
-apps/docs/       Public website and documentation built with Blume
-docs/            Product vision, design system, and architecture decisions
+apps/mobile/                 Expo app, routes, screens, and interface components
+apps/docs/                   Public website and documentation built with Blume
+scripts/                     Release tooling and worktree setup
+packages/typescript-config/  Shared strict TypeScript config
+docs/                        Product vision, design system, and architecture decisions
 ```
 
 Architecture and workflow decisions are recorded in [`docs/adr`](./docs/adr/README.md). The local simulator validation workflow is documented in [`docs/agents/local-validation.md`](./docs/agents/local-validation.md).

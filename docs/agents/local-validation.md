@@ -1,55 +1,38 @@
-# Local App Validation
+# Local app validation
 
-Use the Build iOS Apps plugin for iOS validation, preferring its simulator-browser workflow for visual and interactive checks. Use the repository's `serve-sim` skill as the auxiliary CLI reference, and reach for other plugin workflows only when the browser mirror cannot answer the validation question.
+Moss is a local-only app. Its preferences, active session, and practice history live in on-device SQLite, so validation needs no server process.
 
-The Codex environment at `.codex/environments/environment.toml` owns dependency installation and native prebuild work for new worktrees.
+## Start the app
 
-Moss is a local-only app. Its preferences, active session, and practice history are persisted on the device with SQLite, so validation does not require any server process.
-
-Metro needs access to host file watchers and port `8081`, while the native build needs access to Simulator services. In Codex, run the iOS command with scoped host escalation rather than starting it in the filesystem sandbox.
-
-Before starting, make sure no stale development server is listening on port `8081`. Confirm that any listener belongs to this repository and is not owned by another task, then stop it gracefully. For example:
+Make sure no stale development server holds port `8081`. Confirm that any listener belongs to this repository and to no other task before you stop it:
 
 ```sh
 lsof -nP -iTCP:8081 -sTCP:LISTEN
 kill <pid>
 ```
 
-Start the iOS app with scoped host escalation:
+Then build and launch the development variant (`com.arsoftware.moss.dev`):
 
 ```sh
-pnpm ios
+pnpm ios      # or: pnpm android
 ```
 
-`pnpm ios` starts the Expo development server on port `8081`, builds the native app, and launches it in Simulator. Use Build iOS Apps for the simulator validation workflow after launch.
+In another checkout, pass a free Metro port through `RCT_METRO_PORT`.
 
-SQLite state survives app relaunches. Include a terminated-app relaunch when validating onboarding, preferences, session recovery, or progress. Use the in-app reset control when a test needs true first-run state instead of treating Metro or Simulator restarts as data resets.
+## Drive the simulator
 
-Before the first `serve-sim` invocation in a validation session, run its prerequisite check:
+In T3 Code, open the simulator with the device tools and drive it through the `agent-device` command that `device_open` returns. Elsewhere, use the `e2e` skill to drive the running app over the e2e MCP server.
 
-```sh
-./.agents/skills/serve-sim/scripts/check-prereqs.sh
-```
+SQLite state survives app relaunches. Include a terminated-app relaunch when you validate onboarding, preferences, session recovery, or progress. Use the in-app reset control, or `app.clearState()` in an E2E test, when you need a true first run. Restarting Metro or the simulator does not reset data.
 
-When the simulator browser mirror remains on `Connecting...`, allow the device-scoped `serve-sim` helper time to initialize and refresh the existing browser page. A few refreshes after the helper reports that framebuffer capture is ready usually reconnect the stream; do not open duplicate tabs. Only treat the mirror as ready after a real simulator frame is visible.
+Turn deterministic checks into `.e2e.ts` tests under `apps/mobile/test/e2e/`, and run them with `pnpm test:e2e:ios` or `pnpm test:e2e:android`.
 
 ## Cleanup
 
-Before the final response, stop Metro, app/log sessions, and the simulator mirror started for the validation unless the user explicitly asked to leave them running. Stop the long-running terminal sessions gracefully and wait for them to exit.
+Before you finish, stop the Metro server and the simulator sessions you started unless the user asked to keep them running. Then confirm that port `8081` is clear of processes you started:
 
-Stop only the device-scoped simulator stream started for this validation:
-
-```bash
-pnpm --filter @repo/mobile exec serve-sim --list
-pnpm --filter @repo/mobile exec serve-sim --kill <simulator-udid>
-```
-
-Run `pnpm --filter @repo/mobile exec serve-sim --list` again and confirm that it no longer lists the simulator used for this validation. Other device-scoped streams may belong to another task and must be left running. Never use an unscoped `serve-sim --kill`.
-
-After stopping Metro, verify its standard port is clear:
-
-```bash
+```sh
 lsof -iTCP:8081 -sTCP:LISTEN -n -P || true
 ```
 
-The command should print no listening process for Metro instances you started. If the port is still occupied by a process you started, stop it gracefully and check again. Do not stop a pre-existing process or a process owned by another task.
+Do not stop a process that was already running or that belongs to another task.
