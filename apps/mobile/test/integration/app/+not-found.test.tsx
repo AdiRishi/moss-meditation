@@ -1,8 +1,9 @@
 import { fireEvent } from "@testing-library/react-native";
-import { renderWithTestProviders } from "../../helpers/render-with-test-providers";
 import { useRouter } from "expo-router";
 
 import NotFoundScreen from "@/app/+not-found";
+
+import { renderWithTestProviders } from "../../helpers/render-with-test-providers";
 
 const mockRouter = {
   replace: jest.fn(),

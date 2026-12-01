@@ -1,8 +1,9 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
-import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
-import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
 import { CompletionSoundScreen } from "@/screens/completion-sound-screen";
+
+import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
+import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
 const mockBack = jest.fn();
 const mockPlay = jest.fn(async () => undefined);

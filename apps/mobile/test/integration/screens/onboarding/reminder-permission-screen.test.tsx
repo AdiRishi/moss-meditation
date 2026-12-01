@@ -1,11 +1,12 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
+
+import { ReminderPermissionScreen } from "@/screens/onboarding/reminder-permission-screen";
+
 import {
   createNotifications,
   notificationPermission,
   renderMeditationScreen,
 } from "../../../helpers/render-meditation-screen";
-
-import { ReminderPermissionScreen } from "@/screens/onboarding/reminder-permission-screen";
 
 const mockReplace = jest.fn();
 

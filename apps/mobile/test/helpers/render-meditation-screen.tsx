@@ -1,5 +1,4 @@
 import { render } from "@testing-library/react-native";
-import { InMemoryMeditationStore } from "./in-memory-meditation-store";
 import type { ReactElement } from "react";
 import { type Metrics, SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -12,6 +11,8 @@ import type {
   NotificationPermissionRequest,
   SessionCompletionNotification,
 } from "@/services/local-notifications";
+
+import { InMemoryMeditationStore } from "./in-memory-meditation-store";
 
 const SAFE_AREA_METRICS: Metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },

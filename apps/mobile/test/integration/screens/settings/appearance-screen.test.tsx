@@ -1,7 +1,8 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
-import { renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 
 import { AppearanceScreen } from "@/screens/appearance-screen";
+
+import { renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn() }),

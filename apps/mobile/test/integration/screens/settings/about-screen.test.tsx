@@ -1,6 +1,6 @@
-import { renderWithSafeArea } from "../../../helpers/render-meditation-screen";
-
 import { AboutScreen } from "@/screens/about-screen";
+
+import { renderWithSafeArea } from "../../../helpers/render-meditation-screen";
 
 jest.mock("expo-application", () => ({
   nativeApplicationVersion: "9.9.9",

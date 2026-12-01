@@ -1,10 +1,11 @@
 import { act, waitFor } from "@testing-library/react-native";
-import { notificationPermission, renderWithSafeArea } from "../../helpers/render-meditation-screen";
 import { AppState } from "react-native";
 
 import { DEFAULT_PREFERENCES, type ActiveSession, type CompletedSession } from "@/domain/meditation";
 import { useMeditation } from "@/providers/meditation-provider";
 import { MeditationScreen } from "@/screens/meditation-screen";
+
+import { notificationPermission, renderWithSafeArea } from "../../helpers/render-meditation-screen";
 
 const mockReplace = jest.fn();
 const mockRedirect = jest.fn((_props: { href: unknown }) => null);

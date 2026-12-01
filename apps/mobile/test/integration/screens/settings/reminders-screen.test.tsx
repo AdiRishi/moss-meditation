@@ -1,13 +1,14 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
+
+import { DEFAULT_PREFERENCES } from "@/domain/meditation";
+import { RemindersScreen } from "@/screens/reminders-screen";
+
 import { InMemoryMeditationStore } from "../../../helpers/in-memory-meditation-store";
 import {
   createNotifications,
   notificationPermission,
   renderMeditationScreen,
 } from "../../../helpers/render-meditation-screen";
-
-import { DEFAULT_PREFERENCES } from "@/domain/meditation";
-import { RemindersScreen } from "@/screens/reminders-screen";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn() }),
@@ -25,9 +26,12 @@ jest.mock("@react-native-community/datetimepicker", () => {
 describe("<RemindersScreen />", () => {
   it("requests permission once and schedules the saved reminder choices", async () => {
     const notifications = createNotifications("undetermined");
-    const { findByText, getByLabelText, getByTestId, getByText, store } = await renderMeditationScreen(<RemindersScreen />, {
-      notifications,
-    });
+    const { findByText, getByLabelText, getByTestId, getByText, store } = await renderMeditationScreen(
+      <RemindersScreen />,
+      {
+        notifications,
+      },
+    );
 
     await findByText("Reminder timing");
     await fireEvent(getByLabelText("Practice reminders"), "valueChange", true);
@@ -114,6 +118,8 @@ describe("<RemindersScreen />", () => {
     await fireEvent.press(getByText("Save"));
 
     expect(await findByText("Saved")).toBeOnTheScreen();
-    expect(getByText("Notification sounds are off in your device settings, so session endings will be silent.")).toBeOnTheScreen();
+    expect(
+      getByText("Notification sounds are off in your device settings, so session endings will be silent."),
+    ).toBeOnTheScreen();
   });
 });

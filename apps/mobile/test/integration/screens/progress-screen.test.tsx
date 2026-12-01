@@ -1,9 +1,10 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
-import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
-import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
 import type { CompletedSession } from "@/domain/meditation";
 import { ProgressScreen } from "@/screens/progress-screen";
+
+import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
+import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
 const mockPush = jest.fn();
 const JULY_BREAKDOWN_LABEL = /^Minutes by week\. (.+) 1–7, 0 minutes; \1 8–14, 15 minutes; \1 15–17, 15 minutes$/;

@@ -48,7 +48,9 @@ export function LaunchScreen() {
     return (
       <StandardView className="flex-1 items-center justify-center bg-background">
         <Animated.View
-          entering={FadeIn.duration(durations.entranceSlow).easing(easings.enter).reduceMotion(motionUnless(reducedMotion))}
+          entering={FadeIn.duration(durations.entranceSlow)
+            .easing(easings.enter)
+            .reduceMotion(motionUnless(reducedMotion))}
           exiting={FadeOut.duration(durations.crossfade).easing(easings.exit).reduceMotion(motionUnless(reducedMotion))}
           className="items-center gap-5"
         >

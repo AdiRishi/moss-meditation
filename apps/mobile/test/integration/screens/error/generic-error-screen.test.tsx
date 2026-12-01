@@ -1,7 +1,8 @@
 import { fireEvent } from "@testing-library/react-native";
-import { renderWithTestProviders } from "../../../helpers/render-with-test-providers";
 
 import { GenericErrorScreen } from "@/screens/error/generic-error-screen";
+
+import { renderWithTestProviders } from "../../../helpers/render-with-test-providers";
 
 describe("<GenericErrorScreen />", () => {
   test("shows retry and home actions alongside useful error details", async () => {

@@ -1,7 +1,8 @@
 import { fireEvent } from "@testing-library/react-native";
-import { renderWithSafeArea } from "../../../helpers/render-meditation-screen";
 
 import { SettingsScreen } from "@/screens/settings-screen";
+
+import { renderWithSafeArea } from "../../../helpers/render-meditation-screen";
 
 const mockPush = jest.fn();
 

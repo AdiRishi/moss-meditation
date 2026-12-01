@@ -1,7 +1,8 @@
-import { renderWithTestProviders } from "../../../helpers/render-with-test-providers";
 import { StyleSheet } from "react-native";
 
 import { Typography } from "@/components/ui/typography";
+
+import { renderWithTestProviders } from "../../../helpers/render-with-test-providers";
 
 describe("<Typography />", () => {
   test("applies tabular number styling when requested", async () => {

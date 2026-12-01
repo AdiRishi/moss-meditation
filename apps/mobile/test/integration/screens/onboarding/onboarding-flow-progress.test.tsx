@@ -1,10 +1,11 @@
 import { waitFor } from "@testing-library/react-native";
-import { renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 
 import { OnboardingScheduleScreen } from "@/screens/onboarding/onboarding-schedule-screen";
 import { PracticeGoalScreen } from "@/screens/onboarding/practice-goal-screen";
 import { ReminderPermissionScreen } from "@/screens/onboarding/reminder-permission-screen";
 import { WelcomeScreen } from "@/screens/onboarding/welcome-screen";
+
+import { renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn(), push: jest.fn(), replace: jest.fn() }),

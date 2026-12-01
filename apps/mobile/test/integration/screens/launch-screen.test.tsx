@@ -1,9 +1,10 @@
 import { act } from "@testing-library/react-native";
-import { renderWithSafeArea } from "../../helpers/render-meditation-screen";
 
 import { DEFAULT_PREFERENCES } from "@/domain/meditation";
 import { useMeditation } from "@/providers/meditation-provider";
 import { LaunchScreen } from "@/screens/launch-screen";
+
+import { renderWithSafeArea } from "../../helpers/render-meditation-screen";
 
 const mockRedirect = jest.fn((_props: { href: unknown }) => null);
 

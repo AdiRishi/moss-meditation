@@ -1,7 +1,8 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
-import { createNotifications, renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 
 import { ScheduleScreen } from "@/screens/schedule-screen";
+
+import { createNotifications, renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn() }),
@@ -19,9 +20,12 @@ jest.mock("@react-native-community/datetimepicker", () => {
 describe("<ScheduleScreen />", () => {
   it("saves a changed weekly intention and optional practice times", async () => {
     const notifications = createNotifications();
-    const { findByText, getByLabelText, getByTestId, getByText, store } = await renderMeditationScreen(<ScheduleScreen />, {
-      notifications,
-    });
+    const { findByText, getByLabelText, getByTestId, getByText, store } = await renderMeditationScreen(
+      <ScheduleScreen />,
+      {
+        notifications,
+      },
+    );
 
     await findByText("Practice days");
     await fireEvent.press(getByLabelText("Saturday"));

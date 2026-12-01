@@ -1,5 +1,4 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
 import type { ReactNode } from "react";
 
 import { DEFAULT_PREFERENCES, type ActiveSession } from "@/domain/meditation";
@@ -9,6 +8,8 @@ import type {
   LocalNotifications,
   NotificationPermissionRequest,
 } from "@/services/local-notifications";
+
+import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
 
 const STARTED_AT_MS = new Date(2026, 6, 13, 7, 0).getTime();
 const GRANTED_PERMISSION: LocalNotificationPermission = {

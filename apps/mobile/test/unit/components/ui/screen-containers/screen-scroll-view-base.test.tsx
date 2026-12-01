@@ -1,5 +1,4 @@
 import { fireEvent } from "@testing-library/react-native";
-import { renderWithTestProviders } from "../../../../helpers/render-with-test-providers";
 import { Dimensions, type StyleProp, StyleSheet, Text, type ViewStyle } from "react-native";
 import { type Metrics, SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -7,6 +6,8 @@ import { FormScrollView } from "@/components/ui/screen-containers/form-scroll-vi
 import { ScreenContainerScopeProvider } from "@/components/ui/screen-containers/screen-container-scope";
 import { StandardScrollView } from "@/components/ui/screen-containers/standard-scroll-view";
 import { StickyFooterScrollView } from "@/components/ui/screen-containers/sticky-footer-scroll-view";
+
+import { renderWithTestProviders } from "../../../../helpers/render-with-test-providers";
 
 const WINDOW_HEIGHT = Dimensions.get("window").height;
 

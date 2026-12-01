@@ -1,9 +1,10 @@
 import { fireEvent } from "@testing-library/react-native";
-import { renderWithSafeArea } from "../../helpers/render-meditation-screen";
 import { Text } from "react-native";
 
 import { MeditationDataBoundary } from "@/components/meditation-data-boundary";
 import { useMeditation } from "@/providers/meditation-provider";
+
+import { renderWithSafeArea } from "../../helpers/render-meditation-screen";
 
 jest.mock("@/providers/meditation-provider", () => ({
   useMeditation: jest.fn(),

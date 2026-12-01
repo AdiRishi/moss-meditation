@@ -1,10 +1,11 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
-import { expectedWallClockTime } from "../../helpers/date-time";
-import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
-import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
 import type { CompletedSession } from "@/domain/meditation";
 import { SessionCompleteScreen } from "@/screens/session-complete-screen";
+
+import { expectedWallClockTime } from "../../helpers/date-time";
+import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
+import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
 const mockReplace = jest.fn();
 const mockStop = jest.fn(async () => undefined);

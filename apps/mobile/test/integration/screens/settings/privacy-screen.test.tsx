@@ -1,10 +1,11 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
-import { InMemoryMeditationStore } from "../../../helpers/in-memory-meditation-store";
-import { createNotifications, renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 import { Alert } from "react-native";
 
 import { DEFAULT_PREFERENCES } from "@/domain/meditation";
 import { PrivacyScreen } from "@/screens/privacy-screen";
+
+import { InMemoryMeditationStore } from "../../../helpers/in-memory-meditation-store";
+import { createNotifications, renderMeditationScreen } from "../../../helpers/render-meditation-screen";
 
 const mockReplace = jest.fn();
 

@@ -1,8 +1,9 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
-import { renderWithSafeArea } from "../../../../helpers/render-meditation-screen";
 
 import { AndroidTimePickerControl } from "@/components/screens/onboarding/android-time-picker-control";
 import type { PracticeTime } from "@/domain/meditation";
+
+import { renderWithSafeArea } from "../../../../helpers/render-meditation-screen";
 
 jest.mock("@react-native-community/datetimepicker", () => {
   const React = jest.requireActual<typeof import("react")>("react");

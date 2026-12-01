@@ -1,8 +1,9 @@
 import { act, fireEvent } from "@testing-library/react-native";
-import { renderWithTestProviders } from "../../../helpers/render-with-test-providers";
 import { Alert } from "react-native";
 
 import { LocalDataErrorScreen } from "@/screens/error/local-data-error-screen";
+
+import { renderWithTestProviders } from "../../../helpers/render-with-test-providers";
 
 describe("<LocalDataErrorScreen />", () => {
   afterEach(() => {
