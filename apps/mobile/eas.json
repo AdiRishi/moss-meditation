@@ -5,26 +5,32 @@
   },
   "build": {
     "development": {
-      "node": "24.13.0",
+      "node": "26.13.1",
       "developmentClient": true,
       "distribution": "internal",
       "env": {
+        "APP_VARIANT": "development",
         "EAS_GRADLE_CACHE": "1",
         "EAS_USE_CACHE": "1"
       }
     },
     "preview": {
-      "node": "24.13.0",
+      "node": "26.13.1",
       "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
+        "APP_VARIANT": "preview",
         "EAS_GRADLE_CACHE": "1",
         "EAS_USE_CACHE": "1"
       }
     },
     "production": {
-      "node": "24.13.0",
+      "node": "26.13.1",
       "autoIncrement": true,
       "env": {
+        "APP_VARIANT": "production",
         "EAS_GRADLE_CACHE": "1",
         "EAS_USE_CACHE": "1"
       }

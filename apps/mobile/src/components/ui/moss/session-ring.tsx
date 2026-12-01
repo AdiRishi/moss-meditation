@@ -22,7 +22,7 @@ type SessionRingProps = {
   live?: boolean;
   drawDurationMs?: number;
   arcColor?: string;
-  trackColor?: string;
+  trackColor?: string | undefined;
   children?: React.ReactNode;
 };
 

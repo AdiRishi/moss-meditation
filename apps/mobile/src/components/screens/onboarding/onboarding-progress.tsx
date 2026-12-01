@@ -2,7 +2,7 @@ import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { Typography } from "@/components/ui/typography";
-import { crossfadeIn } from "@/lib/motion";
+import { crossfadeInWhen } from "@/lib/motion";
 
 const TOTAL_SETUP_STEPS = 3;
 
@@ -29,7 +29,7 @@ export function OnboardingProgress({ step }: OnboardingProgressProps) {
           <View key={index} className="h-1 flex-1 overflow-hidden rounded-full bg-separator">
             {index < step ? (
               <Animated.View
-                entering={index === step - 1 ? crossfadeIn : undefined}
+                entering={crossfadeInWhen(index === step - 1)}
                 className="h-full w-full rounded-full bg-accent"
               />
             ) : null}

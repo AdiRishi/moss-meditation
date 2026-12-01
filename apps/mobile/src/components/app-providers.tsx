@@ -1,5 +1,5 @@
 import { deleteDatabaseAsync, SQLiteProvider } from "expo-sqlite";
-import { HeroUINativeConfig, HeroUINativeProvider } from "heroui-native";
+import { type HeroUINativeConfig, HeroUINativeProvider } from "heroui-native";
 import { useState } from "react";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 

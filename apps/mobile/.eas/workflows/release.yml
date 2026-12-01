@@ -2,7 +2,7 @@ name: Build and Submit to Stores
 
 defaults:
   tools:
-    node: 24.13.0
+    node: 26.13.1
 
 on:
   push:

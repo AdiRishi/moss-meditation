@@ -21,7 +21,7 @@ function chartAccessibilityLabel(buckets: ProgressBucket[], mode: ProgressMode) 
 type ProgressChartProps = {
   buckets: ProgressBucket[];
   mode: ProgressMode;
-  onOpenHistory(): void;
+  onOpenHistory: () => void;
 };
 
 export function ProgressChart({ buckets, mode, onOpenHistory }: ProgressChartProps) {

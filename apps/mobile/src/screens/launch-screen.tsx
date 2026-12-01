@@ -5,7 +5,7 @@ import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming
 import { EnsoMark } from "@/components/ui/moss/brand-assets";
 import { StandardView } from "@/components/ui/screen-containers/standard-view";
 import { Typography } from "@/components/ui/typography";
-import { durations, easings } from "@/lib/motion";
+import { durations, easings, motionUnless } from "@/lib/motion";
 import { useMeditation } from "@/providers/meditation-provider";
 
 const ONBOARDING_ROUTES = {
@@ -48,8 +48,10 @@ export function LaunchScreen() {
     return (
       <StandardView className="flex-1 items-center justify-center bg-background">
         <Animated.View
-          entering={reducedMotion ? undefined : FadeIn.duration(durations.entranceSlow).easing(easings.enter)}
-          exiting={reducedMotion ? undefined : FadeOut.duration(durations.crossfade).easing(easings.exit)}
+          entering={FadeIn.duration(durations.entranceSlow)
+            .easing(easings.enter)
+            .reduceMotion(motionUnless(reducedMotion))}
+          exiting={FadeOut.duration(durations.crossfade).easing(easings.exit).reduceMotion(motionUnless(reducedMotion))}
           className="items-center gap-5"
         >
           <Animated.View style={breathStyle}>

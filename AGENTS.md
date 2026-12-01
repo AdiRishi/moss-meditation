@@ -1,59 +1,30 @@
 # AGENTS.md
 
-This file provides guidance to AI agents when working with code in this repository.
+Moss is a local-first meditation app. The pnpm and Turborepo workspace holds the Expo app (`apps/mobile`), the public Blume site (`apps/docs`), the release tooling (`scripts`), and the shared TypeScript config (`packages/typescript-config`). The app keeps all state in on-device SQLite and has no server. Read `docs/adr/0004-keep-the-meditation-runtime-local-to-device.md` before adding anything that talks to a network.
 
-Scoped guidance:
+## Commands and verification
 
-- `apps/mobile/src/components/AGENTS.md` — component organization, HeroUI Native, Uniwind, and safe-area containers.
-- `apps/mobile/src/screens/AGENTS.md` — screen and route composition rules.
+- `package.json` scripts are the source of truth. Run `pnpm ios` / `pnpm android` (CNG `expo run:*`) or `pnpm dev` (`expo start`) for the app, `pnpm prebuild` for `expo prebuild --clean`, and `pnpm docs:dev` for the site. In a new git worktree, run `pnpm bootstrap` first.
+- Put tests in `apps/mobile/test/unit/`, `test/integration/`, or `test/e2e/`, never colocated in `src/`. Read `docs/adr/0005-layered-test-organization.md` and `docs/adr/0002-use-scenario-explicit-test-builders.md` before adding or changing tests.
+- Run `pnpm check` and `pnpm test` from the root before finishing a task, and fix every failure. Use `pnpm test:e2e:ios` or `pnpm test:e2e:android` for device E2E tests.
+- When validating the app on a simulator, follow `docs/agents/local-validation.md`.
 
-Repository knowledge:
+## Read before changing
 
-- When validating the iOS app, follow `docs/agents/local-validation.md`. It defines the project-specific workflow around the Build iOS Apps plugin and the `serve-sim` skill.
-- `docs/adr/` — durable architecture and workflow decisions, including test layout and test-data builders.
-
-## Commands
-
-`package.json` scripts are the source of truth. Common workflows:
-
-```bash
-pnpm install              # Install workspace dependencies
-
-pnpm run compile          # Compile shared internal packages through Turbo
-pnpm run check            # Turbo lint + Oxfmt check + Turbo TypeScript
-pnpm run lint             # Run workspace lint tasks through Turbo
-pnpm run lint:app         # Run the Expo app lint task through Turbo
-pnpm run test             # Run workspace tests through Turbo
-pnpm run test:app         # Run the Expo app tests through Turbo
-pnpm run typecheck        # Run workspace TypeScript tasks through Turbo
-pnpm run format           # Oxfmt write
-
-pnpm ios                  # Build and start the iOS app / simulator
-pnpm android              # Start the Android app server / emulator
-
-pnpm run prebuild         # Regenerate native projects
-```
+- `apps/mobile`: read `apps/mobile/AGENTS.md`.
+- Releases: `pnpm release:prepare` drives `scripts/release`. The app version lives in the root and mobile `package.json` files, and `app.config.ts` reads it from there.
+- Architecture and workflow decisions: read `docs/adr/`.
+- Product and design intent: `docs/VISION.md`, `docs/PRODUCT.md`, and `docs/design/`.
+- `turbo.json` or Turbo commands: read `node_modules/turbo/docs/README.md`.
 
 ## Maintainability
 
-Long term maintainability is a core priority. If you add new functionality, first check if there is shared logic that can be extracted to a separate module. Duplicate logic across multiple files is a code smell and should be avoided. Don't be afraid to change existing code. Don't take shortcuts by just adding local logic to solve a problem.
+Before adding behavior, look for shared logic that belongs in an existing module. Change existing code when the design calls for it instead of adding caller-specific workarounds.
 
 ## Tests
 
-Write high-signal tests that protect durable behavior. Prefer integration-style tests through a module's public interface, using real in-process collaborators and realistic fixtures; replace only true external seams with controlled adapters. A test should describe an outcome a caller or user cares about, protect an important invariant or failure/recovery path, and remain valid after an internal refactor.
+Write tests that protect durable behavior through a module's public interface, with real in-process collaborators and realistic fixtures. Replace only true external seams, such as native modules, with controlled adapters. Do not add tests that record the implementation journey, assert on private helpers or call order, or recompute expectations with the implementation's own logic.
 
-Do not add tests merely to record the implementation journey. Avoid old-versus-new comparisons, tests for transient scaffolding, assertions about private helpers or internal call order, mock call-count tests, and expectations recomputed with the same logic as the implementation. When behavior changes, update or remove tests for obsolete contracts instead of preserving both histories. Before adding a test, be able to name the durable regression it would catch. Keep each test focused on one logical behavior and use independently known expected values.
+## Commits
 
-## Commit Discipline
-
-Commit throughout development at meaningful, reviewable checkpoints instead of waiting until the end. Use focused messages that describe the behavior or architectural change, keep unrelated work in separate commits, and avoid vague checkpoint or catch-all commits. Order commits so the history tells the implementation story: each commit should be coherent on its own, and the sequence should make the motivation, foundations, behavior changes, and validation easy for a reviewer to follow.
-
-## Architecture
-
-This is a pnpm/Turbo workspace whose active product workspace is an Expo SDK 57 / React Native 0.86 / React 19 app using Expo Router, Uniwind, HeroUI Native, SQLite, and Zod. Its product runtime is fully local to the device. The `packages/*` and `servers/*` workspace globs are retained as intentional scaffolding for future workspaces backed by a concrete product need.
-
-The mobile state path is:
-
-```text
-Expo screen -> meditation provider -> SQLite store -> on-device database
-```
+Commit at reviewable checkpoints with messages that describe the behavior or design change. Keep unrelated work in separate commits, and order them so the history explains the change.

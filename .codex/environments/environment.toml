@@ -2,16 +2,15 @@ version = 1
 name = "moss-meditation"
 
 [setup]
-script = """
-set -euo pipefail
-
-corepack enable pnpm
-pnpm install --frozen-lockfile
-pnpm run prebuild
-"""
+script = "pnpm bootstrap"
 
 [[actions]]
-name = "Run IOS"
+name = "Dev"
+icon = "run"
+command = "pnpm dev"
+
+[[actions]]
+name = "Run iOS"
 icon = "run"
 command = "pnpm ios"
 
@@ -23,19 +22,14 @@ command = "pnpm android"
 [[actions]]
 name = "Docs"
 icon = "run"
-command = "pnpm run docs:dev"
+command = "pnpm docs:dev"
 
 [[actions]]
 name = "Check"
-icon = "tool"
-command = "pnpm run check"
+icon = "test"
+command = "pnpm check"
 
 [[actions]]
 name = "Test"
 icon = "test"
 command = "pnpm test"
-
-[[actions]]
-name = "Typecheck"
-icon = "check"
-command = "pnpm typecheck"

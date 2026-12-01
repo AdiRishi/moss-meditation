@@ -1,6 +1,13 @@
 import { useThemeColor } from "heroui-native";
 import type { Ref } from "react";
-import { ScrollView, type ScrollViewProps, type StyleProp, View, type ViewStyle } from "react-native";
+import {
+  ScrollView,
+  type ScrollViewInstance,
+  type ScrollViewProps,
+  type StyleProp,
+  View,
+  type ViewStyle,
+} from "react-native";
 import { type VariantProps, tv } from "tailwind-variants";
 
 import { useScreenContainerScrollInsets, useScreenContainerViewportMinHeight } from "./use-screen-container-insets";
@@ -13,7 +20,7 @@ export type ScreenScrollViewBaseProps = ScrollViewProps &
   VariantProps<typeof screenScrollViewVariants> & {
     containerStyle?: StyleProp<ViewStyle>;
     edgeToEdge?: boolean;
-    ref?: Ref<ScrollView>;
+    ref?: Ref<ScrollViewInstance>;
   };
 
 export function ScreenScrollViewBase({
@@ -22,7 +29,6 @@ export function ScreenScrollViewBase({
   className,
   containerStyle,
   contentInsetAdjustmentBehavior,
-  contentContainerClassName,
   contentContainerStyle,
   edgeToEdge,
   ref,
@@ -41,7 +47,6 @@ export function ScreenScrollViewBase({
         ref={ref}
         automaticallyAdjustsScrollIndicatorInsets={automaticallyAdjustsScrollIndicatorInsets ?? !edgeToEdge}
         className={screenScrollViewVariants({ class: className })}
-        contentContainerClassName={contentContainerClassName}
         contentContainerStyle={[
           viewportMinHeight !== null ? { minHeight: viewportMinHeight } : null,
           contentContainerStyle,

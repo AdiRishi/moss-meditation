@@ -1,37 +1,45 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"],
-  "globalEnv": ["CI", "NODE_ENV"],
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "globalDependencies": [".node-version", "pnpm-workspace.yaml"],
+  "globalEnv": ["NODE_ENV", "TZ"],
+  // Tools read `CI` to turn off prompts and watch modes. Passing it through
+  // without hashing it lets CI and local runs share cache entries.
+  "globalPassThroughEnv": ["CI"],
+  "remoteCache": {
+    "apiUrl": "https://turbo-cache.adishwar-rishi.com",
+    "teamId": "team_moss_meditation",
+    "signature": true
+  },
   "tasks": {
-    "compile": {
-      "dependsOn": ["^compile"],
-      "outputs": ["dist/**"]
+    // Internal packages ship TypeScript source with no build step, so each
+    // consumer compiles them directly. Depending on `transit` (which has no
+    // script) adds dependency source files to a task's hash without serializing
+    // tasks across packages.
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "typegen": {
+      "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^compile"],
+      "dependsOn": ["transit", "typegen"],
       "outputs": []
     },
     "lint": {
-      "dependsOn": ["^compile"],
+      "dependsOn": ["transit", "typegen"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"],
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^compile"],
-      "env": ["LANG", "LC_ALL", "TZ"],
-      "outputs": ["coverage/**"]
-    },
-    "build": {
-      "dependsOn": ["^compile"],
-      "outputs": ["dist/**", ".output/**"]
-    },
-    "test:typecheck": {
-      "dependsOn": ["^compile"],
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": []
     },
-    "dev": {
-      "cache": false,
-      "persistent": true,
-      "dependsOn": ["^compile"]
+    "build": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": []
     }
   }
 }

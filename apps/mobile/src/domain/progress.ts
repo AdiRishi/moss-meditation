@@ -113,11 +113,11 @@ export function buildProgressSummary(
   const buckets: ProgressBucket[] = [];
 
   if (mode === "week") {
-    for (let index = 0; index < 7; index += 1) {
+    for (const [index, label] of WEEKDAY_LABELS.entries()) {
       const dateKey = toLocalDateKey(addLocalDays(startMs, index));
       const minutes = totals.get(dateKey) ?? 0;
       buckets.push({
-        label: WEEKDAY_LABELS[index],
+        label,
         minutes,
         completed: completedDates.has(dateKey),
         dateKey,

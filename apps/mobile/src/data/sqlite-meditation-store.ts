@@ -91,8 +91,11 @@ function mapCompletedSession(row: CompletedSessionRow) {
 
 export class SQLiteMeditationStore implements MeditationStore {
   private readonly writeQueue = new SerialTaskQueue();
+  private readonly db: SQLiteDatabase;
 
-  constructor(private readonly db: SQLiteDatabase) {}
+  constructor(db: SQLiteDatabase) {
+    this.db = db;
+  }
 
   async loadPreferences() {
     const row = await this.db.getFirstAsync<{ value: string }>("SELECT value FROM preferences WHERE singleton_id = 1");
