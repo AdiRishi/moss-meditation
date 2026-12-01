@@ -1,3 +1,15 @@
+import assetPlugin from "expo-asset/plugin";
+import audioPlugin from "expo-audio/plugin";
+import buildPropertiesPlugin from "expo-build-properties/plugin";
+import devClientPlugin from "expo-dev-client/plugin";
+import fontPlugin from "expo-font/plugin";
+import imagePlugin from "expo-image/plugin";
+import navigationBarPlugin from "expo-navigation-bar/plugin";
+import notificationsPlugin from "expo-notifications/plugin";
+import routerPlugin from "expo-router/plugin";
+import splashScreenPlugin from "expo-splash-screen/plugin";
+import sqlitePlugin from "expo-sqlite/plugin";
+import statusBarPlugin from "expo-status-bar/plugin";
 import type { ExpoConfig } from "expo/config";
 
 import packageJson from "./package.json";
@@ -45,6 +57,15 @@ export default (): ExpoConfig => ({
       // before every TestFlight build can be distributed.
       ITSAppUsesNonExemptEncryption: false,
     },
+    privacyManifests: {
+      // React Native reads and writes UserDefaults, which Apple requires apps to declare.
+      NSPrivacyAccessedAPITypes: [
+        {
+          NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults",
+          NSPrivacyAccessedAPITypeReasons: ["CA92.1"],
+        },
+      ],
+    },
   },
   android: {
     package: bundleIdentifier,
@@ -60,84 +81,69 @@ export default (): ExpoConfig => ({
     permissions: ["android.permission.MODIFY_AUDIO_SETTINGS", "android.permission.SCHEDULE_EXACT_ALARM"],
   },
   plugins: [
-    "expo-router",
-    [
-      "expo-splash-screen",
-      {
-        backgroundColor: "#F5F2EB",
-        image: "./assets/images/splash-icon.png",
-        imageWidth: 104,
-        dark: {
-          backgroundColor: "#1E2326",
-          image: "./assets/images/splash-icon-dark.png",
-        },
+    routerPlugin(),
+    splashScreenPlugin({
+      backgroundColor: "#F5F2EB",
+      image: "./assets/images/splash-icon.png",
+      imageWidth: 104,
+      dark: {
+        backgroundColor: "#1E2326",
+        image: "./assets/images/splash-icon-dark.png",
       },
-    ],
+    }),
     // The floating tools button covers on-screen controls. The dev menu still
     // opens with a shake, Ctrl+D, or "m" in the Metro terminal.
-    ["expo-dev-client", { toolsButton: false }],
-    [
-      "expo-build-properties",
-      {
-        android: { usePrecompiledHeaders: true },
-        ios: { useFrameworks: "static", usePrecompiledModules: true },
+    devClientPlugin({ toolsButton: false }),
+    buildPropertiesPlugin({
+      android: { usePrecompiledHeaders: true },
+      ios: { useFrameworks: "static", usePrecompiledModules: true },
+    }),
+    navigationBarPlugin({ enforceContrast: false }),
+    fontPlugin({
+      android: {
+        fonts: [
+          {
+            fontFamily: "Geist",
+            fontDefinitions: [
+              { path: `${GEIST}/400Regular/Geist_400Regular.ttf`, weight: 400 },
+              { path: `${GEIST}/500Medium/Geist_500Medium.ttf`, weight: 500 },
+              { path: `${GEIST}/600SemiBold/Geist_600SemiBold.ttf`, weight: 600 },
+            ],
+          },
+          {
+            fontFamily: "Newsreader",
+            fontDefinitions: [
+              { path: `${NEWSREADER}/400Regular/Newsreader_400Regular.ttf`, weight: 400 },
+              {
+                path: `${NEWSREADER}/400Regular_Italic/Newsreader_400Regular_Italic.ttf`,
+                weight: 400,
+                style: "italic",
+              },
+            ],
+          },
+        ],
       },
-    ],
-    ["expo-navigation-bar", { enforceContrast: false }],
-    [
-      "expo-font",
-      {
-        android: {
-          fonts: [
-            {
-              fontFamily: "Geist",
-              fontDefinitions: [
-                { path: `${GEIST}/400Regular/Geist_400Regular.ttf`, weight: 400 },
-                { path: `${GEIST}/500Medium/Geist_500Medium.ttf`, weight: 500 },
-                { path: `${GEIST}/600SemiBold/Geist_600SemiBold.ttf`, weight: 600 },
-              ],
-            },
-            {
-              fontFamily: "Newsreader",
-              fontDefinitions: [
-                { path: `${NEWSREADER}/400Regular/Newsreader_400Regular.ttf`, weight: 400 },
-                {
-                  path: `${NEWSREADER}/400Regular_Italic/Newsreader_400Regular_Italic.ttf`,
-                  weight: 400,
-                  style: "italic",
-                },
-              ],
-            },
-          ],
-        },
-        ios: {
-          fonts: [
-            `${GEIST}/400Regular/Geist_400Regular.ttf`,
-            `${GEIST}/500Medium/Geist_500Medium.ttf`,
-            `${GEIST}/600SemiBold/Geist_600SemiBold.ttf`,
-            `${NEWSREADER}/400Regular/Newsreader_400Regular.ttf`,
-            `${NEWSREADER}/400Regular_Italic/Newsreader_400Regular_Italic.ttf`,
-          ],
-        },
+      ios: {
+        fonts: [
+          `${GEIST}/400Regular/Geist_400Regular.ttf`,
+          `${GEIST}/500Medium/Geist_500Medium.ttf`,
+          `${GEIST}/600SemiBold/Geist_600SemiBold.ttf`,
+          `${NEWSREADER}/400Regular/Newsreader_400Regular.ttf`,
+          `${NEWSREADER}/400Regular_Italic/Newsreader_400Regular_Italic.ttf`,
+        ],
       },
-    ],
-    "expo-image",
-    "expo-status-bar",
-    [
-      "expo-notifications",
-      {
-        sounds: ["./assets/sounds/soft_chime.wav", "./assets/sounds/low_bowl.wav", "./assets/sounds/wood_tone.wav"],
-      },
-    ],
-    "expo-sqlite",
-    [
-      "expo-audio",
-      {
-        microphonePermission: false,
-        recordAudioAndroid: false,
-        enableBackgroundPlayback: false,
-      },
-    ],
+    }),
+    imagePlugin(),
+    statusBarPlugin(),
+    notificationsPlugin({
+      sounds: ["./assets/sounds/soft_chime.wav", "./assets/sounds/low_bowl.wav", "./assets/sounds/wood_tone.wav"],
+    }),
+    sqlitePlugin(),
+    audioPlugin({
+      microphonePermission: false,
+      recordAudioAndroid: false,
+      enableBackgroundPlayback: false,
+    }),
     [
       "@react-native-community/datetimepicker",
       {
@@ -152,7 +158,7 @@ export default (): ExpoConfig => ({
         },
       },
     ],
-    "expo-asset",
+    assetPlugin(),
   ],
   experiments: {
     typedRoutes: true,
