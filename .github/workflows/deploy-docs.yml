@@ -28,25 +28,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        env:
-          NODE_ENV: development
+      - name: Setup
+        uses: ./.github/actions/setup
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Build docs
-        run: pnpm run docs:build
+        run: pnpm --filter @repo/docs build
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4

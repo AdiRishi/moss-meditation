@@ -26,7 +26,7 @@ export function ScreenHeader({ title, onBack, backLabel = "Back", trailing }: Sc
         feedback="dim"
         className="size-11 items-start justify-center"
         hitSlop={8}
-        onPress={onBack ?? router.back}
+        onPress={onBack ?? (() => router.back())}
       >
         <MossIcon name="back" size={20} tintColor={colors.foreground} />
       </MossPressable>

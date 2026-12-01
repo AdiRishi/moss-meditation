@@ -1,16 +1,93 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+  // `plugins` replaces oxlint's default set, so the defaults (eslint,
+  // typescript, unicorn, oxc) are listed again before the opt-in ones.
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "react"],
   "categories": {
     "correctness": "error"
   },
   "options": {
+    // `pnpm typecheck` stays the authoritative type check. This gives the
+    // type-aware rules their type information.
     "typeAware": true
   },
   "env": {
-    "builtin": true,
-    "node": true,
-    "vitest": true
+    "builtin": true
   },
-  "ignorePatterns": [".output", ".turbo", "coverage", "dist", "node_modules"]
+  "settings": {
+    "react": {
+      "version": "19.3.0"
+    }
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "typescript/no-deprecated": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unsafe-class-instance-assignment": "error"
+  },
+  // Paths in `files` are relative to this file, so the overrides apply
+  // whether oxlint runs from the root or from a package directory.
+  "overrides": [
+    {
+      "files": ["scripts/**"],
+      "env": {
+        "node": true
+      }
+    },
+    {
+      "files": ["apps/mobile/**"],
+      // Oxlint JS plugin support is alpha. If an upgrade breaks `eslint-plugin-expo`,
+      // fall back to ESLint with `eslint-config-expo` for `apps/mobile` only.
+      "jsPlugins": [{ "name": "expo", "specifier": "eslint-plugin-expo" }],
+      "rules": {
+        "expo/no-dynamic-env-var": "error",
+        "expo/no-env-var-destructuring": "error",
+        "expo/use-dom-exports": "error",
+        // React Hooks and React Compiler rules, as eslint-plugin-react-hooks
+        // enables them in its recommended config.
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "warn",
+        "react/static-components": "error",
+        "react/use-memo": "error",
+        "react/void-use-memo": "error",
+        "react/preserve-manual-memoization": "error",
+        "react/incompatible-library": "warn",
+        "react/immutability": "error",
+        "react/globals": "error",
+        "react/refs": "error",
+        "react/set-state-in-effect": "error",
+        "react/error-boundaries": "error",
+        "react/purity": "error",
+        "react/set-state-in-render": "error",
+        "react/unsupported-syntax": "warn"
+      }
+    },
+    {
+      "files": [
+        "apps/mobile/test/unit/**",
+        "apps/mobile/test/integration/**",
+        "apps/mobile/test/helpers/**",
+        "apps/mobile/jest.*"
+      ],
+      "plugins": ["jest"],
+      "env": {
+        "jest": true
+      },
+      "rules": {
+        // Assertions such as `expect(mock.method).toHaveBeenCalled()` reference
+        // jest mock methods without calling them.
+        "typescript/unbound-method": "off"
+      }
+    },
+    {
+      // App E2E tests and config run under Node + e2e.
+      "files": ["apps/mobile/test/e2e/**", "apps/mobile/e2e.config.ts"],
+      "env": {
+        "node": true
+      }
+    }
+  ],
+  "ignorePatterns": [".agents/**", ".claude/**", "apps/docs/.blume/**"]
 }

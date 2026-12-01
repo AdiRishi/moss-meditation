@@ -225,13 +225,14 @@ type Scene = {
 };
 
 type Keyframe = { hour: number; scene: Scene };
+type Keyframes = readonly [Keyframe, ...Keyframe[]];
 
 const LIGHT_SKY_TOP = hexToVec3("#f8f5ee");
 const DARK_SKY_TOP = hexToVec3("#171c18");
 
 // The sun's day. Dawn and golden hour are allowed to be striking;
 // midday stays quiet and clear.
-const LIGHT_KEYFRAMES: Keyframe[] = [
+const LIGHT_KEYFRAMES: Keyframes = [
   {
     hour: 0, // deep twilight (light theme kept on at night)
     scene: {
@@ -372,7 +373,7 @@ const LIGHT_KEYFRAMES: Keyframe[] = [
 
 // The night's sky. Users who force dark mode during the day get a neutral
 // moonlit scene; evening, deep night, and pre-dawn each have a character.
-const DARK_KEYFRAMES: Keyframe[] = [
+const DARK_KEYFRAMES: Keyframes = [
   {
     hour: 0, // deep night: moon high, stars out
     scene: {
@@ -495,18 +496,20 @@ function blendScenes(a: Scene, b: Scene, t: number): Scene {
   };
 }
 
-function sceneAtHour(keyframes: Keyframe[], hour: number): Scene {
+function sceneAtHour(keyframes: Keyframes, hour: number): Scene {
   const wrapped = ((hour % 24) + 24) % 24;
-  for (let index = 0; index < keyframes.length; index += 1) {
-    const current = keyframes[index];
-    const next = keyframes[(index + 1) % keyframes.length];
-    const nextHour = index + 1 === keyframes.length ? next.hour + 24 : next.hour;
+  const [first] = keyframes;
+  for (const [index, current] of keyframes.entries()) {
+    // The last keyframe blends toward the first one on the following day.
+    const following = keyframes[index + 1];
+    const next = following ?? first;
+    const nextHour = following ? following.hour : first.hour + 24;
     if (wrapped >= current.hour && wrapped < nextHour) {
       const span = nextHour - current.hour;
       return blendScenes(current.scene, next.scene, span <= 0 ? 0 : (wrapped - current.hour) / span);
     }
   }
-  return keyframes[0].scene;
+  return first.scene;
 }
 
 function fractionalHourNow(): number {
@@ -537,15 +540,15 @@ const STILL_FRAME_SECONDS = 47;
 
 type LivingLandscapeProps = {
   height?: number;
-  className?: string;
+  className?: string | undefined;
   /** "bottom" anchors the lake low in the frame; "center" raises the horizon. */
   contentPosition?: "center" | "bottom";
   /** Points over which the scene dissolves into the page at the top edge. */
-  fadeTop?: number;
+  fadeTop?: number | undefined;
   /** Points over which the scene dissolves into the page at the bottom edge. */
-  fadeBottom?: number;
+  fadeBottom?: number | undefined;
   /** Pin the scene to a fixed hour (0–24) instead of following the clock. */
-  hourOverride?: number;
+  hourOverride?: number | undefined;
 };
 
 export function LivingLandscape({

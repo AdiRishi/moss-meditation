@@ -16,15 +16,15 @@ import { MossPressable } from "./moss-pressable";
 type MossListRowProps = {
   icon: MossIconName;
   label: string;
-  detail?: string;
-  value?: string;
-  onPress?: () => void;
+  detail?: string | undefined;
+  value?: string | undefined;
+  onPress?: (() => void) | undefined;
   trailing?: React.ReactNode;
   showChevron?: boolean;
   accessibilityHint?: string;
-  className?: string;
+  className?: string | undefined;
   iconClassName?: string;
-  iconSize?: number;
+  iconSize?: number | undefined;
 };
 
 export function MossListRow({

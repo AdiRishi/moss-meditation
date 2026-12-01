@@ -1,6 +1,6 @@
 import { useThemeColor } from "heroui-native";
 import { View, type ViewProps } from "react-native";
-import { VariantProps, tv } from "tailwind-variants";
+import { type VariantProps, tv } from "tailwind-variants";
 
 import { useScreenContainerInsets } from "./use-screen-container-insets";
 

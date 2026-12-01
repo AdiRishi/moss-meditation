@@ -12,17 +12,9 @@ type PackageJson = {
   [key: string]: unknown;
 };
 
-type AppJson = {
-  expo?: {
-    version?: string;
-    [key: string]: unknown;
-  };
-  [key: string]: unknown;
-};
-
 type VersionSource = {
   label: string;
-  version?: string;
+  version: string | undefined;
 };
 
 export type ReleaseCommit = {
@@ -32,7 +24,7 @@ export type ReleaseCommit = {
 };
 
 export type ReleaseContext = {
-  baseRef?: string;
+  baseRef: string | undefined;
   baseLabel: string;
   toRef: string;
   commits: ReleaseCommit[];
@@ -76,10 +68,9 @@ export type ReleaseSnapshot = Map<string, string | undefined>;
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const ROOT_PACKAGE_FILE = "package.json";
-export const MOBILE_APP_CONFIG_FILE = "apps/mobile/app.json";
 export const MOBILE_PACKAGE_FILE = "apps/mobile/package.json";
 export const NOTES_FILE = "RELEASE_NOTES.md";
-export const RELEASE_FILES = [MOBILE_APP_CONFIG_FILE, MOBILE_PACKAGE_FILE, ROOT_PACKAGE_FILE, NOTES_FILE] as const;
+export const RELEASE_FILES = [MOBILE_PACKAGE_FILE, ROOT_PACKAGE_FILE, NOTES_FILE] as const;
 
 const EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
 const TAG_PREFIX = "v";
@@ -181,9 +172,6 @@ export function writeReleaseFiles(plan: ReleasePlan, report: Reporter): void {
 
   writeJson(MOBILE_PACKAGE_FILE, mobilePackageJson);
   report(`${MOBILE_PACKAGE_FILE} → ${plan.nextVersion}`);
-
-  writeAppConfigVersion(plan.nextVersion);
-  report(`${MOBILE_APP_CONFIG_FILE} → ${plan.nextVersion}`);
 
   writeReleaseNotes(NOTES_FILE, plan.releaseSection);
   report(`Added ${plan.tagName} to ${NOTES_FILE}`);
@@ -406,7 +394,7 @@ function releaseRange(context: ReleaseContext): string {
 
 function parseReleaseAnalysis(value: string): ReleaseAnalysis {
   const parsed = JSON.parse(value) as ReleaseNotes & {
-    recommendedBump: BumpKind;
+    recommendedBump: string;
     bumpReason: string;
   };
 
@@ -531,7 +519,6 @@ function readCurrentReleaseVersion(): string {
   const sources: VersionSource[] = [
     { label: ROOT_PACKAGE_FILE, version: readJson<PackageJson>(ROOT_PACKAGE_FILE).version },
     { label: MOBILE_PACKAGE_FILE, version: readJson<PackageJson>(MOBILE_PACKAGE_FILE).version },
-    { label: MOBILE_APP_CONFIG_FILE, version: readAppConfigVersion() },
   ];
 
   const missing = sources.filter((source) => !source.version);
@@ -559,20 +546,6 @@ function readCurrentReleaseVersion(): string {
 
 function formatVersionSources(sources: VersionSource[]): string {
   return sources.map((source) => `${source.label}=${source.version ?? "missing"}`).join(", ");
-}
-
-function readAppConfigVersion(): string | undefined {
-  return readJson<AppJson>(MOBILE_APP_CONFIG_FILE).expo?.version;
-}
-
-function writeAppConfigVersion(version: string): void {
-  const appJson = readJson<AppJson>(MOBILE_APP_CONFIG_FILE);
-  if (!appJson.expo?.version) {
-    throw new Error(`Could not find Expo version field in ${MOBILE_APP_CONFIG_FILE}.`);
-  }
-
-  appJson.expo.version = version;
-  writeJson(MOBILE_APP_CONFIG_FILE, appJson);
 }
 
 function refExists(ref: string): boolean {

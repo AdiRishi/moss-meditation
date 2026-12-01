@@ -39,7 +39,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
               title="Something went wrong"
               message="Moss ran into an unexpected issue. Your practice data remains on this device."
               errorDetails={{ status: error.message }}
-              onRetry={retry}
+              onRetry={() => void retry()}
             />
           </AppThemeProvider>
         </HeroUINativeProvider>

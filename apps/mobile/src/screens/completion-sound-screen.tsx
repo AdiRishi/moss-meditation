@@ -29,8 +29,8 @@ function CompletionSoundOption({
   isSelected: boolean;
   isPlaying: boolean;
   disabled: boolean;
-  onSelect(): void;
-  onTogglePreview(): void;
+  onSelect: () => void;
+  onTogglePreview: () => void;
 }) {
   const colors = useThemeColors();
   const { indicatorStyle } = useSelectionTransition(isSelected);

@@ -8,7 +8,7 @@ type EnsoMarkProps = {
   className?: string;
 };
 
-export function EnsoMark({ size = 112, className }: EnsoMarkProps) {
+export function EnsoMark({ size = 112, className = "" }: EnsoMarkProps) {
   const { theme } = useUniwind();
   return (
     <Image

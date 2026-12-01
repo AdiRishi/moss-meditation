@@ -1,0 +1,23 @@
+{
+  "name": "@repo/scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint",
+    "release:prepare": "tsx prepare-release.tsx",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@inkjs/ui": "catalog:",
+    "@openai/codex-sdk": "catalog:",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/yargs": "catalog:",
+    "ink": "catalog:",
+    "react": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "yargs": "catalog:"
+  }
+}

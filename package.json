@@ -4,36 +4,35 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "pnpm --filter @repo/mobile start",
-    "docs:dev": "pnpm --filter @repo/docs dev",
-    "docs:build": "pnpm --filter @repo/docs build",
-    "prebuild": "pnpm --filter @repo/mobile exec expo prebuild --clean",
     "android": "pnpm --filter @repo/mobile android",
-    "ios": "pnpm --filter @repo/mobile ios",
-    "compile": "turbo run compile",
-    "lint": "turbo run lint",
-    "lint:app": "turbo run lint --filter=@repo/mobile",
-    "test": "turbo run test",
-    "test:app": "turbo run test --filter=@repo/mobile",
-    "typecheck": "turbo run typecheck && tsc --noEmit -p tsconfig.scripts.json",
+    "bootstrap": "node scripts/copy-worktree-files.ts && pnpm install && pnpm typegen",
+    "build": "dotenv -e .env.turbo.local -- turbo run build",
+    "check": "dotenv -e .env.turbo.local -- turbo run lint typecheck && pnpm format:check",
+    "dev": "pnpm --filter @repo/mobile dev",
+    "docs:dev": "pnpm --filter @repo/docs dev",
+    "fix": "pnpm typegen && oxlint --disable-nested-config --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck",
-    "release:prepare": "tsx scripts/prepare-release.tsx"
+    "ios": "pnpm --filter @repo/mobile ios",
+    "lint": "dotenv -e .env.turbo.local -- turbo run lint",
+    "prebuild": "pnpm --filter @repo/mobile prebuild",
+    "release:prepare": "pnpm --filter @repo/scripts release:prepare",
+    "test": "dotenv -e .env.turbo.local -- turbo run test",
+    "test:e2e:android": "pnpm --filter @repo/mobile test:e2e:android",
+    "test:e2e:ios": "pnpm --filter @repo/mobile test:e2e:ios",
+    "typecheck": "dotenv -e .env.turbo.local -- turbo run typecheck",
+    "typegen": "dotenv -e .env.turbo.local -- turbo run typegen"
   },
   "devDependencies": {
-    "@inkjs/ui": "^2.0.0",
-    "@openai/codex-sdk": "^0.147.0",
-    "@types/node": "^25.9.5",
-    "@types/react": "~19.2.18",
-    "@types/yargs": "^17.0.35",
-    "ink": "^7.1.1",
-    "oxfmt": "^0.63.0",
-    "react": "19.2.3",
-    "tsx": "^4.23.12",
-    "turbo": "^2.10.9",
-    "typescript": "~6.0.3",
-    "yargs": "^18.1.0"
+    "dotenv-cli": "catalog:",
+    "eslint-plugin-expo": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "turbo": "catalog:"
   },
-  "packageManager": "pnpm@11.21.0"
+  "engines": {
+    "node": "^26"
+  },
+  "packageManager": "pnpm@12.23.0"
 }

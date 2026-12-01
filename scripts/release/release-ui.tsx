@@ -33,7 +33,7 @@ export type Step = {
   label: string;
   caption: string;
   status: StepStatus;
-  detail?: string;
+  detail?: string | undefined;
 };
 
 export type ActivityItem = {
@@ -226,11 +226,11 @@ export function ReleaseScreen({
   width,
 }: {
   activity: ActivityItem[];
-  error?: string;
+  error?: string | undefined;
   onCancel: () => void;
   onConfirm: () => void;
   options: ReleaseCliOptions;
-  plan?: ReleasePlan;
+  plan?: ReleasePlan | undefined;
   status: FlowStatus;
   steps: Step[];
   width: number;
@@ -448,7 +448,7 @@ function DecisionInput({ onCancel, onConfirm }: { onCancel: () => void; onConfir
   );
 }
 
-function CompletionPanel({ dryRun, plan }: { dryRun: boolean; plan?: ReleasePlan }): React.JSX.Element {
+function CompletionPanel({ dryRun, plan }: { dryRun: boolean; plan?: ReleasePlan | undefined }): React.JSX.Element {
   return (
     <Box flexDirection="column" borderStyle="round" borderColor="green" paddingX={2} paddingY={1}>
       <Text color="green" bold>

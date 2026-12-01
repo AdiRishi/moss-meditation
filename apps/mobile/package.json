@@ -1,120 +1,107 @@
 {
   "name": "@repo/mobile",
-  "main": "expo-router/entry",
   "version": "1.5.0",
   "private": true,
-  "type": "module",
+  "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
     "android": "expo run:android",
+    "dev": "expo start",
     "ios": "expo run:ios",
-    "lint": "expo lint",
-    "test": "jest --watchman=false",
-    "test:types": "tsc --noEmit -p tests/tsconfig.json",
-    "pretypecheck": "expo customize tsconfig.json",
-    "typecheck": "tsc --noEmit && pnpm run test:types"
+    "lint": "oxlint",
+    "prebuild": "expo prebuild --clean",
+    "test": "jest --coverage",
+    "test:e2e:android": "e2e run --target android",
+    "test:e2e:ios": "e2e run --target ios",
+    "typecheck": "tsc",
+    "typegen": "expo customize tsconfig.json && uniwind generate-artifacts --css ./src/global.css --dts ./uniwind-types.d.ts"
   },
   "dependencies": {
-    "@expo-google-fonts/geist": "^0.4.2",
-    "@expo-google-fonts/newsreader": "^0.4.1",
-    "@react-native-community/datetimepicker": "9.1.0",
-    "@react-native-segmented-control/segmented-control": "2.5.7",
-    "@shopify/react-native-skia": "2.8.0",
-    "expo": "~57.0.12",
-    "expo-application": "~57.0.2",
-    "expo-asset": "~57.0.10",
-    "expo-audio": "~57.0.3",
-    "expo-build-properties": "~57.0.10",
-    "expo-constants": "~57.0.10",
-    "expo-crypto": "~57.0.1",
-    "expo-dev-client": "~57.0.11",
-    "expo-font": "~57.0.1",
-    "expo-haptics": "~57.0.1",
-    "expo-image": "~57.0.2",
-    "expo-keep-awake": "~57.0.1",
-    "expo-linking": "~57.0.5",
-    "expo-navigation-bar": "~57.0.2",
-    "expo-notifications": "~57.0.10",
-    "expo-observe": "~57.0.12",
-    "expo-router": "~57.0.12",
-    "expo-splash-screen": "~57.0.6",
-    "expo-sqlite": "~57.0.1",
-    "expo-status-bar": "~57.0.1",
-    "expo-symbols": "~57.0.2",
-    "expo-system-ui": "~57.0.2",
-    "heroui-native": "^1.0.8",
-    "react": "19.2.3",
-    "react-native": "0.86.2",
-    "react-native-gesture-handler": "~2.32.0",
-    "react-native-reanimated": "4.5.1",
-    "react-native-safe-area-context": "~5.7.0",
-    "react-native-screens": "~4.26.2",
-    "react-native-svg": "15.15.4",
-    "react-native-worklets": "0.10.1",
-    "tailwind-merge": "^3.6.0",
-    "tailwind-variants": "^3.3.1",
-    "tailwindcss": "^4.3.3",
-    "uniwind": "^1.10.1",
-    "zod": "^4.4.3"
+    "@expo-google-fonts/geist": "catalog:",
+    "@expo-google-fonts/newsreader": "catalog:",
+    "@react-native-community/datetimepicker": "catalog:",
+    "@react-native-segmented-control/segmented-control": "catalog:",
+    "@shopify/react-native-skia": "catalog:",
+    "expo": "catalog:",
+    "expo-application": "catalog:",
+    "expo-asset": "catalog:",
+    "expo-audio": "catalog:",
+    "expo-build-properties": "catalog:",
+    "expo-constants": "catalog:",
+    "expo-crypto": "catalog:",
+    "expo-dev-client": "catalog:",
+    "expo-font": "catalog:",
+    "expo-haptics": "catalog:",
+    "expo-image": "catalog:",
+    "expo-keep-awake": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-navigation-bar": "catalog:",
+    "expo-notifications": "catalog:",
+    "expo-observe": "catalog:",
+    "expo-router": "catalog:",
+    "expo-splash-screen": "catalog:",
+    "expo-sqlite": "catalog:",
+    "expo-status-bar": "catalog:",
+    "expo-symbols": "catalog:",
+    "expo-system-ui": "catalog:",
+    "heroui-native": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
+    "react-native-svg": "catalog:",
+    "react-native-worklets": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwind-variants": "catalog:",
+    "tailwindcss": "catalog:",
+    "uniwind": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@testing-library/react-native": "^13.3.3",
-    "@types/jest": "29.5.14",
-    "@types/node": "^25.9.5",
-    "@types/react": "~19.2.18",
-    "eslint": "^9.39.5",
-    "eslint-config-expo": "~57.0.1",
-    "eslint-config-prettier": "^10.1.8",
-    "jest": "~29.7.0",
-    "jest-expo": "~57.0.4",
-    "serve-sim": "^0.1.45",
-    "typescript": "~6.0.3"
-  },
-  "expo": {
-    "install": {
-      "exclude": [
-        "@shopify/react-native-skia"
-      ]
-    }
+    "@e2e-dev/mobile": "catalog:",
+    "@repo/typescript-config": "workspace:*",
+    "@testing-library/react-native": "catalog:",
+    "@types/jest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "e2e": "catalog:",
+    "jest": "catalog:",
+    "jest-expo": "catalog:",
+    "test-renderer": "catalog:",
+    "typescript": "catalog:"
   },
   "jest": {
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}"
+    ],
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1"
+    },
     "preset": "jest-expo",
-    "testEnvironment": "@shopify/react-native-skia/jestEnv.js",
+    "resolver": "<rootDir>/jest.resolver.js",
     "roots": [
-      "<rootDir>/src",
-      "<rootDir>/tests"
+      "<rootDir>/test/unit",
+      "<rootDir>/test/integration"
     ],
     "setupFiles": [
-      "<rootDir>/tests/testing-utils/jest-setup.ts"
+      "react-native-gesture-handler/jestSetup.js",
+      "<rootDir>/jest.setup.ts"
     ],
     "setupFilesAfterEnv": [
       "@shopify/react-native-skia/jestSetup.js"
     ],
-    "collectCoverage": true,
-    "collectCoverageFrom": [
-      "src/**/*.{ts,tsx,js,jsx}",
-      "!src/**/*.d.ts",
-      "!src/**/*.test.{ts,tsx,js,jsx}",
-      "!src/**/*.spec.{ts,tsx,js,jsx}",
-      "!src/**/index.{ts,tsx,js,jsx}"
-    ],
-    "coverageDirectory": "coverage/app",
-    "coverageReporters": [
-      "text-summary",
-      "lcov"
-    ],
-    "testPathIgnorePatterns": [
-      "/node_modules/"
-    ],
-    "testMatch": [
-      "<rootDir>/tests/**/*.test.[jt]s?(x)"
-    ],
+    "testEnvironment": "@shopify/react-native-skia/jestEnv.js",
     "transformIgnorePatterns": [
-      "node_modules/(?!(?:.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|native-base|react-native-svg|react-native-worklets|react-native-reanimated|@shopify(/|\\+)react-native-skia|react-native-gesture-handler|react-native-safe-area-context|heroui-native|uniwind|tailwind-variants|superjson|copy-anything|is-what))"
-    ],
-    "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1",
-      "^@tests/(.*)$": "<rootDir>/tests/$1"
+      "node_modules/(?!(\\.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|react-native-svg|@shopify/react-native-skia|heroui-native|uniwind|tailwind-variants|standard-navigation))"
+    ]
+  },
+  "expo": {
+    "install": {
+      "exclude": [
+        "@react-native-segmented-control/segmented-control"
+      ]
     }
   }
 }

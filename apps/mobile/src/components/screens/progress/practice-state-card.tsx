@@ -10,12 +10,12 @@ type PracticeStateCardProps = {
   message: string;
   actionLabel?: string;
   onAction?: () => void;
-  secondaryActionLabel?: string;
-  onSecondaryAction?: () => void;
+  secondaryActionLabel?: string | undefined;
+  onSecondaryAction?: (() => void) | undefined;
   showArtwork?: boolean;
 };
 
-function StateAction({ label, onPress }: { label: string; onPress(): void }) {
+function StateAction({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <MossPressable
       accessibilityRole="button"

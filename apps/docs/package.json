@@ -11,10 +11,10 @@
     "typecheck": "blume check --strict"
   },
   "dependencies": {
-    "@astrojs/mdx": "^7.0.5",
-    "@shikijs/twoslash": "^4.4.3",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "^7.2.0",
-    "blume": "^1.4.3"
+    "@astrojs/mdx": "catalog:",
+    "@shikijs/twoslash": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "astro": "catalog:",
+    "blume": "catalog:"
   }
 }

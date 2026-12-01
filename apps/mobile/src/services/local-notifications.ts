@@ -63,7 +63,7 @@ export type SessionCompletionNotification = {
 };
 
 export type NotificationPermissionRequest = {
-  completionSound?: CompletionSound;
+  completionSound?: CompletionSound | undefined;
   reminders: boolean;
 };
 

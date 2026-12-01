@@ -401,7 +401,7 @@ function AppearanceChoiceRow({
   label: string;
   description: string;
   isSelected: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onSelect: () => void;
 }) {
   const colors = useThemeColors();

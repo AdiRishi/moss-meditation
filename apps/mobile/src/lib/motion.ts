@@ -1,4 +1,4 @@
-import { Easing, FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
+import { Easing, FadeIn, FadeOut, LinearTransition, ReduceMotion } from "react-native-reanimated";
 
 /**
  * Shared Moss durations, curves, and builders keep sibling screens moving
@@ -53,9 +53,22 @@ export const crossfadeIn = FadeIn.duration(durations.crossfade).easing(easings.e
 export const crossfadeOut = FadeOut.duration(durations.crossfadeOut).easing(easings.exit);
 export const reducedFadeIn = FadeIn.duration(durations.reducedFade).easing(easings.enter);
 
+/**
+ * Reanimated applies an animation with `ReduceMotion.Always` instantly, which
+ * lets a view keep its animation prop while a Moss setting turns motion off.
+ */
+export function motionUnless(skip: boolean) {
+  return skip ? ReduceMotion.Always : ReduceMotion.System;
+}
+
+/** A crossfade entrance that plays only when `enabled`. */
+export function crossfadeInWhen(enabled: boolean) {
+  return FadeIn.duration(durations.crossfade).easing(easings.enter).reduceMotion(motionUnless(!enabled));
+}
+
 /** Ease a view toward its new layout instead of teleporting. */
 export function glide(reducedMotion: boolean) {
-  return reducedMotion ? undefined : LinearTransition.duration(durations.glide).easing(easings.move);
+  return LinearTransition.duration(durations.glide).easing(easings.move).reduceMotion(motionUnless(reducedMotion));
 }
 
 /**

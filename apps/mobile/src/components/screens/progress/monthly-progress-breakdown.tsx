@@ -24,7 +24,7 @@ function minuteLabel(minutes: number) {
 
 type MonthlyProgressBreakdownProps = {
   buckets: ProgressBucket[];
-  onOpenHistory(): void;
+  onOpenHistory: () => void;
 };
 
 export function MonthlyProgressBreakdown({ buckets, onOpenHistory }: MonthlyProgressBreakdownProps) {

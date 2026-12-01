@@ -1,7 +1,8 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { BackHandler, View } from "react-native";
-import Animated, { FadeInUp, runOnJS, useAnimatedReaction, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { FadeInUp, useAnimatedReaction, useSharedValue, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { MossPrimaryButton } from "@/components/ui/moss/moss-button";
 import { MossPressable } from "@/components/ui/moss/moss-pressable";
@@ -89,7 +90,7 @@ export function SessionCompleteScreen() {
     () => Math.round(countedMinutes.get()),
     (value, previous) => {
       if (value !== previous) {
-        runOnJS(setDisplayMinutes)(value);
+        scheduleOnRN(setDisplayMinutes, value);
       }
     },
     [],

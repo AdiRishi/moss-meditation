@@ -13,7 +13,7 @@ import { ProgressStats } from "@/components/screens/progress/progress-stats";
 import { StandardScrollView } from "@/components/ui/screen-containers/standard-scroll-view";
 import { Typography } from "@/components/ui/typography";
 import { buildProgressSummary, type ProgressMode } from "@/domain/progress";
-import { crossfadeIn } from "@/lib/motion";
+import { crossfadeInWhen } from "@/lib/motion";
 import { useMeditation } from "@/providers/meditation-provider";
 
 const MONTH_FORMATTER = new Intl.DateTimeFormat(undefined, { month: "long" });
@@ -65,7 +65,7 @@ export function ProgressScreen() {
           onAction={() => void refresh()}
         />
       ) : (
-        <Animated.View key={mode} entering={animatePeriodChanges ? crossfadeIn : undefined} className="gap-12">
+        <Animated.View key={mode} entering={crossfadeInWhen(animatePeriodChanges)} className="gap-12">
           {mode === "week" ? (
             <>
               <PracticeRhythm buckets={summary.buckets} mode={mode} />

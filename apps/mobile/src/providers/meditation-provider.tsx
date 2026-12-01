@@ -46,20 +46,20 @@ type MeditationState = {
 type ProviderState = Omit<MeditationState, "reducedMotion">;
 
 type MeditationContextValue = MeditationState & {
-  refresh(): Promise<boolean>;
-  savePreferences(preferences: AppPreferences): Promise<void>;
-  startSession(durationMinutes: SessionDuration, completionSound?: CompletionSound): Promise<ActiveSession>;
-  pauseSession(): Promise<ActiveSession>;
-  resumeSession(): Promise<ActiveSession>;
-  completeSession(): Promise<CompletedSession | null>;
-  abandonSession(): Promise<void>;
-  setSessionFeeling(id: string, feeling: Feeling | null): Promise<void>;
-  acknowledgeSession(id: string): Promise<void>;
-  saveNotificationPreferences(
+  refresh: () => Promise<boolean>;
+  savePreferences: (preferences: AppPreferences) => Promise<void>;
+  startSession: (durationMinutes: SessionDuration, completionSound?: CompletionSound) => Promise<ActiveSession>;
+  pauseSession: () => Promise<ActiveSession>;
+  resumeSession: () => Promise<ActiveSession>;
+  completeSession: () => Promise<CompletedSession | null>;
+  abandonSession: () => Promise<void>;
+  setSessionFeeling: (id: string, feeling: Feeling | null) => Promise<void>;
+  acknowledgeSession: (id: string) => Promise<void>;
+  saveNotificationPreferences: (
     preferences: AppPreferences,
     options?: { requestPermission?: boolean },
-  ): Promise<NotificationPreferencesSaveResult>;
-  resetAllData(): Promise<void>;
+  ) => Promise<NotificationPreferencesSaveResult>;
+  resetAllData: () => Promise<void>;
 };
 
 export type NotificationPreferencesSaveResult = {
@@ -75,7 +75,7 @@ type MeditationProviderProps = {
   children: React.ReactNode;
   store: MeditationStore;
   clock?: Clock;
-  notifications?: LocalNotifications;
+  notifications?: LocalNotifications | undefined;
 };
 
 function pendingCompletion(sessions: CompletedSession[]) {

@@ -1,4 +1,4 @@
-import { ReactNode, createContext, use } from "react";
+import { type ReactNode, createContext, use } from "react";
 
 export type ScreenContainerScope = "contained" | "default" | "tabs";
 

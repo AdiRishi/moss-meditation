@@ -49,8 +49,8 @@ function calendarDays(monthStartMs: number, completedDates: Set<string>) {
 type PracticeCalendarProps = {
   monthStartMs: number;
   completedDates: Set<string>;
-  onPreviousMonth(): void;
-  onNextMonth(): void;
+  onPreviousMonth: () => void;
+  onNextMonth: () => void;
 };
 
 export function PracticeCalendar({

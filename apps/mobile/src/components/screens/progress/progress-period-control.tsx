@@ -5,7 +5,7 @@ import type { ProgressMode } from "@/domain/progress";
 type ProgressPeriodControlProps = {
   mode: ProgressMode;
   monthLabel: string;
-  onChange(mode: ProgressMode): void;
+  onChange: (mode: ProgressMode) => void;
 };
 
 export function ProgressPeriodControl({ mode, monthLabel, onChange }: ProgressPeriodControlProps) {

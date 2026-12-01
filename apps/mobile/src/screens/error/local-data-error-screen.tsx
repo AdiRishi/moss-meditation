@@ -9,8 +9,8 @@ import { useAsyncAction } from "@/hooks/use-async-action";
 import { confirmDeleteMossData } from "@/lib/confirm-delete-moss-data";
 
 type LocalDataErrorScreenProps = {
-  onRetry(): void | Promise<void>;
-  onReset(): void | Promise<void>;
+  onRetry: () => void | Promise<void>;
+  onReset: () => void | Promise<void>;
 };
 
 export function LocalDataErrorScreen({ onRetry, onReset }: LocalDataErrorScreenProps) {
