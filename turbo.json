@@ -19,8 +19,11 @@
     "transit": {
       "dependsOn": ["^transit"]
     },
+    // Uniwind writes the app's theme into node_modules/uniwind/uniwind.css,
+    // outside any cacheable output. A cache hit skips that write, and oxfmt's
+    // Tailwind sort then misreads the theme's classes.
     "typegen": {
-      "outputs": []
+      "cache": false
     },
     "typecheck": {
       "dependsOn": ["transit", "typegen"],
