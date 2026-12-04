@@ -29,7 +29,7 @@ const CROSSING_MS = 2_800;
 async function renderToday() {
   const store = new InMemoryMeditationStore();
   const screen = await renderMeditationScreen(<TodayScreen />, { store });
-  await waitFor(() => expect(screen.getByLabelText("Touch and hold to begin a 10 minutes sit")).toBeOnTheScreen());
+  await waitFor(() => expect(screen.getByLabelText("Touch and hold to sit for 10 minutes")).toBeOnTheScreen());
   return screen;
 }
 
@@ -65,7 +65,7 @@ describe("TodayScreen", () => {
 
     await fireEvent.press(getByLabelText("20 minutes"));
     await fireEvent.press(getByLabelText("One minute more"));
-    const lens = getByLabelText("Touch and hold to begin a 21 minutes sit");
+    const lens = getByLabelText("Touch and hold to sit for 21 minutes");
     await fireEvent(lens, "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
     await fireEvent(lens, "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
     await fireEvent(lens, "accessibilityAction", { nativeEvent: { actionName: "activate" } });

@@ -291,7 +291,7 @@ export function MeditationScreen() {
         title="End this sit?"
         description={
           wholeMinutes >= 1
-            ? `You have sat for ${minutesLabel(wholeMinutes)}. It will be saved as a ${wholeMinutes} minute sit.`
+            ? `You have sat for ${minutesLabel(wholeMinutes)}. Ending now saves it.`
             : "Sits under a minute are not saved."
         }
         actions={

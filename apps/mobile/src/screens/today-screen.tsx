@@ -276,7 +276,7 @@ export function TodayScreen() {
             dial
             accessible
             accessibilityRole="adjustable"
-            accessibilityLabel={`Touch and hold to begin a ${minutesLabel(minutes)} sit`}
+            accessibilityLabel={`Touch and hold to sit for ${minutesLabel(minutes)}`}
             accessibilityValue={{ min: 1, max: MAX_SESSION_MINUTES, now: minutes, text: minutesLabel(minutes) }}
             accessibilityActions={[
               { name: "activate", label: "Begin sit" },

@@ -53,7 +53,7 @@ describe("Ending a sit early", () => {
   it("saves the whole minutes sat and opens the arrival without a sound", async () => {
     const { getByText, store } = await endPausedSit(3 * 60_000 + 40_000);
 
-    expect(getByText("You have sat for 3 minutes. It will be saved as a 3 minute sit.")).toBeOnTheScreen();
+    expect(getByText("You have sat for 3 minutes. Ending now saves it.")).toBeOnTheScreen();
     await fireEvent.press(getByText("End sit"));
 
     await waitFor(() =>
