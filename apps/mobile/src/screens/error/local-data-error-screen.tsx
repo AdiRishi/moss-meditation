@@ -32,7 +32,7 @@ export function LocalDataErrorScreen({ onRetry, onReset }: LocalDataErrorScreenP
 
   return (
     <ScreenEdgesContext value={SCREEN_WITHOUT_HEADER}>
-      <ScreenScrollView contentClassName="justify-center gap-8">
+      <ScreenScrollView contentClassName="gap-8 pt-10">
         <View className="gap-3">
           <Typography accessibilityRole="header" variant="h1">
             Your practice data needs a moment.

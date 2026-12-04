@@ -18,14 +18,14 @@ export function ScreenScrollView({ className = "", contentClassName = "", childr
   return (
     <ScrollView
       className={`flex-1 ${className}`}
-      contentContainerClassName={`grow ${padding.className}`}
+      contentContainerClassName={padding.className}
       contentContainerStyle={padding.style}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode={process.env.EXPO_OS === "ios" ? "interactive" : "on-drag"}
       keyboardShouldPersistTaps="handled"
       {...props}
     >
-      <View className={`w-full flex-1 gap-6 self-center ${contentClassName}`}>{children}</View>
+      <View className={`w-full gap-6 self-center ${contentClassName}`}>{children}</View>
     </ScrollView>
   );
 }

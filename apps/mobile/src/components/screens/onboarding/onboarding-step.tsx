@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { MossButton } from "@/components/ui/moss/moss-button";
@@ -110,10 +110,13 @@ export function OnboardingStep({
           <View className="flex-1">{words}</View>
         </View>
         <View className="h-6" />
-        <View className="flex-1 justify-between border-t border-edge bg-deck px-14 pt-[26px] pb-[30px]">
+        <ScrollView
+          className="flex-1 border-t border-edge bg-deck"
+          contentContainerClassName="grow justify-between px-14 pt-[26px] pb-[30px]"
+        >
           <View>{children}</View>
           {foot}
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -126,24 +129,25 @@ export function OnboardingStep({
           {words}
         </View>
         <View className="w-6" />
-        <View className="flex-1 justify-end pt-5 pr-9 pb-11 pl-7 lg:pt-10 lg:pr-[72px] lg:pb-16 lg:pl-12">
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="grow justify-end pt-5 pr-9 pb-11 pl-7 lg:pt-10 lg:pr-[72px] lg:pb-16 lg:pl-12"
+        >
           {children}
           {foot}
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <View className="flex-1 px-6 pt-2.5 pb-[34px]">
-        <View className="min-h-0 flex-1 items-center justify-center">
-          {isWelcome ? <WelcomeLens size={196} /> : null}
-        </View>
+      <ScrollView contentContainerClassName="grow px-6 pt-2.5 pb-[34px]">
+        <View className="flex-1 items-center justify-center">{isWelcome ? <WelcomeLens size={196} /> : null}</View>
         {words}
         {children ? <View className="mt-[22px]">{children}</View> : null}
         {foot}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

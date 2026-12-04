@@ -31,7 +31,7 @@ export function GenericErrorScreen({
 
   return (
     <ScreenEdgesContext value={SCREEN_WITHOUT_HEADER}>
-      <ScreenScrollView contentClassName="items-center justify-center gap-6">
+      <ScreenScrollView contentClassName="items-center gap-6 pt-10">
         <View className="size-24 items-center justify-center rounded-full bg-danger/10">
           <SymbolView
             name={{ ios: "exclamationmark.triangle", android: "warning", web: "warning" }}
