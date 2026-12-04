@@ -129,3 +129,19 @@ export class InMemoryMeditationStore implements MeditationStore {
     return this.activeSession;
   }
 }
+
+/** A store whose first preference save waits until the test lets it finish. */
+export class SlowFirstSaveStore extends InMemoryMeditationStore {
+  finishFirstSave = () => {};
+  private saves = 0;
+
+  override async savePreferences(preferences: AppPreferences) {
+    this.saves += 1;
+    if (this.saves === 1) {
+      await new Promise<void>((resolve) => {
+        this.finishFirstSave = resolve;
+      });
+    }
+    await super.savePreferences(preferences);
+  }
+}

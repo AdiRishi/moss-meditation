@@ -413,14 +413,18 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     [clock, commitState, store],
   );
 
-  const resetAllData = useCallback(async () => {
-    if (notifications) {
-      await notifications.clearAllManagedNotifications();
-    }
-    await store.resetAllData();
-    invalidatePendingRefresh();
-    await refresh();
-  }, [invalidatePendingRefresh, notifications, refresh, store]);
+  const resetAllData = useCallback(
+    () =>
+      preferenceWrites.run(async () => {
+        if (notifications) {
+          await notifications.clearAllManagedNotifications();
+        }
+        await store.resetAllData();
+        invalidatePendingRefresh();
+        await refresh();
+      }),
+    [invalidatePendingRefresh, notifications, preferenceWrites, refresh, store],
+  );
 
   const value: MeditationContextValue = {
     ...state,
