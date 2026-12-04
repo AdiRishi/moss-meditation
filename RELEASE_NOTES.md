@@ -1,5 +1,17 @@
 # Release Notes
 
+## v1.6.1 - 2026-12-04
+
+### Moss 1.6.1
+
+This release updates how Moss is built and released. There are no changes to the meditation experience.
+
+### Internal Changes
+
+- Pin pnpm to 12.23.0 across EAS build profiles to fix release builds.
+- Run type generation on every check so fresh checkouts work with a warm Turbo cache. Remove unused mobile Turbo settings.
+- Use gpt-6.2-sol to generate release notes.
+
 ## v1.6.0 - 2026-12-04
 
 ### A calmer Moss, shaped for every screen
