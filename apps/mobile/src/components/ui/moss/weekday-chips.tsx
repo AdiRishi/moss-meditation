@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Text, View } from "react-native";
 
 import type { Weekday } from "@/domain/meditation";
@@ -15,6 +16,9 @@ const WEEKDAYS: readonly { day: Weekday; label: string; name: string }[] = [
   { day: 0, label: "S", name: "Sunday" },
 ];
 
+const CHIP_SIZE = 42;
+const CHIP_GAP = 4;
+
 type WeekdayChipsProps = {
   selected: readonly Weekday[];
   onChange: (selected: Weekday[]) => void;
@@ -30,8 +34,20 @@ export function WeekdayChips({ selected, onChange }: WeekdayChipsProps) {
     }
   };
 
+  // Seven full chips overflow a narrow column, such as half an iPad mini, and
+  // Yoga collapses flex items with an aspect ratio, so the row measures itself.
+  const [rowWidth, setRowWidth] = useState<number | null>(null);
+  const size = rowWidth
+    ? Math.min(CHIP_SIZE, (rowWidth - CHIP_GAP * (WEEKDAYS.length - 1)) / WEEKDAYS.length)
+    : CHIP_SIZE;
+
   return (
-    <View accessibilityLabel="Days you plan to sit" className="max-w-[380px] flex-row justify-between gap-1">
+    <View
+      accessibilityLabel="Days you plan to sit"
+      className="max-w-[380px] flex-row justify-between"
+      style={{ gap: CHIP_GAP }}
+      onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
+    >
       {WEEKDAYS.map(({ day, label, name }) => {
         const isOn = selected.includes(day);
         return (
@@ -43,9 +59,10 @@ export function WeekdayChips({ selected, onChange }: WeekdayChipsProps) {
             feedback="scale"
             pressedScale={0.94}
             className={cn(
-              "size-[42px] items-center justify-center rounded-full",
+              "items-center justify-center rounded-full",
               isOn ? "bg-action" : "border border-line-soft bg-fill",
             )}
+            style={{ width: size, height: size }}
             onPress={() => toggle(day)}
           >
             <Text className={cn("font-sans text-[13px] font-medium", isOn ? "text-action-ink" : "text-muted")}>
