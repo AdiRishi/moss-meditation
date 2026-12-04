@@ -16,7 +16,7 @@ Moss is a local-first meditation app. The pnpm and Turborepo workspace holds the
 
 ## Run one heavy process at a time
 
-Our machines have little RAM and CPU. Run one heavy process at a time: a native build (`pnpm ios`, `pnpm android`, `xcodebuild`, Gradle), a booted iOS simulator or Android emulator, or an E2E run. Shut one down before you start the next. A build that boots its own device counts as one process. An iOS simulator running beside an Android build is two.
+Our machines have little RAM and CPU. Run one heavy process at a time: a native build (`pnpm ios`, `pnpm android`, `xcodebuild`, Gradle), a booted iOS simulator or Android emulator, or an E2E run. Shut one down before you start the next. A build that boots its own device, or installs onto the one device you booted for it, counts as one process with that device. An iOS simulator running beside an Android build is two.
 
 On Linux there are no iOS simulators. Build, test, and verify Android only, and say that iOS was not covered.
 

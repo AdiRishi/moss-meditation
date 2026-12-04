@@ -14,7 +14,7 @@ Settings lists six sections, each with a one-line summary of the current choice:
 ## How to get to it (user POV)
 
 - The `Settings` tab, then a section row.
-- Today's sound row opens a `Completion sound` sheet with the same choices as the Sound section.
+- On Today, the `Completion sound, <sound>` button opens a `Completion sound` sheet with the same radios, and `Preview <sound>` plays the current sound.
 
 ## Driving it with agent-device
 
@@ -22,8 +22,8 @@ Preconditions:
 
 - Onboarding is complete.
 
-- **Open a section.** Tap the `Settings` tab, then the row titled `Completion sound`. On a phone, a screen with a `Back to Settings` button opens. On a wide window, the panel beside the list changes.
-- **Sound.** Tap `Completion sound, Low bowl`. The radio for `Low bowl` is selected. `Preview low bowl` plays it. Back on the Settings list, the summary reads `Low bowl`.
+- **Open a section.** Tap the `Settings` tab, then the `Completion sound` row. On a phone each row's name carries its summary, such as `Completion sound, Soft chime, Forward`, so press it by snapshot ref or by the full name. A screen with a `Back to Settings` button opens. On a wide window, the panel beside the list changes.
+- **Sound.** In the `Completion sound` radio group, tap `Low bowl. A deep tone with a long tail`. The radio is selected and plays a preview. Back on the Settings list, the summary reads `Low bowl`.
 - **Appearance.** In `Appearance`, set `Theme` to `Dark`, and turn on `Reduced motion`. The app turns dark at once, and the summary reads `Dark, reduced motion`.
 - **Reminders.** In `Alerts and reminders`, turn on `Reminders`, then choose `10 min` in `Reminder lead time`. The summary reads `10 minutes before each anchor`. The quiet-hours pickers have ids `quiet-hours.start` and `quiet-hours.end`.
 - **Schedule.** In `Schedule and anchor times`, change a day in `Days you plan to sit`, or an anchor named `<label> anchor`. The summary on the list updates.

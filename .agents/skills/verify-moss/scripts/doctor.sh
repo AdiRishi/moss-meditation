@@ -24,8 +24,8 @@ if command -v adb >/dev/null; then
   emulators="$(adb devices | awk '/^emulator-/ {print $1}' | paste -sd ' ' -)"
   [ -n "$emulators" ] && warn "running Android emulators: $emulators" || ok "no Android emulator running"
 fi
-builds="$(pgrep -fl 'xcodebuild|GradleWrapperMain' || true)"
-[ -n "$builds" ] && warn "native builds in progress: $(echo "$builds" | paste -sd ';' -)" || ok "no native build running"
+builds="$({ pgrep -x xcodebuild; pgrep -f org.gradle.wrapper.GradleWrapperMain; } | paste -sd ' ' -)"
+[ -n "$builds" ] && warn "native builds in progress (xcodebuild or Gradle pids: $builds)" || ok "no native build running"
 
 # Metro on this checkout's port.
 listener="$(lsof -nP -iTCP:"$port" -sTCP:LISTEN -t 2>/dev/null | head -1)"

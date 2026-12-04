@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Copies the dev app's SQLite database off a device and prints what it holds.
 # Usage: db-snapshot.sh <ios|android> <udid|serial> <out-dir>
-# Writes <out-dir>/moss.db (with its WAL files) and <out-dir>/summary.txt.
+# Writes <out-dir>/moss.db (with its WAL files) and <out-dir>/summary.txt. <out-dir> must be new,
+# so a WAL file from an earlier snapshot never sits beside a newer database.
 set -euo pipefail
 
 platform="$1"
 device="$2"
 out="$3"
 bundle_id="com.arsoftware.moss.dev"
+[ -e "$out" ] && { echo "$out already exists; pass a new directory" >&2; exit 2; }
 mkdir -p "$out"
 
 case "$platform" in
