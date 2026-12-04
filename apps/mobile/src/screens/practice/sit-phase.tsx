@@ -107,6 +107,7 @@ export function useSitPhase(controls: SkyControls, session: ActiveSession | null
         setMayHaveCompletedInBackground(true);
         return;
       }
+      setNowMs(Date.now());
       if (!projectSession(session, Date.now()).isComplete) {
         setMayHaveCompletedInBackground(false);
       }
@@ -137,6 +138,7 @@ export function useSitPhase(controls: SkyControls, session: ActiveSession | null
         ReduceMotion.Never,
       ),
     );
+    return () => cancelAnimation(progress);
   }, [end, progress, session]);
 
   useEffect(() => {
@@ -247,7 +249,7 @@ export function useSitPhase(controls: SkyControls, session: ActiveSession | null
       heading: null,
       aside:
         layout === "side-by-side" ? (
-          <Animated.View entering={entering}>
+          <Animated.View key="sit" entering={entering}>
             <Text className="font-sans text-[13px] leading-[19px] text-muted">
               <Text className="font-medium text-foreground">{anchor ? `${anchor.label} sit` : "Sit"}</Text>
               {`\nBegan at ${formatMinuteOfDay(startMinute)}`}
@@ -257,7 +259,7 @@ export function useSitPhase(controls: SkyControls, session: ActiveSession | null
       lens: {
         progress,
         content: (
-          <Animated.View entering={entering}>
+          <Animated.View key="sit" entering={entering}>
             <Typography variant="timer" align="center" className="pt-[6px]">
               {formatRemainingTime(projection.remainingMs)}
             </Typography>
@@ -270,7 +272,7 @@ export function useSitPhase(controls: SkyControls, session: ActiveSession | null
         },
       },
       footer: (
-        <Animated.View entering={entering}>
+        <Animated.View key="sit" entering={entering}>
           <Animated.View style={controlsStyle} className="w-full items-center gap-3">
             <View className="min-h-[26px]" accessibilityLiveRegion="polite">
               {line}

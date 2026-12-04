@@ -107,6 +107,28 @@ describe("TodayScreen", () => {
     await expect(plannedMinutes(store)).resolves.toBeNull();
   });
 
+  it("lets go of a tap that ends before Today redraws and still begins a sit on the next hold", async () => {
+    const { getByText, queryByText, store } = await renderToday();
+    const touch = lensTouch();
+
+    await act(async () => {
+      touch.begin(LENS_CENTRE);
+      touch.end(LENS_CENTRE);
+    });
+    await wait(FULL_BREATH_MS + CROSSING_MS);
+
+    expect(queryByText("Let go")).not.toBeOnTheScreen();
+    expect(getByText("Touch and hold to begin")).toBeOnTheScreen();
+    await expect(plannedMinutes(store)).resolves.toBeNull();
+
+    await act(() => touch.begin(LENS_CENTRE));
+    await wait(FULL_BREATH_MS);
+    await act(() => touch.end(LENS_CENTRE));
+    await wait(CROSSING_MS);
+
+    await expect(plannedMinutes(store)).resolves.toBe(10);
+  });
+
   it("lets go of the hold when the touch drags out to the rim", async () => {
     const { getByText, store } = await renderToday();
     const touch = lensTouch();

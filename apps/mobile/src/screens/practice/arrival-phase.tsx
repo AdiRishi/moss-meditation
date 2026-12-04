@@ -93,7 +93,7 @@ export function useArrivalPhase(
   return {
     headingPlacement: "center",
     heading: (
-      <Animated.View entering={entering}>
+      <Animated.View key="arrival" entering={entering}>
         <Typography variant="reflection">Welcome back.</Typography>
         <Typography accessibilityRole="header" variant="h1" className="mt-1.5">
           You sat for {minutesLabel(minutes)}.
@@ -107,6 +107,7 @@ export function useArrivalPhase(
       progress,
       content: (
         <Animated.View
+          key="arrival"
           entering={entering}
           className="items-center"
           accessible
@@ -122,7 +123,7 @@ export function useArrivalPhase(
       ),
     },
     footer: (
-      <Animated.View entering={entering} className="w-full max-w-[420px] gap-2.5 self-center">
+      <Animated.View key="arrival" entering={entering} className="w-full max-w-[420px] gap-2.5 self-center">
         <View className="flex-row justify-between">
           <Text className="font-sans text-[13px] leading-[18px] font-medium text-foreground">How do you feel?</Text>
           <Text className="font-sans text-[13px] leading-[18px] text-faint">Optional</Text>

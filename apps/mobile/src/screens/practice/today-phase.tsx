@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { View, type AccessibilityActionEvent } from "react-native";
 import Animated, {
   Easing,
@@ -76,12 +76,15 @@ export function useTodayPhase({
   const nowMs = useNow();
   const { play } = useCompletionSounds();
   const [stage, setStage] = useState<Stage>("idle");
+  // Touches can begin and end before React commits a stage, so handlers read this instead.
+  const stageRef = useRef<Stage>("idle");
   const [returning, setReturning] = useState<TodayEntry | null>(null);
   const [minutes, setMinutes] = useState(preferences.lastDurationMinutes);
   const [soundOpen, setSoundOpen] = useState(false);
   const [startFailed, setStartFailed] = useState(false);
   const minutesRef = useRef(minutes);
   const touchMode = useRef<"dial" | "hold" | null>(null);
+  const handledReturnKey = useRef<number | null>(null);
   const { end, hold, open, orb, rest } = controls;
   const base = useSharedValue(minutes / MAX_SESSION_MINUTES);
   /** Where the ring stood when the lens opened fully: empty after a crossing, the sit's ring after a return. */
@@ -93,22 +96,36 @@ export function useTodayPhase({
     transform: [{ scale: reducedMotion ? 1 : 1 + hold.get() * (1 - open.get()) * 0.05 }],
   }));
 
+  const setStageSync = (next: Stage) => {
+    stageRef.current = next;
+    setStage(next);
+  };
+
   if (entry && entry.key !== returning?.key) {
     setReturning(entry);
     setStage("returning");
   }
 
+  const returnDuration = useEffectEvent(() => (reducedMotion ? REDUCED_RETURN_MS : RETURN_MS));
+
   // A layout effect sets the ring's starting point before the first frame of Today shows.
   useLayoutEffect(() => {
-    if (!returning) {
+    if (!returning || returning.key === handledReturnKey.current) {
       return;
     }
+    handledReturnKey.current = returning.key;
+    stageRef.current = "returning";
     const config = {
-      duration: reducedMotion ? REDUCED_RETURN_MS : RETURN_MS,
+      duration: returnDuration(),
       easing: easeInOut,
       reduceMotion: ReduceMotion.Never,
     };
-    const settle = () => setStage((current) => (current === "returning" ? "idle" : current));
+    const settle = () => {
+      if (stageRef.current === "returning") {
+        stageRef.current = "idle";
+        setStage("idle");
+      }
+    };
     ringFrom.set(returning.from === "arrival" ? 1 : Math.min(1, sitProgress.get()));
     open.set(
       withTiming(0, config, (finished) => {
@@ -121,7 +138,7 @@ export function useTodayPhase({
     end.set(withTiming(0, config));
     rest.set(withTiming(0, config));
     orb.set(withTiming(IDLE_ORB, config));
-  }, [end, hold, open, orb, reducedMotion, rest, returning, ringFrom, sitProgress]);
+  }, [end, hold, open, orb, rest, returning, ringFrom, sitProgress]);
 
   const setDuration = (next: number) => {
     const clamped = clampSessionMinutes(next);
@@ -143,7 +160,7 @@ export function useTodayPhase({
       await startSession(minutesRef.current);
     } catch {
       setStartFailed(true);
-      setStage("idle");
+      setStageSync("idle");
       settleClosed();
     }
   };
@@ -152,7 +169,7 @@ export function useTodayPhase({
 
   const cross = () => {
     const duration = reducedMotion ? REDUCED_CROSS_MS : CROSS_MS;
-    setStage("crossing");
+    setStageSync("crossing");
     setStartFailed(false);
     ringFrom.set(0);
     hold.set(1);
@@ -167,18 +184,20 @@ export function useTodayPhase({
   };
 
   const fillBreath = () => {
-    successHaptic();
-    setStage((current) => (current === "holding" ? "full" : current));
+    if (stageRef.current === "holding") {
+      successHaptic();
+      setStageSync("full");
+    }
   };
 
   // The ring and the moment to let go share one clock: the hold's own timing.
   // A press during the release picks the ring up where it has fallen to.
   const startHold = () => {
-    if (stage !== "idle") {
+    if (stageRef.current !== "idle") {
       return;
     }
     impactHaptic();
-    setStage("holding");
+    setStageSync("holding");
     const breath = {
       duration: HOLD_TO_BEGIN_MS * (1 - hold.get()),
       easing: Easing.linear,
@@ -195,22 +214,22 @@ export function useTodayPhase({
   };
 
   const releaseHold = () => {
-    setStage("idle");
+    setStageSync("idle");
     hold.set(withTiming(0, { duration: RELEASE_MS, reduceMotion: ReduceMotion.Never }));
     orb.set(withTiming(IDLE_ORB, { duration: RELEASE_MS }));
   };
 
   const endHold = () => {
-    if (stage === "full") {
+    if (stageRef.current === "full") {
       cross();
-    } else if (stage === "holding") {
+    } else if (stageRef.current === "holding") {
       releaseHold();
     }
   };
 
   const touch: LensTouch = {
     begin: (x, y, radius) => {
-      if (stage !== "idle") {
+      if (stageRef.current !== "idle") {
         return;
       }
       if (isOnRim(x, y, radius)) {
@@ -239,7 +258,7 @@ export function useTodayPhase({
   };
 
   const onLensAction = (event: AccessibilityActionEvent) => {
-    if (stage !== "idle") {
+    if (stageRef.current !== "idle") {
       return;
     }
     if (event.nativeEvent.actionName === "activate") {
@@ -278,7 +297,7 @@ export function useTodayPhase({
   const isStacked = layout === "stacked";
 
   const heading = (
-    <Animated.View style={recedeStyle} pointerEvents={interactive ? "auto" : "none"}>
+    <Animated.View key="today" style={recedeStyle} pointerEvents={interactive ? "auto" : "none"}>
       <Typography variant="eyebrow">{DATE_FORMATTER.format(new Date(nowMs))}</Typography>
       <Typography
         accessibilityRole="header"
@@ -298,7 +317,12 @@ export function useTodayPhase({
   );
 
   const setup = (
-    <Animated.View style={recedeStyle} pointerEvents={interactive ? "auto" : "none"} className="w-full gap-3">
+    <Animated.View
+      key="today"
+      style={recedeStyle}
+      pointerEvents={interactive ? "auto" : "none"}
+      className="w-full gap-3"
+    >
       <DurationPresets minutes={minutes} onChange={setDuration} />
       <SoundRow
         sound={preferences.completionSound}
@@ -323,7 +347,7 @@ export function useTodayPhase({
     heading,
     aside:
       layout === "side-by-side" ? (
-        <Animated.View style={recedeStyle}>
+        <Animated.View key="today" style={recedeStyle}>
           <WeekMini score={buildRhythmScore("week", rhythmInput)} />
         </Animated.View>
       ) : undefined,
@@ -332,7 +356,7 @@ export function useTodayPhase({
       dial: true,
       touch,
       content: (
-        <Animated.View style={numeralStyle} className="items-center">
+        <Animated.View key="today" style={numeralStyle} className="items-center">
           <Typography variant="numeral" align="center">
             {minutes}
           </Typography>
@@ -362,7 +386,7 @@ export function useTodayPhase({
     ),
     footer:
       layout === "tabletop" ? (
-        <View className="gap-3.5">
+        <View key="today" className="gap-3.5">
           {setup}
           <HoldPad
             hold={hold}
