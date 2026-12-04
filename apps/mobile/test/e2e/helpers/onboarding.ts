@@ -13,7 +13,8 @@ export async function completeOnboarding(screen: TestFixtures["screen"]) {
   await tapThrough(screen, "Continue", "When in the day?");
   await tapThrough(screen, "Continue", "How should Moss reach you?");
 
-  const lockedSound = "Play the completion sound when the screen is locked";
+  // Android appends the switch state to its name, such as ", on".
+  const lockedSound = /^Play the completion sound when the screen is locked(, (on|off))?$/;
   await screen.getByRole("switch", lockedSound).tap();
   await expect(screen.getByRole("switch", lockedSound, { checked: false })).toBeVisible();
   await tapThrough(screen, "Start practising", "Touch and hold to begin");
