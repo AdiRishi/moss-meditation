@@ -1,13 +1,17 @@
 import * as Haptics from "expo-haptics";
 
 export function impactHaptic() {
-  if (process.env.EXPO_OS === "ios") {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
-  }
+  const feedback =
+    process.env.EXPO_OS === "android"
+      ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Context_Click)
+      : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  void feedback.catch(() => undefined);
 }
 
 export function successHaptic() {
-  if (process.env.EXPO_OS === "ios") {
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
-  }
+  const feedback =
+    process.env.EXPO_OS === "android"
+      ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Confirm)
+      : Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  void feedback.catch(() => undefined);
 }

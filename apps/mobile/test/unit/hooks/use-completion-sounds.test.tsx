@@ -1,12 +1,11 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
+import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 
 import { useCompletionSounds } from "@/hooks/use-completion-sounds";
 
 jest.mock("expo-audio", () => ({
   setAudioModeAsync: jest.fn(),
   useAudioPlayer: jest.fn(),
-  useAudioPlayerStatus: jest.fn(),
 }));
 
 function createPlayer() {
@@ -31,7 +30,6 @@ describe("useCompletionSounds", () => {
       .mockReturnValueOnce(players[0] as unknown as ReturnType<typeof useAudioPlayer>)
       .mockReturnValueOnce(players[1] as unknown as ReturnType<typeof useAudioPlayer>)
       .mockReturnValueOnce(players[2] as unknown as ReturnType<typeof useAudioPlayer>);
-    jest.mocked(useAudioPlayerStatus).mockReturnValue({ playing: false } as ReturnType<typeof useAudioPlayerStatus>);
 
     const { result } = await renderHook(() => useCompletionSounds());
     let playPromise!: Promise<void>;

@@ -21,15 +21,17 @@ export function LaunchScreen() {
   const [brandMomentComplete, setBrandMomentComplete] = useState(false);
   const breath = useSharedValue(1);
   const controls = useSkyControls();
+  // A sit in progress or waiting to be closed is a return, not a launch.
+  const resumesPractice = activeSession !== null || pendingCompletion !== null;
 
   useEffect(() => {
-    if (!isReady) {
+    if (!isReady || resumesPractice) {
       return;
     }
 
     const timeout = setTimeout(() => setBrandMomentComplete(true), durations.brandMoment);
     return () => clearTimeout(timeout);
-  }, [isReady]);
+  }, [isReady, resumesPractice]);
 
   useEffect(() => {
     if (!isReady || reducedMotion) {
@@ -45,7 +47,7 @@ export function LaunchScreen() {
     return null;
   }
 
-  if (!brandMomentComplete) {
+  if (!brandMomentComplete && !resumesPractice) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
         <LivingHorizon controls={controls} veil={0.08} horizon={0.62} />

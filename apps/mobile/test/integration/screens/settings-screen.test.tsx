@@ -20,7 +20,6 @@ jest.mock("expo-router", () => ({
 jest.mock("@/hooks/use-completion-sounds", () => ({
   useCompletionSounds: () => ({
     play: jest.fn(async () => undefined),
-    playingSound: null,
     stop: jest.fn(async () => undefined),
   }),
 }));

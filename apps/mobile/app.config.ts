@@ -45,7 +45,8 @@ export default (): ExpoConfig => ({
   owner: "ar-software",
   version: packageJson.version,
   platforms: ["ios", "android"],
-  orientation: "portrait",
+  // Android tablets and foldables rotate freely. iOS narrows this per idiom below.
+  orientation: "default",
   icon: "./assets/images/icon.png",
   scheme: `${SCHEME}${variant.schemeSuffix}`,
   userInterfaceStyle: "automatic",
@@ -57,6 +58,15 @@ export default (): ExpoConfig => ({
       // Without this, App Store Connect asks an export-compliance question
       // before every TestFlight build can be distributed.
       ITSAppUsesNonExemptEncryption: false,
+      // iPhone stays upright. iPad, and any resizable window that ignores this
+      // preference, can turn.
+      UISupportedInterfaceOrientations: ["UIInterfaceOrientationPortrait"],
+      "UISupportedInterfaceOrientations~ipad": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight",
+      ],
     },
     privacyManifests: {
       // React Native reads and writes UserDefaults, which Apple requires apps to declare.
@@ -158,11 +168,12 @@ export default (): ExpoConfig => ({
       {
         android: {
           timePicker: {
-            background: { light: "#F7F6F8", dark: "#161A25" },
+            background: { light: "#F9F8FB", dark: "#131724" },
             headerBackground: { light: "#1A1F2E", dark: "#232838" },
-            numbersBackgroundColor: { light: "#F7F6F8", dark: "#161A25" },
+            numbersBackgroundColor: { light: "#F9F8FB", dark: "#131724" },
             numbersSelectorColor: { light: "#DCDDE4", dark: "#343A4D" },
             numbersTextColor: { light: "#1A1F2E", dark: "#ECE8E0" },
+            numbersInnerTextColor: { light: "#4A5163", dark: "#AAB0BE" },
           },
         },
       },

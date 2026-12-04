@@ -1,5 +1,7 @@
 import { ScrollView, View, type ScrollViewProps } from "react-native";
 
+import { cn } from "@/lib/cn";
+
 import { useScreenPadding } from "./screen-padding";
 
 type ScreenScrollViewProps = Omit<ScrollViewProps, "contentContainerClassName"> & {
@@ -12,12 +14,12 @@ type ScreenScrollViewProps = Omit<ScrollViewProps, "contentContainerClassName"> 
  * `AdaptiveSplit` pane. It pads its content with `useScreenPadding()`.
  * Other `ScrollView` props pass through.
  */
-export function ScreenScrollView({ className = "", contentClassName = "", children, ...props }: ScreenScrollViewProps) {
+export function ScreenScrollView({ className, contentClassName, children, ...props }: ScreenScrollViewProps) {
   const padding = useScreenPadding();
 
   return (
     <ScrollView
-      className={`flex-1 ${className}`}
+      className={cn("flex-1", className)}
       contentContainerClassName={padding.className}
       contentContainerStyle={padding.style}
       contentInsetAdjustmentBehavior="automatic"
@@ -25,7 +27,7 @@ export function ScreenScrollView({ className = "", contentClassName = "", childr
       keyboardShouldPersistTaps="handled"
       {...props}
     >
-      <View className={`w-full gap-6 self-center ${contentClassName}`}>{children}</View>
+      <View className={cn("w-full gap-6 self-center", contentClassName)}>{children}</View>
     </ScrollView>
   );
 }

@@ -111,7 +111,7 @@ Every text style uses lining, tabular numerals, so times and counts never shift 
 
 ## Layout
 
-- Build on an 8-point spacing rhythm with 24-point phone gutters.
+- Build on an 8-point spacing rhythm. Gutters are 24 points on a phone, 20 points in a pane of a medium split, and 32 points on a window at least 840 points wide.
 - Give each screen one focal point. On Today and during a sit it is the lens.
 - Keep the primary action within thumb reach. The minimum touch target is 44 by 44 points.
 

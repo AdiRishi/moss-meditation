@@ -1,10 +1,11 @@
 import { deleteDatabaseAsync, SQLiteProvider } from "expo-sqlite";
 import { type HeroUINativeConfig, HeroUINativeProvider } from "heroui-native";
 import { useState } from "react";
+import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 
 import { initializeDatabase } from "@/data/database";
-import { SQLiteMeditationProvider } from "@/providers/meditation-provider";
+import { SQLiteMeditationProvider, useReducedMotionPreference } from "@/providers/meditation-provider";
 import { LocalDataErrorScreen } from "@/screens/error/local-data-error-screen";
 import { localNotifications } from "@/services/local-notifications";
 
@@ -51,9 +52,16 @@ function LocalDataProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Animations that leave motion to the system follow Moss's own reduced-motion setting. */
+function MotionPreference() {
+  const reducedMotion = useReducedMotionPreference();
+  return <ReducedMotionConfig mode={reducedMotion ? ReduceMotion.Always : ReduceMotion.Never} />;
+}
+
 export function AppProviders({ children }: AppProvidersProps) {
   const runtime = (
     <>
+      <MotionPreference />
       <NotificationResponseNavigator />
       {children}
     </>

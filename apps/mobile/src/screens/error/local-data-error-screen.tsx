@@ -2,7 +2,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { View } from "react-native";
 
-import { SCREEN_WITHOUT_HEADER, ScreenEdgesContext } from "@/components/screen-padding";
+import { SCREEN_ALONE, ScreenEdgesContext } from "@/components/screen-padding";
 import { ScreenScrollView } from "@/components/screen-scroll-view";
 import { MossButton } from "@/components/ui/moss/moss-button";
 import { Typography } from "@/components/ui/typography";
@@ -31,7 +31,7 @@ export function LocalDataErrorScreen({ onRetry, onReset }: LocalDataErrorScreenP
   };
 
   return (
-    <ScreenEdgesContext value={SCREEN_WITHOUT_HEADER}>
+    <ScreenEdgesContext value={SCREEN_ALONE}>
       <ScreenScrollView contentClassName="gap-8 pt-10">
         <View className="gap-3">
           <Typography accessibilityRole="header" variant="h1">

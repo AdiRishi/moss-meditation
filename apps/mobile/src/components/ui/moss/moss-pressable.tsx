@@ -6,7 +6,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { durations, easings } from "@/lib/motion";
 import { useReducedMotionPreference } from "@/providers/meditation-provider";
@@ -51,12 +51,18 @@ export function MossPressable({
 
   const handlePressIn = (event: GestureResponderEvent) => {
     // Highlights and dims land on the same frame as the touch; scale eases.
-    pressed.set(mode === "scale" ? withTiming(1, { duration: durations.pressIn, easing: easings.exit }) : 1);
+    pressed.set(
+      mode === "scale"
+        ? withTiming(1, { duration: durations.pressIn, easing: easings.exit, reduceMotion: ReduceMotion.Never })
+        : 1,
+    );
     onPressIn?.(event);
   };
 
   const handlePressOut = (event: GestureResponderEvent) => {
-    pressed.set(withTiming(0, { duration: durations.pressOut, easing: easings.exit }));
+    pressed.set(
+      withTiming(0, { duration: durations.pressOut, easing: easings.exit, reduceMotion: ReduceMotion.Never }),
+    );
     onPressOut?.(event);
   };
 

@@ -1,7 +1,7 @@
 import { Canvas, Fill, Shader, useCanvasRef } from "@shopify/react-native-skia";
 import { useIsFocused } from "expo-router/react-navigation";
-import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { AppState, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useDerivedValue,
@@ -90,15 +90,28 @@ function fractionalHourNow() {
   return now.getHours() + now.getMinutes() / 60;
 }
 
-function useFractionalHour(pinnedHour: number | undefined) {
-  const [hour, setHour] = useState(fractionalHourNow);
-  useEffect(() => {
-    if (pinnedHour !== undefined) {
-      return;
+function subscribeToClock(onChange: () => void) {
+  const interval = setInterval(onChange, HOUR_REFRESH_MS);
+  // Timers pause in the background, so the hour is read again on return.
+  const subscription = AppState.addEventListener("change", (state) => {
+    if (state === "active") {
+      onChange();
     }
-    const interval = setInterval(() => setHour(fractionalHourNow()), HOUR_REFRESH_MS);
-    return () => clearInterval(interval);
-  }, [pinnedHour]);
+  });
+  return () => {
+    clearInterval(interval);
+    subscription.remove();
+  };
+}
+
+const subscribeToNothing = () => () => undefined;
+
+/** The hour for the sky, read again on every render, such as when its screen regains focus. */
+function useFractionalHour(pinnedHour: number | undefined, isFocused: boolean) {
+  const hour = useSyncExternalStore(
+    pinnedHour === undefined && isFocused ? subscribeToClock : subscribeToNothing,
+    fractionalHourNow,
+  );
   return pinnedHour ?? hour;
 }
 
@@ -143,7 +156,7 @@ export function LivingHorizon({
   const isDark = theme === "dark";
   const dark = useSharedValue(isDark ? 1 : 0);
   const horizonLine = useSharedValue(horizon);
-  const fractionalHour = useFractionalHour(hour);
+  const fractionalHour = useFractionalHour(hour, isFocused);
   const scenes = useMemo(() => scenesAtHour(fractionalHour), [fractionalHour]);
 
   useEffect(() => {

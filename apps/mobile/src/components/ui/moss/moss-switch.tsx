@@ -1,10 +1,4 @@
-import { useEffect } from "react";
-import { Pressable } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-
-import { cn } from "@/lib/cn";
-import { durations, easings } from "@/lib/motion";
-import { useReducedMotionPreference } from "@/providers/meditation-provider";
+import { Switch } from "heroui-native";
 
 type MossSwitchProps = {
   accessibilityLabel: string;
@@ -13,42 +7,18 @@ type MossSwitchProps = {
   disabled?: boolean;
 };
 
-const THUMB_TRAVEL = 20;
-
+/** HeroUI's switch at Moss's size: the accent track carries the ink-on-paper action colour. */
 export function MossSwitch({ accessibilityLabel, value, onValueChange, disabled = false }: MossSwitchProps) {
-  const reducedMotion = useReducedMotionPreference();
-  const position = useSharedValue(value ? 1 : 0);
-
-  useEffect(() => {
-    position.set(
-      reducedMotion
-        ? value
-          ? 1
-          : 0
-        : withTiming(value ? 1 : 0, { duration: durations.crossfade, easing: easings.move }),
-    );
-  }, [position, reducedMotion, value]);
-
-  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: position.get() * THUMB_TRAVEL }] }));
-
   return (
-    <Pressable
-      accessibilityRole="switch"
+    <Switch
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ checked: value, disabled }}
-      disabled={disabled}
+      isSelected={value}
+      onSelectedChange={onValueChange}
+      isDisabled={disabled}
       hitSlop={8}
-      onPress={() => onValueChange(!value)}
-      className={cn(
-        "h-[30px] w-[50px] shrink-0 justify-center rounded-full border border-line-soft px-[3px]",
-        value ? "bg-action" : "bg-fill-strong",
-        disabled && "opacity-45",
-      )}
+      className="h-[30px] w-[50px] shrink-0"
     >
-      <Animated.View
-        style={thumbStyle}
-        className={cn("size-6 rounded-full shadow-sm", value ? "bg-white dark:bg-action-ink" : "bg-white")}
-      />
-    </Pressable>
+      <Switch.Thumb className="start-[3px] size-6" />
+    </Switch>
   );
 }

@@ -34,15 +34,16 @@ export function AdaptiveSplit({ primary, secondary, tabletopUpper = "primary" }:
   const isPrimaryUpper = tabletopUpper === "primary";
 
   const screen = use(ScreenEdgesContext);
+  const upperHalf = { ...screen, bottom: false };
   const lowerHalf = { ...screen, top: false };
   const primaryEdges = isStacked
     ? screen
     : isTabletop
       ? isPrimaryUpper
-        ? screen
+        ? upperHalf
         : lowerHalf
       : { ...screen, right: false };
-  const secondaryEdges = isTabletop ? (isPrimaryUpper ? lowerHalf : screen) : { ...screen, left: false };
+  const secondaryEdges = isTabletop ? (isPrimaryUpper ? lowerHalf : upperHalf) : { ...screen, left: false };
   const direction = isTabletop ? (isPrimaryUpper ? "flex-col" : "flex-col-reverse") : "flex-row";
   const deck = "border-t border-edge bg-deck";
 
@@ -58,10 +59,8 @@ export function AdaptiveSplit({ primary, secondary, tabletopUpper = "primary" }:
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        className={isStacked ? "hidden" : isTabletop ? "h-12 items-center justify-center" : "w-6"}
-      >
-        {isTabletop && <View className="h-1 w-10 rounded-full bg-line" />}
-      </View>
+        className={isStacked ? "hidden" : isTabletop ? "h-6" : "w-6"}
+      />
       <View className={isStacked ? "hidden" : `flex-1 ${isTabletop && isPrimaryUpper ? deck : ""}`}>
         <Activity mode={isStacked ? "hidden" : "visible"}>
           <ScreenEdgesContext value={secondaryEdges}>{secondary}</ScreenEdgesContext>

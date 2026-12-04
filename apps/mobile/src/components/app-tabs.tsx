@@ -16,6 +16,7 @@ export function AppTabs() {
       indicatorColor={colors.accentSoft}
       tintColor={colors.foreground}
       labelVisibilityMode="labeled"
+      iconColor={{ default: colors.muted, selected: colors.foreground }}
       labelStyle={{
         default: { color: colors.muted },
         selected: { color: colors.foreground },

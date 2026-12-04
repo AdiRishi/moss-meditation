@@ -103,6 +103,8 @@ export function TimeButton({ label, minute, onChange, disabled = false, testID }
           minuteInterval={5}
           mode="time"
           value={dateAtMinute(minute)}
+          positiveButton={{ label: "OK", textColor: colors.foreground }}
+          negativeButton={{ label: "Cancel", textColor: colors.muted }}
           onDismiss={() => setIsOpen(false)}
           onValueChange={(_, date) => {
             setIsOpen(false);

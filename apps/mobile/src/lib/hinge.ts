@@ -4,6 +4,8 @@ import { useWindowDimensions } from "react-native";
 
 /** Matches `--breakpoint-md` in `src/global.css` (Android medium window size class). */
 export const MEDIUM_BREAKPOINT = 600;
+/** Matches `--breakpoint-lg` in `src/global.css` (Android expanded window size class). */
+export const LARGE_BREAKPOINT = 840;
 
 /**
  * How a screen arranges its two panes:

@@ -62,7 +62,7 @@ jest.mock("expo-notifications", () => ({
 
 jest.mock("heroui-native", () => {
   const React = require("react");
-  const { Pressable, Text, TextInput, View } = require("react-native");
+  const { Pressable } = require("react-native");
   const actual = jest.requireActual("heroui-native");
   const themeColors: Record<string, string> = {
     accent: "#d9412e",
@@ -78,71 +78,28 @@ jest.mock("heroui-native", () => {
     warning: "#d97706",
   };
 
-  const renderChildren = (children: React.ReactNode) =>
-    typeof children === "string" || typeof children === "number" ? React.createElement(Text, null, children) : children;
-
-  const createViewComponent = (displayName = "MockView") => {
-    const Component = React.forwardRef(({ children, ...props }: { children?: React.ReactNode }, ref: unknown) =>
-      React.createElement(View, { ...props, ref }, children),
-    );
-    Component.displayName = displayName;
-
-    return Component;
-  };
-
-  const createTextComponent = (displayName = "MockText") => {
-    const Component = React.forwardRef(({ children, ...props }: { children?: React.ReactNode }, ref: unknown) =>
-      React.createElement(Text, { ...props, ref }, children),
-    );
-    Component.displayName = displayName;
-
-    return Component;
-  };
-
-  const createPressableComponent = (displayName = "MockPressable") => {
-    const Component = React.forwardRef(
-      ({ children, isDisabled, disabled, ...props }: Record<string, unknown>, ref: unknown) =>
-        React.createElement(
-          Pressable,
-          { ...props, ref, disabled: Boolean(disabled ?? isDisabled) },
-          renderChildren(children as React.ReactNode),
-        ),
-    );
-    Component.displayName = displayName;
-
-    return Component;
-  };
-
-  const Alert = Object.assign(createViewComponent("MockAlert"), {
-    Content: createViewComponent("MockAlertContent"),
-    Indicator: createViewComponent("MockAlertIndicator"),
-    Title: createTextComponent("MockAlertTitle"),
-  });
-  const Button = Object.assign(createPressableComponent("MockButton"), {
-    Label: createTextComponent("MockButtonLabel"),
-  });
-  const Card = Object.assign(createViewComponent("MockCard"), {
-    Body: createViewComponent("MockCardBody"),
-  });
-  const Checkbox = ({
-    isSelected,
-    onSelectedChange,
-    ...props
-  }: {
-    isSelected?: boolean;
-    onSelectedChange?: (isSelected: boolean) => void;
-  }) =>
-    React.createElement(Pressable, {
-      accessibilityRole: "checkbox",
-      accessibilityState: { checked: Boolean(isSelected) },
-      onPress: () => onSelectedChange?.(!isSelected),
-      ...props,
-    });
-  const Chip = createPressableComponent("MockChip");
-  const Input = React.forwardRef((props: Record<string, unknown>, ref: unknown) =>
-    React.createElement(TextInput, { ...props, ref }),
+  // The real switch reads animation settings from `HeroUINativeProvider` and
+  // the theme name from Uniwind, neither of which exists under Jest.
+  const Switch = Object.assign(
+    ({
+      isSelected,
+      isDisabled,
+      onSelectedChange,
+      ...props
+    }: {
+      isSelected?: boolean;
+      isDisabled?: boolean;
+      onSelectedChange?: (isSelected: boolean) => void;
+    }) =>
+      React.createElement(Pressable, {
+        ...props,
+        accessibilityRole: "switch",
+        accessibilityState: { checked: Boolean(isSelected), disabled: Boolean(isDisabled) },
+        disabled: Boolean(isDisabled),
+        onPress: () => onSelectedChange?.(!isSelected),
+      }),
+    { Thumb: () => null },
   );
-  Input.displayName = "MockInput";
 
   function HeroUINativeProvider({ children }: { children?: React.ReactNode }) {
     return React.createElement(React.Fragment, null, children);
@@ -150,18 +107,8 @@ jest.mock("heroui-native", () => {
 
   return {
     ...actual,
-    Alert,
-    Button,
-    Card,
-    Checkbox,
-    Chip,
-    FieldError: createTextComponent("MockFieldError"),
     HeroUINativeProvider,
-    Input,
-    Label: createTextComponent("MockLabel"),
-    Separator: createViewComponent("MockSeparator"),
-    Spinner: () => React.createElement(Text, { accessibilityLabel: "Loading" }, "Loading"),
-    TextField: createViewComponent("MockTextField"),
+    Switch,
     useThemeColor: (token: string | string[]) =>
       Array.isArray(token) ? token.map((item) => themeColors[item] ?? "#111827") : (themeColors[token] ?? "#111827"),
   };
