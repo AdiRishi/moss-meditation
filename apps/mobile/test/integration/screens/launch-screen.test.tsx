@@ -73,6 +73,6 @@ describe("LaunchScreen", () => {
     const screen = await renderWithSafeArea(<LaunchScreen />);
 
     expect(screen.queryByText("Moss")).not.toBeOnTheScreen();
-    expect(mockRedirect).toHaveBeenCalledWith({ href: "/meditation" });
+    expect(mockRedirect).toHaveBeenCalledWith({ href: "/(tabs)/today" });
   });
 });

@@ -1,4 +1,5 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, waitFor } from "@testing-library/react-native";
+import { createGestureController, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 
 import type { MeditationStore } from "@/data/meditation-store";
 import { TodayScreen } from "@/screens/today-screen";
@@ -7,10 +8,13 @@ import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-stor
 import { resetMockHinge, setMockHinge } from "../../helpers/mock-hinge";
 import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
+jest.mock("expo-keep-awake", () => ({
+  activateKeepAwakeAsync: jest.fn(async () => undefined),
+  deactivateKeepAwake: jest.fn(async () => undefined),
+}));
+
 jest.mock("expo-router", () => ({
   useFocusEffect: (effect: () => void | (() => void)) => require("react").useEffect(effect, [effect]),
-  useLocalSearchParams: () => ({}),
-  useRouter: () => ({ setParams: jest.fn() }),
 }));
 
 jest.mock("@/hooks/use-completion-sounds", () => ({
@@ -21,7 +25,9 @@ jest.mock("@/hooks/use-completion-sounds", () => ({
 }));
 
 const FRIDAY_MORNING = new Date(2026, 11, 4, 6, 30).getTime();
-const LENS_CENTRE = { nativeEvent: { locationX: 125, locationY: 125 } };
+const LENS_SIZE = 250;
+const LENS_CENTRE = { x: LENS_SIZE / 2, y: LENS_SIZE / 2 };
+const LENS_RIM = { x: LENS_SIZE / 2, y: 4 };
 const FULL_BREATH_MS = 2_600;
 const CROSSING_MS = 2_800;
 
@@ -32,14 +38,13 @@ async function renderToday() {
   return screen;
 }
 
-/**
- * Testing Library drops responder events once `onStartShouldSetResponder`
- * returns false, but the native responder system keeps sending them to the
- * view that already holds the touch.
- */
-async function releaseLens(lens: ReturnType<typeof screen.getByTestId>) {
+function lensTouch() {
+  return createGestureController(getByGestureTestId("practice.lens"));
+}
+
+async function wait(ms: number) {
   await act(async () => {
-    lens.props.onResponderRelease();
+    jest.advanceTimersByTime(ms);
   });
 }
 
@@ -68,46 +73,69 @@ describe("TodayScreen", () => {
     await fireEvent(lens, "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
     await fireEvent(lens, "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
     await fireEvent(lens, "accessibilityAction", { nativeEvent: { actionName: "activate" } });
-    await act(async () => {
-      jest.advanceTimersByTime(CROSSING_MS);
-    });
+    await wait(CROSSING_MS);
 
     await expect(plannedMinutes(store)).resolves.toBe(19);
   });
 
-  it("begins a sit once the lens is held for a full breath and released", async () => {
-    const { getByTestId, getByText, store } = await renderToday();
-    const lens = getByTestId("today.lens");
+  it("opens the lens into a sit once it is held for a full breath and released", async () => {
+    const { findByText, getByText, store } = await renderToday();
+    const touch = lensTouch();
 
-    await fireEvent(lens, "responderGrant", LENS_CENTRE);
+    await act(() => touch.begin(LENS_CENTRE));
     expect(getByText("Breathe in")).toBeOnTheScreen();
-    await act(async () => {
-      jest.advanceTimersByTime(FULL_BREATH_MS);
-    });
+    await wait(FULL_BREATH_MS);
     expect(getByText("Let go")).toBeOnTheScreen();
-    await releaseLens(lens);
-    await act(async () => {
-      jest.advanceTimersByTime(CROSSING_MS);
-    });
+    await act(() => touch.end(LENS_CENTRE));
+    await wait(CROSSING_MS);
 
     await expect(plannedMinutes(store)).resolves.toBe(10);
+    expect(await findByText("Silent until the soft chime")).toBeOnTheScreen();
+    expect(getByText("10:00")).toBeOnTheScreen();
   });
 
   it("does not begin a sit when the hold ends before a full breath", async () => {
-    const { getByTestId, getByText, store } = await renderToday();
-    const lens = getByTestId("today.lens");
+    const { getByText, store } = await renderToday();
+    const touch = lensTouch();
 
-    await fireEvent(lens, "responderGrant", LENS_CENTRE);
-    await act(async () => {
-      jest.advanceTimersByTime(FULL_BREATH_MS - 600);
-    });
-    await releaseLens(lens);
-    await act(async () => {
-      jest.advanceTimersByTime(FULL_BREATH_MS + CROSSING_MS);
-    });
+    await act(() => touch.begin(LENS_CENTRE));
+    await wait(FULL_BREATH_MS - 600);
+    await act(() => touch.end(LENS_CENTRE));
+    await wait(FULL_BREATH_MS + CROSSING_MS);
 
     expect(getByText("Touch and hold to begin")).toBeOnTheScreen();
     await expect(plannedMinutes(store)).resolves.toBeNull();
+  });
+
+  it("lets go of the hold when the touch drags out to the rim", async () => {
+    const { getByText, store } = await renderToday();
+    const touch = lensTouch();
+
+    await act(() => touch.begin(LENS_CENTRE));
+    await wait(FULL_BREATH_MS / 2);
+    await act(() => touch.activate(LENS_RIM));
+    await act(() => touch.update(LENS_RIM));
+    await wait(FULL_BREATH_MS);
+    await act(() => touch.end(LENS_RIM));
+    await wait(CROSSING_MS);
+
+    expect(getByText("Touch and hold to begin")).toBeOnTheScreen();
+    await expect(plannedMinutes(store)).resolves.toBeNull();
+  });
+
+  it("finishes the breath from where the ring fell when the lens is pressed again", async () => {
+    const { getByText, queryByText } = await renderToday();
+    const touch = lensTouch();
+
+    await act(() => touch.begin(LENS_CENTRE));
+    await wait(2_000);
+    await act(() => touch.end(LENS_CENTRE));
+    await act(() => touch.begin(LENS_CENTRE));
+    await wait(500);
+    expect(queryByText("Let go")).not.toBeOnTheScreen();
+    await wait(200);
+
+    expect(getByText("Let go")).toBeOnTheScreen();
   });
 
   it("offers a hold pad on the flat half in tabletop posture", async () => {
@@ -118,13 +146,9 @@ describe("TodayScreen", () => {
     });
     const pad = getByRole("button", { name: "Touch and hold to begin" });
     await fireEvent(pad, "pressIn");
-    await act(async () => {
-      jest.advanceTimersByTime(FULL_BREATH_MS);
-    });
+    await wait(FULL_BREATH_MS);
     await fireEvent(getByRole("button", { name: "Let go" }), "pressOut");
-    await act(async () => {
-      jest.advanceTimersByTime(CROSSING_MS);
-    });
+    await wait(CROSSING_MS);
 
     await expect(plannedMinutes(store)).resolves.toBe(10);
   });

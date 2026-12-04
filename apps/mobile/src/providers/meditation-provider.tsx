@@ -29,7 +29,7 @@ export type Clock = {
 };
 
 const systemClock: Clock = {
-  now: Date.now,
+  now: () => Date.now(),
 };
 
 type MeditationState = {

@@ -37,21 +37,21 @@ type OpticalLensProps = Omit<ViewProps, "children"> & {
   size: number;
   /** How much of the ring is drawn, from 0 to 1. */
   progress: SharedValue<number>;
-  hold: SharedValue<number>;
-  open: SharedValue<number>;
   /** The dial's ticks and knob, shown while a sit's length can still change. */
-  dial?: boolean;
+  dial?: boolean | undefined;
   children: ReactNode;
 };
 
 /**
  * The glass lens: a ring that shows the length of a sit, set over the living
  * horizon so the sky refracts through it. It reports its centre and radius to
- * the stage's sky.
+ * the stage's sky, and reads the hold and the opening from the stage's sky
+ * controls.
  */
-export function OpticalLens({ size, progress, hold, open, dial = false, children, ...viewProps }: OpticalLensProps) {
+export function OpticalLens({ size, progress, dial = false, children, ...viewProps }: OpticalLensProps) {
   const { foreground, accentForeground } = useThemeColors();
   const { controls, frame, register, remeasure } = useLensFrame();
+  const { hold, open } = controls;
   const lens = useRef<ComponentRef<typeof View>>(null);
 
   useEffect(

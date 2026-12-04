@@ -34,7 +34,7 @@ The date as an eyebrow, a headline about the day, such as "Evening sit in 8 minu
 
 The lens holds the length of the next sit. Set it by dialling the rim, by the presets 5, 10, 15, 20, and 30, or by the one-minute steps on either side of them. The length runs from 1 to 60 minutes. The sound row names the completion sound, previews it, and opens the sound choices.
 
-Touch and hold the centre of the lens. The caption reads "Breathe in", then "Let go" after one full breath. Letting go opens the lens into the sit. Letting go early cancels the hold. Screen readers activate the lens instead, and adjust its length with increment and decrement.
+Touch and hold the centre of the lens. The caption reads "Breathe in", then "Let go" after one full breath. Letting go opens the lens into the sit. Letting go early, or sliding out to the rim, lets the ring fall back, and touching again finishes the breath from where it fell. Screen readers activate the lens instead, and adjust its length with increment and decrement.
 
 - **Stacked:** heading, lens, then the presets and sound row. The sound choices open in a sheet.
 - **Side by side:** heading and this week beside the lens and its controls. The sound choices open inline.
@@ -42,7 +42,7 @@ Touch and hold the centre of the lens. The caption reads "Breathe in", then "Let
 
 ## Sit
 
-The sanctuary fills the screen and the remaining time sits in the lens. The only words are "Silent until the soft chime", or the chosen sound, and **Pause**. Controls fade to 38% after 4.5 seconds without a touch, and return on any touch.
+The sit, and the arrival after it, play out on Today's stage. The tab bar hides and the lens stays where it was. The sanctuary fills the screen and the remaining time sits in the lens. The only words are "Silent until the soft chime", or the chosen sound, and **Pause**. Controls fade to 38% after 4.5 seconds without a touch, and return on any touch.
 
 - **Paused:** "Paused", with **End** and **Resume**. The breathing light dims.
 - **Ending:** in the final 8 seconds the line becomes "Gently returning." and light rises from below.
@@ -52,7 +52,7 @@ The sanctuary fills the screen and the remaining time sits in the lens. The only
 
 The sound plays once and a ripple spreads from the light. After a pause, "Welcome back." returns with "You sat for 10 minutes." and where the sit began against its anchor, such as "Began at 7:04 AM, 4 minutes after your morning anchor." A sit away from both anchors "counts all the same".
 
-"How do you feel?" offers optional feeling chips. **Done** closes the lens back into Today.
+"How do you feel?" offers optional feeling chips. Tapping the chosen chip again clears it. **Done** closes the lens back into Today.
 
 ## Rhythm
 

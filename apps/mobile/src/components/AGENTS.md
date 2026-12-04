@@ -20,7 +20,7 @@ HeroUI Native: `Card` extends `Surface`, which applies base padding. To remove d
 
 - `ScreenScrollView` is the scrolling body of a screen or of an `AdaptiveSplit` pane. It pads its content through `useScreenPadding()`, which reads the edges from `ScreenEdgesContext` in `screen-padding.ts` and the horizontal insets from the nearest `SafeAreaProvider`. A screen without a header above it provides `SCREEN_WITHOUT_HEADER`.
 - `AdaptiveSplit` places two panes by `useAdaptiveLayout()` from `src/lib/hinge.ts`: one pane on a phone, two columns on a wide window, and two halves in tabletop posture.
-- Today, a sit, and the arrival render inside `PracticeStage` (`src/components/screens/practice/`). It owns the living horizon and the `SafeAreaView` frame that the lens measures itself against.
+- Today, a sit, and the arrival render inside `PracticeStage` (`src/components/screens/practice/`). It owns the living horizon and the full-screen frame that the lens measures itself against, and it pads its content by the safe-area insets itself. Keep the lens, the horizon, and the stage mounted across phases: each phase hook returns a `PracticeScene` for the same stage.
 
 Do not wrap `ScreenScrollView` in `SafeAreaView` or add Uniwind safe-area utilities (`py-safe`, `pt-safe-*`, `pb-safe-*`) to its content. Do not size its content with `min-h-full`, `h-full`, or `grow`. Percentage heights and `flexGrow` resolve against the scroll frame, which on iOS includes the safe areas that `contentInsetAdjustmentBehavior` insets.
 

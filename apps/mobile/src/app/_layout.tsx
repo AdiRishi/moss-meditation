@@ -59,10 +59,7 @@ function RootNavigator() {
 
   return (
     <MeditationDataBoundary>
-      <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
-        <Stack.Screen name="meditation" options={{ animation: "fade", gestureEnabled: false }} />
-        <Stack.Screen name="session-complete" options={{ animation: "fade", gestureEnabled: false }} />
-      </Stack>
+      <Stack screenOptions={{ headerShown: false, animation: "fade" }} />
     </MeditationDataBoundary>
   );
 }

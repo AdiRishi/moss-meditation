@@ -46,17 +46,14 @@ export function NotificationResponseNavigator() {
     if (kind === "session-completion") {
       void refresh().then((didRefresh) => {
         if (didRefresh) {
-          router.replace("/meditation");
+          router.navigate("/(tabs)/today");
         }
       });
       return;
     }
 
-    if (pendingCompletion) {
-      router.replace({ pathname: "/session-complete", params: { id: pendingCompletion.id } });
-    } else if (activeSession) {
-      router.replace("/meditation");
-    } else if (preferences.onboardingCompleted) {
+    // A sit in progress or awaiting its arrival lives on Today too.
+    if (activeSession || pendingCompletion || preferences.onboardingCompleted) {
       router.navigate("/(tabs)/today");
     } else {
       router.replace("/");

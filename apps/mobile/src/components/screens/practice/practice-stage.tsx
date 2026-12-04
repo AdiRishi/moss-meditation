@@ -10,11 +10,16 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, useWindowDimensions, type LayoutChangeEvent, type ViewProps } from "react-native";
+import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
+import type { SharedValue } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LivingHorizon, type SkyControls } from "@/components/ui/moss/sky/living-horizon";
-import { useAdaptiveLayout, type AdaptiveLayout } from "@/lib/hinge";
+import { cn } from "@/lib/cn";
+import { LARGE_BREAKPOINT, useAdaptiveLayout, type AdaptiveLayout } from "@/lib/hinge";
+
+import { OpticalLens } from "./optical-lens";
 
 type LensFrame = {
   controls: SkyControls;
@@ -34,7 +39,38 @@ export function useLensFrame() {
   return frame;
 }
 
-const WIDE_LAYOUT_MIN_WIDTH = 840;
+/** A touch on the lens, in points from the lens's top-left corner. */
+export type LensTouch = {
+  begin: (x: number, y: number, radius: number) => void;
+  move: (x: number, y: number, radius: number) => void;
+  end: () => void;
+};
+
+/** What one phase of practice (Today, a sit, or the arrival after it) shows on the stage. */
+export type PracticeScene = {
+  /** The statement above the lens: Today's headline, or the arrival after a sit. */
+  heading: ReactNode;
+  /** Where the heading sits in its column on wide layouts. */
+  headingPlacement?: "top" | "center";
+  /** Wide layouts only: quiet context under the heading, such as the week. */
+  aside?: ReactNode;
+  lens: {
+    /** How much of the ring is drawn, from 0 to 1. */
+    progress: SharedValue<number>;
+    /** The dial's ticks and knob, shown while a sit's length can still change. */
+    dial?: boolean;
+    content: ReactNode;
+    touch?: LensTouch;
+    viewProps?: Omit<ViewProps, "children" | "style">;
+  };
+  caption?: ReactNode;
+  /** The controls under the lens, or the flat half's deck in tabletop posture. */
+  footer: ReactNode;
+  /** A sheet the phase opens over the stage. */
+  sheet?: ReactNode;
+  onTouchStart?: () => void;
+};
+
 const CAPTION_SPACE = 26;
 
 function lensDesignSize(layout: AdaptiveLayout, width: number) {
@@ -42,28 +78,28 @@ function lensDesignSize(layout: AdaptiveLayout, width: number) {
     return 226;
   }
   if (layout === "side-by-side") {
-    return width >= WIDE_LAYOUT_MIN_WIDTH ? 292 : 244;
+    return width >= LARGE_BREAKPOINT ? 292 : 244;
   }
   return 250;
 }
 
-function LensZone({
-  layout,
-  lens,
-  caption,
-  onLayout,
-}: {
-  layout: AdaptiveLayout;
-  lens: (size: number) => ReactNode;
-  caption?: ReactNode;
-  onLayout: () => void;
-}) {
+function LensZone({ layout, scene, onLayout }: { layout: AdaptiveLayout; scene: PracticeScene; onLayout: () => void }) {
   const { width } = useWindowDimensions();
   const [space, setSpace] = useState<{ width: number; height: number } | null>(null);
   const designSize = lensDesignSize(layout, width);
-  const size = space
-    ? Math.max(120, Math.min(designSize, space.width, space.height - (caption ? CAPTION_SPACE : 0)))
-    : designSize;
+  const captionSpace = layout === "tabletop" ? 0 : CAPTION_SPACE;
+  const size = space ? Math.max(120, Math.min(designSize, space.width, space.height - captionSpace)) : designSize;
+  const { touch } = scene.lens;
+
+  const gesture = usePanGesture({
+    minDistance: 0,
+    runOnJS: true,
+    enabled: touch !== undefined,
+    testID: "practice.lens",
+    onBegin: (event) => touch?.begin(event.x, event.y, size / 2),
+    onUpdate: (event) => touch?.move(event.x, event.y, size / 2),
+    onFinalize: () => touch?.end(),
+  });
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width: zoneWidth, height } = event.nativeEvent.layout;
@@ -81,35 +117,63 @@ function LensZone({
       }
       style={layout === "tabletop" ? { width: designSize } : undefined}
     >
-      {lens(size)}
-      {caption && layout !== "tabletop" ? <View className="min-h-5">{caption}</View> : null}
+      <GestureDetector gesture={gesture}>
+        <OpticalLens size={size} progress={scene.lens.progress} dial={scene.lens.dial} {...scene.lens.viewProps}>
+          {scene.lens.content}
+        </OpticalLens>
+      </GestureDetector>
+      {layout === "tabletop" ? null : <View className="min-h-5">{scene.caption}</View>}
     </View>
   );
 }
 
+/**
+ * Keeps the bottom of the stage where it was while the tab bar showed, so
+ * hiding the bar for a sit leaves the lens in place. A changed window drops
+ * the remembered edge.
+ */
+function useSteadyBottomInset(inPractice: boolean, frameHeight: number | null) {
+  const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const [resting, setResting] = useState<{ width: number; height: number; edge: number } | null>(null);
+
+  if (!inPractice && frameHeight !== null) {
+    const edge = frameHeight - insets.bottom;
+    if (resting?.edge !== edge || resting.width !== window.width || resting.height !== window.height) {
+      setResting({ width: window.width, height: window.height, edge });
+    }
+  }
+
+  const holdsEdge =
+    inPractice &&
+    frameHeight !== null &&
+    resting !== null &&
+    resting.width === window.width &&
+    resting.height === window.height;
+  return holdsEdge ? Math.max(insets.bottom, frameHeight - resting.edge) : insets.bottom;
+}
+
 type PracticeStageProps = {
   controls: SkyControls;
-  /** The statement above the lens: Today's headline, or the arrival after a sit. */
-  heading: ReactNode;
-  /** Wide layouts only: quiet context under the heading, such as the week. */
-  aside?: ReactNode;
-  lens: (size: number) => ReactNode;
-  caption?: ReactNode;
-  /** The controls under the lens, or the flat half's deck in tabletop posture. */
-  footer: ReactNode;
+  /** A sit or its arrival is on the stage, and the tab bar is hidden. */
+  inPractice: boolean;
+  scene: PracticeScene;
 };
 
 /**
- * Today, a sit, and the arrival after it share this stage, so the lens stays
- * in one place while the screen around it changes. The living horizon fills
- * the stage and refracts through the lens wherever the lens lands.
+ * Today, a sit, and the arrival after it share this one stage, so the lens
+ * never leaves its place while the words around it change. The living horizon
+ * fills the stage and refracts through the lens wherever the lens lands.
  */
-export function PracticeStage({ controls, heading, aside, lens, caption, footer }: PracticeStageProps) {
+export function PracticeStage({ controls, inPractice, scene }: PracticeStageProps) {
   const layout = useAdaptiveLayout();
+  const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
   const frame = useRef<ComponentRef<typeof View>>(null);
   const measures = useRef(new Set<() => void>());
-
   const pendingFrame = useRef<number | null>(null);
+  const [frameHeight, setFrameHeight] = useState<number | null>(null);
+  const bottomInset = useSteadyBottomInset(inPractice, frameHeight);
 
   // A layout event can arrive before the native views have moved, as when a
   // foldable opens, so the lens reads its position on the next frame.
@@ -132,6 +196,16 @@ export function PracticeStage({ controls, heading, aside, lens, caption, footer 
     },
     [],
   );
+  useEffect(remeasure, [
+    insets.top,
+    insets.left,
+    insets.right,
+    bottomInset,
+    window.width,
+    window.height,
+    layout,
+    remeasure,
+  ]);
   const register = useCallback((measure: () => void) => {
     measures.current.add(measure);
     return () => {
@@ -139,49 +213,69 @@ export function PracticeStage({ controls, heading, aside, lens, caption, footer 
     };
   }, []);
   const context = useMemo(() => ({ controls, frame, remeasure, register }), [controls, register, remeasure]);
-  const zone = <LensZone layout={layout} lens={lens} caption={caption} onLayout={remeasure} />;
+  const zone = <LensZone layout={layout} scene={scene} onLayout={remeasure} />;
+  const heading = <View onLayout={remeasure}>{scene.heading}</View>;
+
+  const onFrameLayout = (event: LayoutChangeEvent) => {
+    setFrameHeight(event.nativeEvent.layout.height);
+    remeasure();
+  };
 
   return (
-    <View className="flex-1 bg-background">
+    <View ref={frame} className="flex-1 bg-background" onLayout={onFrameLayout} onTouchStart={scene.onTouchStart}>
       <LivingHorizon controls={controls} keepLightRight={layout !== "stacked"} />
       <LensFrameContext value={context}>
-        <SafeAreaView ref={frame} style={{ flex: 1 }} onLayout={remeasure}>
+        <View
+          className="flex-1"
+          style={{
+            paddingTop: insets.top,
+            paddingBottom: bottomInset,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+          }}
+        >
           {layout === "stacked" ? (
             <View className="flex-1 px-6 pt-2.5 pb-4">
-              <View className="min-h-[214px]" onLayout={remeasure}>
-                {heading}
-              </View>
+              <View className="min-h-[214px]">{heading}</View>
               {zone}
               <View className="min-h-[150px] justify-end" onLayout={remeasure}>
-                {footer}
+                {scene.footer}
               </View>
             </View>
           ) : layout === "tabletop" ? (
             <View className="flex-1">
               <View className="flex-1 flex-row items-center gap-[18px] px-[26px]">
-                <View className="flex-1" onLayout={remeasure}>
-                  {heading}
-                </View>
+                <View className="flex-1">{heading}</View>
                 {zone}
                 <View className="flex-1" />
               </View>
               <View className="h-6" />
-              <View className="flex-1 justify-center border-t border-edge bg-deck px-14 pt-[26px] pb-5">{footer}</View>
+              <View className="flex-1 justify-center border-t border-edge bg-deck px-14 pt-[26px] pb-5">
+                {scene.footer}
+              </View>
             </View>
           ) : (
             <View className="flex-1 flex-row lg:pl-4">
-              <View className="flex-1 justify-between gap-5 pt-[22px] pr-3 pb-7 pl-6 lg:pt-11 lg:pr-7 lg:pb-10 lg:pl-9">
-                <View onLayout={remeasure}>{heading}</View>
-                {aside}
+              <View
+                onLayout={remeasure}
+                className={cn(
+                  "flex-1 gap-5 pt-[22px] pr-3 pb-7 pl-6 lg:pt-11 lg:pr-7 lg:pb-10 lg:pl-9",
+                  scene.headingPlacement === "center" ? "justify-center" : "justify-between",
+                )}
+              >
+                {heading}
+                {scene.aside}
               </View>
               <View className="w-6" />
-              <View className="flex-1 pt-3 pr-6 pb-[30px] lg:px-14 lg:pt-5 lg:pb-11">
+              <View onLayout={remeasure} className="flex-1 pt-3 pr-6 pb-[30px] lg:px-14 lg:pt-5 lg:pb-11">
                 {zone}
-                <View className="min-h-[150px] justify-end">{footer}</View>
+                <View className="min-h-[150px] justify-end" onLayout={remeasure}>
+                  {scene.footer}
+                </View>
               </View>
             </View>
           )}
-        </SafeAreaView>
+        </View>
       </LensFrameContext>
     </View>
   );

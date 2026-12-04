@@ -71,15 +71,7 @@ export function LaunchScreen() {
     );
   }
 
-  if (pendingCompletion) {
-    return <Redirect href={{ pathname: "/session-complete", params: { id: pendingCompletion.id } }} />;
-  }
-
-  if (activeSession) {
-    return <Redirect href="/meditation" />;
-  }
-
-  if (!preferences.onboardingCompleted) {
+  if (!resumesPractice && !preferences.onboardingCompleted) {
     return <Redirect href={ONBOARDING_ROUTES[preferences.onboardingStep]} />;
   }
 

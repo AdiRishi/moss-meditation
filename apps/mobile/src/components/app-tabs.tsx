@@ -4,13 +4,14 @@ import { useThemeColors } from "@/hooks/use-theme-colors";
 
 /**
  * Today, Rhythm, and Settings. iPad shows them as a sidebar; phones and
- * foldables show a tab bar.
+ * foldables show a tab bar. A sit and its arrival hide them.
  */
-export function AppTabs() {
+export function AppTabs({ hidden = false }: { hidden?: boolean }) {
   const colors = useThemeColors();
 
   return (
     <NativeTabs
+      hidden={hidden}
       sidebarAdaptable
       backgroundColor={colors.surface}
       indicatorColor={colors.accentSoft}
