@@ -1,10 +1,10 @@
 import { ObservedRoute } from "@/components/observed-route";
-import { PracticeHistoryScreen } from "@/screens/practice-history-screen";
+import { RhythmHistoryScreen } from "@/screens/rhythm/rhythm-history-screen";
 
-export default function PracticeHistory() {
+export default function RhythmHistory() {
   return (
     <ObservedRoute>
-      <PracticeHistoryScreen />
+      <RhythmHistoryScreen />
     </ObservedRoute>
   );
 }

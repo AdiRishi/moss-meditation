@@ -1,10 +1,10 @@
 import { ObservedRoute } from "@/components/observed-route";
-import { ProgressScreen } from "@/screens/progress-screen";
+import { RhythmScreen } from "@/screens/rhythm/rhythm-screen";
 
-export default function Progress() {
+export default function Rhythm() {
   return (
     <ObservedRoute>
-      <ProgressScreen />
+      <RhythmScreen />
     </ObservedRoute>
   );
 }
