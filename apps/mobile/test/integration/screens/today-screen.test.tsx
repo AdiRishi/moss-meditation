@@ -1,10 +1,10 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
-import { createGestureController, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 
 import type { MeditationStore } from "@/data/meditation-store";
 import { DEFAULT_PREFERENCES } from "@/domain/meditation";
 import { TodayScreen } from "@/screens/today-screen";
 
+import { finger } from "../../helpers/finger";
 import { InMemoryMeditationStore, SlowFirstSaveStore } from "../../helpers/in-memory-meditation-store";
 import { resetMockHinge, setMockHinge } from "../../helpers/mock-hinge";
 import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
@@ -39,7 +39,7 @@ async function renderToday(store: MeditationStore = new InMemoryMeditationStore(
 }
 
 function lensTouch() {
-  return createGestureController(getByGestureTestId("practice.lens"));
+  return finger("practice.lens");
 }
 
 async function wait(ms: number) {
@@ -82,11 +82,11 @@ describe("TodayScreen", () => {
     const { findByText, getByText, store } = await renderToday();
     const touch = lensTouch();
 
-    await act(() => touch.begin(LENS_CENTRE));
+    await act(() => touch.down(LENS_CENTRE));
     expect(getByText("Breathe in")).toBeOnTheScreen();
     await wait(FULL_BREATH_MS);
     expect(getByText("Let go")).toBeOnTheScreen();
-    await act(() => touch.end(LENS_CENTRE));
+    await act(() => touch.lift(LENS_CENTRE));
     await wait(CROSSING_MS);
 
     await expect(plannedMinutes(store)).resolves.toBe(10);
@@ -94,13 +94,27 @@ describe("TodayScreen", () => {
     expect(getByText("10:00")).toBeOnTheScreen();
   });
 
+  it("lets go of a full breath when the system takes the touch away", async () => {
+    const { getByText, store } = await renderToday();
+    const touch = lensTouch();
+
+    await act(() => touch.down(LENS_CENTRE));
+    await wait(FULL_BREATH_MS);
+    expect(getByText("Let go")).toBeOnTheScreen();
+    await act(() => touch.interrupt(LENS_CENTRE));
+    await wait(CROSSING_MS);
+
+    expect(getByText("Touch and hold to begin")).toBeOnTheScreen();
+    await expect(plannedMinutes(store)).resolves.toBeNull();
+  });
+
   it("does not begin a sit when the hold ends before a full breath", async () => {
     const { getByText, store } = await renderToday();
     const touch = lensTouch();
 
-    await act(() => touch.begin(LENS_CENTRE));
+    await act(() => touch.down(LENS_CENTRE));
     await wait(FULL_BREATH_MS - 600);
-    await act(() => touch.end(LENS_CENTRE));
+    await act(() => touch.lift(LENS_CENTRE));
     await wait(FULL_BREATH_MS + CROSSING_MS);
 
     expect(getByText("Touch and hold to begin")).toBeOnTheScreen();
@@ -112,8 +126,8 @@ describe("TodayScreen", () => {
     const touch = lensTouch();
 
     await act(async () => {
-      touch.begin(LENS_CENTRE);
-      touch.end(LENS_CENTRE);
+      touch.down(LENS_CENTRE);
+      touch.lift(LENS_CENTRE);
     });
     await wait(FULL_BREATH_MS + CROSSING_MS);
 
@@ -121,9 +135,9 @@ describe("TodayScreen", () => {
     expect(getByText("Touch and hold to begin")).toBeOnTheScreen();
     await expect(plannedMinutes(store)).resolves.toBeNull();
 
-    await act(() => touch.begin(LENS_CENTRE));
+    await act(() => touch.down(LENS_CENTRE));
     await wait(FULL_BREATH_MS);
-    await act(() => touch.end(LENS_CENTRE));
+    await act(() => touch.lift(LENS_CENTRE));
     await wait(CROSSING_MS);
 
     await expect(plannedMinutes(store)).resolves.toBe(10);
@@ -133,12 +147,11 @@ describe("TodayScreen", () => {
     const { getByText, store } = await renderToday();
     const touch = lensTouch();
 
-    await act(() => touch.begin(LENS_CENTRE));
+    await act(() => touch.down(LENS_CENTRE));
     await wait(FULL_BREATH_MS / 2);
-    await act(() => touch.activate(LENS_RIM));
-    await act(() => touch.update(LENS_RIM));
+    await act(() => touch.drag(LENS_RIM));
     await wait(FULL_BREATH_MS);
-    await act(() => touch.end(LENS_RIM));
+    await act(() => touch.lift(LENS_RIM));
     await wait(CROSSING_MS);
 
     expect(getByText("Touch and hold to begin")).toBeOnTheScreen();
@@ -149,10 +162,10 @@ describe("TodayScreen", () => {
     const { getByText, queryByText } = await renderToday();
     const touch = lensTouch();
 
-    await act(() => touch.begin(LENS_CENTRE));
+    await act(() => touch.down(LENS_CENTRE));
     await wait(2_000);
-    await act(() => touch.end(LENS_CENTRE));
-    await act(() => touch.begin(LENS_CENTRE));
+    await act(() => touch.lift(LENS_CENTRE));
+    await act(() => touch.down(LENS_CENTRE));
     await wait(500);
     expect(queryByText("Let go")).not.toBeOnTheScreen();
     await wait(200);

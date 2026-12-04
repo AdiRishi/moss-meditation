@@ -23,7 +23,10 @@ import { frameRectIn, steadyInsets, type Edges, type FrameRect, type RestingEdge
 export type LensTouch = {
   begin: (x: number, y: number, radius: number) => void;
   move: (x: number, y: number, radius: number) => void;
+  /** The finger lifted. */
   end: () => void;
+  /** The system took the touch away, as for an incoming call or a system gesture. */
+  cancel: () => void;
 };
 
 /** What one phase of practice (Today, a sit, or the arrival after it) shows on the stage. */
@@ -88,7 +91,15 @@ function LensZone({ layout, scene, onLayout }: { layout: AdaptiveLayout; scene: 
     testID: "practice.lens",
     onBegin: (event) => touch?.begin(event.x, event.y, size / 2),
     onUpdate: (event) => touch?.move(event.x, event.y, size / 2),
-    onFinalize: () => touch?.end(),
+    // A stationary hold can finalize as failed because the pan never
+    // activated, so the touch stream, not the gesture's end state, tells a
+    // lifted finger from a cancelled one.
+    onTouchesUp: (event) => {
+      if (event.numberOfTouches === 0) {
+        touch?.end();
+      }
+    },
+    onTouchesCancel: () => touch?.cancel(),
   });
 
   const handleLayout = (event: LayoutChangeEvent) => {

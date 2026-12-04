@@ -255,6 +255,13 @@ export function useTodayPhase({
         endHold();
       }
     },
+    cancel: () => {
+      const mode = touchMode.current;
+      touchMode.current = null;
+      if (mode === "hold") {
+        releaseHold();
+      }
+    },
   };
 
   const onLensAction = (event: AccessibilityActionEvent) => {
