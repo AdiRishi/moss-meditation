@@ -1,5 +1,45 @@
 # Release Notes
 
+## v1.6.0 - 2026-12-04
+
+### A calmer Moss, shaped for every screen
+
+Moss now brings each practice together under a living sky, with a clearer path through planning, sitting, and reflection. The new design adapts across phones, foldables, and iPad while keeping meditation data on your device.
+
+### Highlights
+
+- Move through Today, your sit, and arrival on one continuous screen, with session lengths from 1 to 60 minutes.
+- See your practice in Rhythm, with weekly and four-week views that show completed days and how closely each sit matched its planned time.
+- Use layouts tailored to phones, iPad, and foldables, including side-by-side and tabletop views.
+- Set up Moss through a redesigned onboarding flow, and manage preferences through clearer Settings sections.
+- Choose light or dark appearance with a new sky-based design throughout the app.
+
+### Fixes
+
+- Default quiet hours no longer block the default morning reminder.
+- The practice lens stays in place as Today, the active sit, and arrival change.
+- Improved text and control readability in dark mode.
+- Improved Android time-picker colors and horizontal layouts.
+- Preference changes are saved in order, including changes made quickly before deleting local data.
+
+### Internal Changes
+
+- Rebuilt the app on Expo SDK 58 and the expo-uniwind-starter toolchain.
+- Moved configuration to typed app config and added development, preview, and production variants.
+- Reorganized tests into unit, integration, and device end-to-end suites.
+- Added native foldable hinge support and updated the workspace, CI, formatting, linting, and release tooling.
+
+### Testing Notes
+
+- Verified on iPhone 18 Pro, iPhone Duo, iPad mini, and Pixel 10 Pro XL simulators or emulators.
+- Device tests cover onboarding and an active session surviving an app relaunch.
+
+### Risk Notes
+
+- Physical iOS and Android devices were not tested.
+- An upgrade over an existing 1.5.0 installation was not tested, though the SQLite schema and database name remain unchanged.
+- On Android 14 and later, reminders may arrive a few minutes late when exact alarms are unavailable.
+
 ## v1.5.0 - 2026-08-14
 
 ### Clearer progress and calmer settings
