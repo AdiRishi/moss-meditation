@@ -39,8 +39,8 @@ export function SegmentedControl<Value extends string | number>({
             accessibilityState={{ checked: selected }}
             feedback="dim"
             className={cn(
-              "flex-1 items-center justify-center rounded-full px-3.5",
-              compact ? "h-8" : "h-9",
+              "items-center justify-center rounded-full px-3.5",
+              compact ? "h-8" : "h-9 grow",
               selected && "bg-action",
             )}
             onPress={() => onChange(option.value)}
