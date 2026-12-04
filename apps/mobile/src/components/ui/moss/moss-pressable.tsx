@@ -81,7 +81,7 @@ export function MossPressable({
         <Animated.View
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, highlightStyle]}
-          className="bg-surface-secondary"
+          className="bg-fill-strong"
         />
       ) : null}
       {children}

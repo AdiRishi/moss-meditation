@@ -1,72 +1,58 @@
-import { Button, type ButtonRootProps } from "heroui-native";
 import type { ReactNode } from "react";
+import { Text, type PressableProps } from "react-native";
+import { tv, type VariantProps } from "tailwind-variants";
 
-import { cn } from "@/lib/cn";
-import { buttonPressAnimation, reducedButtonPressAnimation } from "@/lib/motion";
-import { useReducedMotionPreference } from "@/providers/meditation-provider";
+import { MossPressable } from "./moss-pressable";
 
-type ScaleHighlightButtonProps = Extract<ButtonRootProps, { feedbackVariant?: "scale-highlight" }>;
+const button = tv({
+  slots: {
+    root: "flex-row items-center justify-center gap-2 rounded-full",
+    label: "font-sans font-medium",
+  },
+  variants: {
+    variant: {
+      primary: { root: "h-[52px] bg-action px-[26px]", label: "text-base text-action-ink" },
+      quiet: { root: "h-[52px] border border-line-soft bg-fill px-[26px]", label: "text-base text-foreground" },
+      danger: { root: "h-[52px] border border-line-soft bg-fill px-[26px]", label: "text-base text-danger" },
+      text: { root: "h-11 px-3.5", label: "text-[15px] text-muted" },
+    },
+    compact: {
+      true: { root: "h-12 min-w-[124px]", label: "text-[15px]" },
+    },
+    disabled: {
+      true: { root: "opacity-45" },
+    },
+  },
+  defaultVariants: { variant: "primary" },
+});
 
-type MossButtonProps = Omit<ScaleHighlightButtonProps, "children" | "feedbackVariant"> & {
-  /** Strings get the standard label styling; nodes render as-is for custom content. */
-  children: ReactNode;
-};
+type MossButtonProps = Omit<PressableProps, "children" | "disabled" | "style"> &
+  Omit<VariantProps<typeof button>, "disabled"> & {
+    /** Strings get the label styling; other nodes render as they are. */
+    children: ReactNode;
+    className?: string;
+    isDisabled?: boolean;
+  };
 
-export function MossButtonLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <Button.Label className={cn("font-sans text-base font-medium", className)}>{children}</Button.Label>;
-}
-
-function buttonContent(children: ReactNode) {
-  return typeof children === "string" ? <MossButtonLabel>{children}</MossButtonLabel> : children;
-}
-
-export function MossPrimaryButton({ children, className, ...props }: MossButtonProps) {
-  const reducedMotion = useReducedMotionPreference();
+export function MossButton({ children, className, variant, compact, isDisabled = false, ...props }: MossButtonProps) {
+  const { root, label } = button({ variant, compact, disabled: isDisabled });
   return (
-    <Button
-      variant="primary"
-      feedbackVariant="scale-highlight"
-      animation={reducedMotion ? reducedButtonPressAnimation : buttonPressAnimation}
-      size="lg"
-      className={cn("min-h-14 w-full rounded-full py-3", className)}
+    <MossPressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
+      feedback={variant === "text" ? "dim" : "scale"}
+      pressedScale={0.98}
+      disabled={isDisabled}
+      className={root({ class: className })}
       {...props}
     >
-      {buttonContent(children)}
-    </Button>
-  );
-}
-
-export function MossSecondaryButton({ children, className, ...props }: MossButtonProps) {
-  const reducedMotion = useReducedMotionPreference();
-  return (
-    <Button
-      variant="outline"
-      feedbackVariant="scale-highlight"
-      animation={reducedMotion ? reducedButtonPressAnimation : buttonPressAnimation}
-      size="lg"
-      className={cn("min-h-14 w-full rounded-full border-border py-3", className)}
-      accessibilityRole="button"
-      {...props}
-    >
-      {buttonContent(children)}
-    </Button>
-  );
-}
-
-export function MossDangerButton({ children, className, ...props }: MossButtonProps) {
-  const reducedMotion = useReducedMotionPreference();
-  return (
-    <Button
-      variant="danger-soft"
-      feedbackVariant="scale-highlight"
-      animation={reducedMotion ? reducedButtonPressAnimation : buttonPressAnimation}
-      size="lg"
-      className={cn("min-h-14 w-full rounded-full py-3", className)}
-      accessibilityRole="button"
-      {...props}
-    >
-      {buttonContent(children)}
-    </Button>
+      {typeof children === "string" ? (
+        <Text className={label()} numberOfLines={1}>
+          {children}
+        </Text>
+      ) : (
+        children
+      )}
+    </MossPressable>
   );
 }

@@ -1,9 +1,9 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { EnsoMark } from "@/components/ui/moss/brand-assets";
-import { StandardView } from "@/components/ui/screen-containers/standard-view";
+import { LivingHorizon, useSkyControls } from "@/components/ui/moss/sky/living-horizon";
 import { Typography } from "@/components/ui/typography";
 import { durations, easings, motionUnless } from "@/lib/motion";
 import { useMeditation } from "@/providers/meditation-provider";
@@ -20,6 +20,7 @@ export function LaunchScreen() {
   const { activeSession, isReady, pendingCompletion, preferences, reducedMotion } = useMeditation();
   const [brandMomentComplete, setBrandMomentComplete] = useState(false);
   const breath = useSharedValue(1);
+  const controls = useSkyControls();
 
   useEffect(() => {
     if (!isReady) {
@@ -46,7 +47,8 @@ export function LaunchScreen() {
 
   if (!brandMomentComplete) {
     return (
-      <StandardView className="flex-1 items-center justify-center bg-background">
+      <View className="flex-1 items-center justify-center bg-background">
+        <LivingHorizon controls={controls} veil={0.08} horizon={0.62} />
         <Animated.View
           entering={FadeIn.duration(durations.entranceSlow)
             .easing(easings.enter)
@@ -55,16 +57,15 @@ export function LaunchScreen() {
           className="items-center gap-5"
         >
           <Animated.View style={breathStyle}>
-            <EnsoMark size={126} />
+            <Typography variant="numeral" align="center">
+              Moss
+            </Typography>
           </Animated.View>
-          <Typography variant="display" align="center">
-            Moss
-          </Typography>
-          <Typography variant="reflection" tone="accent" align="center">
+          <Typography variant="reflection" align="center">
             A quiet rhythm{"\n"}for daily practice.
           </Typography>
         </Animated.View>
-      </StandardView>
+      </View>
     );
   }
 

@@ -25,10 +25,12 @@ export function useShaderClock({
     if (frame.timeSincePreviousFrame === null) {
       return;
     }
-    accumulatedMs.value += frame.timeSincePreviousFrame;
-    if (accumulatedMs.value >= 1000 / fps) {
-      time.value += accumulatedMs.value / 1000;
-      accumulatedMs.value = 0;
+    const elapsedMs = accumulatedMs.get() + frame.timeSincePreviousFrame;
+    if (elapsedMs >= 1000 / fps) {
+      time.set(time.get() + elapsedMs / 1000);
+      accumulatedMs.set(0);
+    } else {
+      accumulatedMs.set(elapsedMs);
     }
   }, false);
 

@@ -14,6 +14,7 @@ jest.mock("expo-router", () => ({
 
 jest.mock("@/providers/meditation-provider", () => ({
   useMeditation: jest.fn(),
+  useReducedMotionPreference: () => false,
 }));
 
 const mockedUseMeditation = jest.mocked(useMeditation);
