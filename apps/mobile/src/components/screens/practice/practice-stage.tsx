@@ -2,6 +2,7 @@ import {
   createContext,
   use,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -108,11 +109,29 @@ export function PracticeStage({ controls, heading, aside, lens, caption, footer 
   const frame = useRef<ComponentRef<typeof View>>(null);
   const measures = useRef(new Set<() => void>());
 
+  const pendingFrame = useRef<number | null>(null);
+
+  // A layout event can arrive before the native views have moved, as when a
+  // foldable opens, so the lens reads its position on the next frame.
   const remeasure = useCallback(() => {
-    for (const measure of measures.current) {
-      measure();
+    if (pendingFrame.current !== null) {
+      return;
     }
+    pendingFrame.current = requestAnimationFrame(() => {
+      pendingFrame.current = null;
+      for (const measure of measures.current) {
+        measure();
+      }
+    });
   }, []);
+  useEffect(
+    () => () => {
+      if (pendingFrame.current !== null) {
+        cancelAnimationFrame(pendingFrame.current);
+      }
+    },
+    [],
+  );
   const register = useCallback((measure: () => void) => {
     measures.current.add(measure);
     return () => {
