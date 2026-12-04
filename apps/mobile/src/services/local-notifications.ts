@@ -278,6 +278,10 @@ export function createLocalNotifications(nativeApi: LocalNotificationsNativeApi)
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         channelId,
         date: scheduledAtMs,
+        // OEM battery policies can defer an exact alarm by minutes, but not an
+        // alarm clock. Without the exact alarm permission, which Android 14 and
+        // later deny by default, Android schedules an inexact alarm instead.
+        delivery: "alarmClock",
       },
     });
 

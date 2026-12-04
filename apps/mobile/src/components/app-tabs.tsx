@@ -1,10 +1,12 @@
 import { NativeTabs } from "expo-router/native-tabs";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
+import { RouteErrorScreen } from "@/screens/error/generic-error-screen";
 
 /**
  * Today, Rhythm, and Settings. iPad shows them as a sidebar; phones and
- * foldables show a tab bar. A sit and its arrival hide them.
+ * foldables show a tab bar. A sit and its arrival hide them. A tab that throws
+ * shows its own error screen and leaves the other tabs reachable.
  */
 export function AppTabs({ hidden = false }: { hidden?: boolean }) {
   const colors = useThemeColors();
@@ -12,6 +14,8 @@ export function AppTabs({ hidden = false }: { hidden?: boolean }) {
   return (
     <NativeTabs
       hidden={hidden}
+      activityEnabled
+      unstable_screenErrorBoundary={RouteErrorScreen}
       sidebarAdaptable
       backgroundColor={colors.surface}
       indicatorColor={colors.accentSoft}

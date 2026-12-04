@@ -54,22 +54,54 @@ export const test = base.extend<{ freshApp: undefined }, { installedApp: undefin
       }
 
       // `expo-dev-launcher` on Android ignores `--initialUrl`; open Metro via deep link.
-      const devClientUrl = `exp+${appSlug}://expo-development-client/?url=${encodeURIComponent(`http://localhost:${metroPort}`)}`;
+      // The `__expo_disable_*` params keep the launcher onboarding, the Tools button,
+      // and the dev menu from covering the app. The link must start the app: one sent
+      // while the launcher is still starting is dropped.
+      const devClientUrl = `exp+${appSlug}://?${new URLSearchParams({
+        __expo_url: `http://localhost:${metroPort}`,
+        __expo_disable_onboarding: "1",
+        __expo_disable_fab: "1",
+        __expo_disable_auto_launch: "1",
+      })}`;
       const connectToMetro = () => device.openLink(devClientUrl);
+      const { deviceId } = device.unstable_raw;
+      const { stdout: sdkLevel } = await execFileAsync("adb", [
+        "-s",
+        deviceId,
+        "shell",
+        "getprop",
+        "ro.build.version.sdk",
+      ]);
+      // Android 17 (API 37) added ACCESS_LOCAL_NETWORK. Clearing state revokes it, and the
+      // dev client's prompt for it covers the app.
+      const grantsLocalNetwork = Number(sdkLevel) >= 37;
       await provide({
         ...app,
         open: async (path) => {
-          await app.open(path);
           if (path === undefined) {
             await connectToMetro();
+          } else {
+            await app.open(path);
           }
         },
         restart: async () => {
-          await app.restart();
+          await device.closeApp();
           await connectToMetro();
         },
         clearState: async () => {
           await app.clearState();
+          if (grantsLocalNetwork) {
+            await execFileAsync("adb", [
+              "-s",
+              deviceId,
+              "shell",
+              "pm",
+              "grant",
+              bundleId,
+              "android.permission.ACCESS_LOCAL_NETWORK",
+            ]);
+          }
+          await device.closeApp();
           await connectToMetro();
         },
       });

@@ -12,7 +12,7 @@ import { AppThemeProvider } from "@/components/app-theme-provider";
 import { MeditationDataBoundary } from "@/components/meditation-data-boundary";
 import "@/global.css";
 import { useMeditation } from "@/providers/meditation-provider";
-import { GenericErrorScreen } from "@/screens/error/generic-error-screen";
+import { RouteErrorScreen } from "@/screens/error/generic-error-screen";
 import { configureForegroundNotificationHandling } from "@/services/local-notifications";
 
 Observe.configure({
@@ -35,12 +35,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       <SafeAreaProvider>
         <HeroUINativeProvider>
           <AppThemeProvider>
-            <GenericErrorScreen
-              title="Something went wrong"
-              message="Moss ran into an unexpected issue. Your practice data remains on this device."
-              errorDetails={{ status: error.message }}
-              onRetry={() => void retry()}
-            />
+            <RouteErrorScreen error={error} retry={retry} />
           </AppThemeProvider>
         </HeroUINativeProvider>
       </SafeAreaProvider>

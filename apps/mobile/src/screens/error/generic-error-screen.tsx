@@ -1,3 +1,4 @@
+import type { ErrorBoundaryProps } from "expo-router";
 import { View } from "react-native";
 
 import { SCREEN_ALONE, ScreenEdgesContext } from "@/components/screen-padding";
@@ -74,5 +75,17 @@ export function GenericErrorScreen({
         </ScreenScrollView>
       </ScreenEdgesContext>
     </View>
+  );
+}
+
+/** The fallback for a route that throws, at the root or inside a tab. */
+export function RouteErrorScreen({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <GenericErrorScreen
+      title="Something went wrong"
+      message="Moss ran into an unexpected issue. Your practice data remains on this device."
+      errorDetails={{ status: error.message }}
+      onRetry={() => void retry()}
+    />
   );
 }
