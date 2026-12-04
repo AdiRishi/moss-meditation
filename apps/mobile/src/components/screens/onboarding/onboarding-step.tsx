@@ -82,9 +82,9 @@ export function OnboardingStep({
           {error}
         </Typography>
       ) : null}
-      <View className="flex-row items-center justify-between gap-3">
+      <View className="flex-row flex-wrap items-center justify-between gap-3">
         <StepDots step={step} />
-        <View className="flex-row items-center gap-1">
+        <View className="ml-auto flex-row items-center gap-1">
           {onBack ? (
             <MossButton variant="text" onPress={onBack}>
               Back
