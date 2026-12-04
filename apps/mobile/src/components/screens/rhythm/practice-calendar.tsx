@@ -41,6 +41,11 @@ export function PracticeCalendar({ input, month, onMonthChange, selectedDateKey,
     toLocalDateKey(new Date(month.year, month.month, index + 1).getTime()),
   );
   const days = buildRhythmDays(dateKeys, input);
+  const cells = [...Array.from({ length: lead }, () => null), ...days];
+  const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, index) => {
+    const week = cells.slice(index * 7, index * 7 + 7);
+    return [...week, ...Array.from({ length: 7 - week.length }, () => null)];
+  });
   const earliest = Math.min(
     monthIndex(calendarMonthOf(input.nowMs)),
     ...input.sessions.map((session) => monthIndex(calendarMonthOf(session.startedAtMs))),
@@ -83,46 +88,51 @@ export function PracticeCalendar({ input, month, onMonthChange, selectedDateKey,
           </MossPressable>
         </View>
       </View>
-      <View className="mt-1 flex-row flex-wrap">
+      <View className="mt-1 flex-row">
         {WEEKDAY_HEADERS.map((letter, index) => (
           <Text
             key={index}
-            className="h-[22px] w-[14.2857%] text-center font-sans text-[11px] leading-[22px] font-medium text-faint"
+            className="h-[22px] flex-1 text-center font-sans text-[11px] leading-[22px] font-medium text-faint"
           >
             {letter}
           </Text>
         ))}
-        {Array.from({ length: lead }, (_, index) => (
-          <View key={`lead-${index}`} className="h-[42px] w-[14.2857%]" />
-        ))}
-        {days.map((day, index) => {
-          const selected = day.dateKey === selectedDateKey;
-          return (
-            <Pressable
-              key={day.dateKey}
-              accessibilityRole="button"
-              accessibilityLabel={`${longDate(new Date(month.year, month.month, index + 1))}, ${day.sessions.length} ${day.sessions.length === 1 ? "sit" : "sits"}`}
-              accessibilityState={{ selected }}
-              className="h-[42px] w-[14.2857%] items-center justify-center"
-              onPress={() => onSelectDay(day.dateKey)}
-            >
-              {selected ? <View className="absolute size-10 rounded-full bg-fill-strong" /> : null}
-              <View className="absolute">
-                <DayRing day={day} size={34} inCalendar />
-              </View>
-              <Text
-                className={cn(
-                  "font-sans text-[13px]",
-                  day.isToday ? "font-semibold text-foreground" : day.isFuture ? "text-faint" : "text-muted",
-                )}
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {index + 1}
-              </Text>
-            </Pressable>
-          );
-        })}
       </View>
+      {weeks.map((week, weekIndex) => (
+        <View key={weekIndex} className="flex-row">
+          {week.map((day, dayIndex) => {
+            if (!day) {
+              return <View key={dayIndex} className="h-[42px] flex-1" />;
+            }
+            const selected = day.dateKey === selectedDateKey;
+            const dayOfMonth = weekIndex * 7 + dayIndex - lead + 1;
+            return (
+              <Pressable
+                key={day.dateKey}
+                accessibilityRole="button"
+                accessibilityLabel={`${longDate(new Date(month.year, month.month, dayOfMonth))}, ${day.sessions.length} ${day.sessions.length === 1 ? "sit" : "sits"}`}
+                accessibilityState={{ selected }}
+                className="h-[42px] flex-1 items-center justify-center"
+                onPress={() => onSelectDay(day.dateKey)}
+              >
+                {selected ? <View className="absolute size-10 rounded-full bg-fill-strong" /> : null}
+                <View className="absolute">
+                  <DayRing day={day} size={34} inCalendar />
+                </View>
+                <Text
+                  className={cn(
+                    "font-sans text-[13px]",
+                    day.isToday ? "font-semibold text-foreground" : day.isFuture ? "text-faint" : "text-muted",
+                  )}
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
+                  {dayOfMonth}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
     </View>
   );
 }
