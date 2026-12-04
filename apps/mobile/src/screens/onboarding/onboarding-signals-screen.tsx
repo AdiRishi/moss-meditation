@@ -28,7 +28,7 @@ export function OnboardingSignalsScreen() {
     const finished = await action.run(async () => {
       await saveNotificationPreferences(
         { onboardingStep: "complete", onboardingCompleted: true },
-        { requestPermission: preferences.backgroundCompletionAlertsEnabled || preferences.remindersEnabled },
+        { requestPermission: true },
       );
     });
     if (finished) {

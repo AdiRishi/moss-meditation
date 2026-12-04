@@ -2,12 +2,13 @@ import { fireEvent, waitFor } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
 import { OnboardingSkyProvider } from "@/components/screens/onboarding/onboarding-sky";
+import { DEFAULT_PREFERENCES } from "@/domain/meditation";
 import { OnboardingAnchorsScreen } from "@/screens/onboarding/onboarding-anchors-screen";
 import { OnboardingDaysScreen } from "@/screens/onboarding/onboarding-days-screen";
 import { OnboardingSignalsScreen } from "@/screens/onboarding/onboarding-signals-screen";
 import { WelcomeScreen } from "@/screens/onboarding/welcome-screen";
 
-import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
+import { InMemoryMeditationStore, SlowFirstSaveStore } from "../../helpers/in-memory-meditation-store";
 import { createNotifications, renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
 const mockPush = jest.fn();
@@ -69,5 +70,40 @@ describe("Onboarding", () => {
       selectedWeekdays: expect.arrayContaining([1, 2, 3, 4, 5, 6]),
     });
     expect(notifications.requestPermission).toHaveBeenCalled();
+  });
+
+  it("asks for notification permission when a signal is switched on just before finishing", async () => {
+    const quietStore = new SlowFirstSaveStore({
+      preferences: {
+        ...DEFAULT_PREFERENCES,
+        onboardingStep: "reminders",
+        backgroundCompletionAlertsEnabled: false,
+        remindersEnabled: false,
+      },
+    });
+    const quietNotifications = createNotifications("undetermined");
+    const signals = await renderMeditationScreen(
+      <OnboardingSkyProvider>
+        <OnboardingSignalsScreen />
+      </OnboardingSkyProvider>,
+      { store: quietStore, notifications: quietNotifications },
+    );
+    await waitFor(() =>
+      expect(
+        signals.getByRole("switch", { name: "Play the completion sound when the screen is locked" }),
+      ).not.toBeChecked(),
+    );
+    mockReplace.mockClear();
+
+    await fireEvent.press(signals.getByRole("switch", { name: "Reminders" }));
+    await fireEvent.press(signals.getByRole("button", { name: "Start practising" }));
+    quietStore.finishFirstSave();
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(tabs)/today"));
+    expect(quietNotifications.requestPermission).toHaveBeenCalledWith(expect.objectContaining({ reminders: true }));
+    await expect(quietStore.loadPreferences()).resolves.toMatchObject({
+      onboardingCompleted: true,
+      remindersEnabled: true,
+    });
   });
 });
