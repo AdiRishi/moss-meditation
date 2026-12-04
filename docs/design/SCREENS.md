@@ -32,12 +32,12 @@ Four steps share one sky. The horizon eases to a new height on each step instead
 
 The date as an eyebrow, a headline about the day, such as "Evening sit in 8 minutes" or "A rest day. Sit if you like", and the day line with today's anchors and sits.
 
-The lens holds the length of the next sit. Set it by dialling the rim, by the presets 5, 10, 15, 20, and 30, or by the one-minute steps on either side of them. The length runs from 1 to 60 minutes. The sound row names the completion sound, previews it, and opens the sound choices.
+The lens holds the length of the next sit. Set it by dialling the rim, by the presets 5, 10, 15, 20, and 30, or by the one-minute steps on either side of them. The length runs from 1 to 60 minutes. The sound row names the completion sound, previews it, and opens the sound choices in a sheet.
 
 Touch and hold the centre of the lens. The caption reads "Breathe in", then "Let go" after one full breath. Letting go opens the lens into the sit. Letting go early, or sliding out to the rim, lets the ring fall back, and touching again finishes the breath from where it fell. Screen readers activate the lens instead, and adjust its length with increment and decrement.
 
-- **Stacked:** heading, lens, then the presets and sound row. The sound choices open in a sheet.
-- **Side by side:** heading and this week beside the lens and its controls. The sound choices open inline.
+- **Stacked:** heading, lens, then the presets and sound row.
+- **Side by side:** heading and this week beside the lens and its controls.
 - **Tabletop:** heading and anchor rows beside the lens on the upright half. The presets, sound row, and a hold pad sit on the flat half, so a thumb can begin the sit without reaching up.
 
 ## Sit
