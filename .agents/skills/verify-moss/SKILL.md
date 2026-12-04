@@ -1,0 +1,168 @@
+---
+name: verify-moss
+description: Drives the Moss Expo app on iOS simulators and Android emulators with agent-device to prove a change works on phones, foldables, and tablets, and captures screenshots and database evidence. Use after the automated tests pass for a change to apps/mobile, to reproduce a bug on a device before fixing it, or when asked to run, check, or screenshot the app.
+---
+
+# Verify Moss on devices
+
+Moss is the dev-client build `com.arsoftware.moss.dev`. It loads JavaScript from a local Metro server and keeps all state in an on-device SQLite database, `moss.db`. Paths below are relative to the repository root.
+
+A proof drives the real user path on a real simulator or emulator. Tests that already pass are the entry ticket, not the proof.
+
+In T3 Code, open every device with the `device_open` tool and drive it only through the `agent-device` path that tool returns, so the user watches the run in their Device panel. **Get the device** under Launch has the details.
+
+## Run one heavy process at a time
+
+Follow the rule in the root `AGENTS.md`. For this skill it means a fixed loop:
+
+1. Start Metro once for the whole run.
+2. For each platform, take one chosen device at a time: get the device (`device_open` in T3 Code), build and install, run the device doctor, open the app, drive, capture, and shut the device down before the next one starts. The first device on a platform pays for the full build, and later ones reuse it.
+3. Finish every device on one platform before the next platform's build starts.
+
+A simulator or emulator that `scripts/doctor.sh` reports as running, and that this run did not open, belongs to someone else. Leave it alone, and report it if it blocks your run.
+
+## Choose devices
+
+| Form factor | iOS simulator | Android emulator (AVD) |
+| --- | --- | --- |
+| Phone | iPhone 18 Pro Max | `Pixel_10_Pro_XL` |
+| Foldable | iPhone Duo | `Pixel_10_Pro_Fold` |
+| Tablet | iPad Pro 13-inch (M5) | none: use the unfolded `Pixel_10_Pro_Fold` |
+
+Pick the smallest set that covers the change:
+
+- Logic, data, or copy with no layout change: one phone.
+- Layout, spacing, safe areas, or a new screen: phone, foldable, and tablet on one platform, plus the phone on the other platform.
+- Native modules, `app.config.ts`, notifications, sound, or haptics: the phone on both platforms.
+- Fold, rotation, or window-size behavior: the foldables, then the iPad in portrait and landscape.
+
+State the devices you chose and why in your report. Linux hosts have no iOS simulators: run the Android column and say iOS was not covered. When a named device is missing, use the closest one in the same form factor from `agent-device devices --platform ios --json` or `agent-device devices --platform android --json`, and name the substitute.
+
+Several iOS simulators share names. Use the `id` (the UDID) from `agent-device devices --platform ios --json` for every iOS command, and the serial from `adb devices` (for example `emulator-5554`) for Android.
+
+## Launch
+
+Create the run's evidence directory first. Shell variables may not survive between your commands, so set `RUN` to the printed absolute path at the start of each later command that uses it:
+
+```sh
+RUN="$(git rev-parse --show-toplevel)/apps/mobile/.verify/$(date +%Y%m%d-%H%M%S)-<feature-id>"
+mkdir -p "$RUN" && echo "$RUN"
+```
+
+**Metro.** Port 8081 is the default. In a second checkout, or when `scripts/doctor.sh` says another checkout owns 8081, choose a free port and set `RCT_METRO_PORT` in every command below. Start Metro from the repository root as a background process. The `exec` chain makes the recorded PID the Metro process itself. A PID from `pnpm exec` or `pnpm dev` belongs to a wrapper, and killing it leaves Metro running and holding the port.
+
+```sh
+(cd apps/mobile && exec ./node_modules/.bin/expo start --port "${RCT_METRO_PORT:-8081}") >"$RUN/metro.log" 2>&1 &
+echo $! >"$RUN/metro.pid"
+```
+
+Metro is ready when `curl -s http://127.0.0.1:${RCT_METRO_PORT:-8081}/status` prints `packager-status:running`.
+
+**Get the device.** Each device gets its own `agent-device` command, used for every launch, tap, screenshot, and recording on it:
+
+- **In T3 Code** (your tools include `device_open`): call `device_list`, then `device_open` with the device's `hostId`, passing its `id` as `deviceId`. It boots the device and shows it in the user's Device panel. It returns a bound command path, such as `~/.t3/userdata/device/targets/<id>/agent-device`. Use that path wherever this skill or a feature file says `agent-device`, and leave out `--platform`, `--udid`, and `--serial`. A bare `agent-device` drives the same simulator out of the user's sight, so use the bound path even when a bare call would work.
+- **Elsewhere**: use `agent-device` itself. Boot an Android emulator with `agent-device boot --platform android --device <avd-name> --headless`. The iOS build boots its simulator.
+
+**Native projects.** `apps/mobile/ios` and `apps/mobile/android` are generated by `expo prebuild` and gitignored. A build reuses them as they are, with the app version and native config from their last prebuild. Regenerate the platform before building when the device doctor reports a version mismatch, after a version bump, after a change to `app.config.ts`, or after adding a native library:
+
+```sh
+(cd apps/mobile && ./node_modules/.bin/expo prebuild --clean --platform <ios|android>)
+```
+
+**iOS build and install** (macOS only). A full build takes more than 10 minutes, so run it in the background with its log in `$RUN`. Later devices reuse the build incrementally:
+
+```sh
+(cd apps/mobile && exec ./node_modules/.bin/expo run:ios --no-bundler --device <udid>) >"$RUN/build-ios.log" 2>&1 &
+echo $! >"$RUN/build-ios.pid"
+```
+
+The install is done when the log prints a line starting `› Opening exp+moss-meditation://`. The command stays attached after that line and never exits on its own, so run `kill "$(cat "$RUN/build-ios.pid")"`.
+
+**Android build and install.** With the emulator running:
+
+```sh
+(cd apps/mobile && exec ./node_modules/.bin/expo run:android --no-bundler --device <avd-name>) >"$RUN/build-android.log" 2>&1 &
+echo $! >"$RUN/build-android.pid"
+```
+
+The install is done at the same `› Opening exp+moss-meditation://` line. Stop the command with `kill "$(cat "$RUN/build-android.pid")"`.
+
+A build counts as the device's heavy process, so nothing else may run beside it. A JavaScript-only change needs `agent-device metro reload`, not a rebuild.
+
+After every install, run the device doctor (see Doctor) and fix each `FAIL` before you open the app.
+
+**Open the app.** This connects the dev client to Metro, and on iOS it keeps the dev menu closed. With the T3 bound command, drop the device flags:
+
+```sh
+agent-device open com.arsoftware.moss.dev --platform ios --udid <udid> --metro-port "${RCT_METRO_PORT:-8081}" --foreground
+agent-device open com.arsoftware.moss.dev --platform android --serial <serial> --metro-port "${RCT_METRO_PORT:-8081}" --foreground
+```
+
+**Ready** means the app shows the Moss screen the journey expects: `Moss keeps the time, so you can let go of it.` on a first run, `Touch and hold to begin` on Today, or the step's own copy after a relaunch mid-journey, such as `Silent until the soft chime` during a sit. Confirm it with `agent-device wait text "<expected copy>" 60000` after every `open`, including `--relaunch`. `open` returns while the dev client is still loading the bundle behind a spinner. A dev-client launcher, a red error screen, a spinner, or a white screen is not ready.
+
+**First run.** SQLite survives app relaunches, Metro restarts, and simulator reboots. To start from empty data, complete onboarding if needed, then use Settings > Privacy > `Delete all Moss data` (see `features/delete-data.md`). If the app cannot reach Settings, run `agent-device uninstall com.arsoftware.moss.dev`, then build and install again. Both resets erase only the dev variant's data on that one device.
+
+## Doctor
+
+Run this first, and again whenever something looks wrong:
+
+```sh
+.agents/skills/verify-moss/scripts/doctor.sh                     # host: Metro owner, running devices, builds
+.agents/skills/verify-moss/scripts/doctor.sh ios <udid>          # adds the installed build's version and database
+.agents/skills/verify-moss/scripts/doctor.sh android <serial>
+```
+
+It only reads state. `FAIL` lines mean the instance is not worth driving: the port belongs to another checkout, the build is missing, or the installed version differs from `apps/mobile/package.json`. Fix them before driving. `warn` lines describe devices and builds already running, which the one-at-a-time rule makes your concern.
+
+## Drive
+
+Read `features/README.md`, then the file for each feature the change touches. Each file lists the selectors, copy, and observable results for that feature. Drive with the `agent-device` loop: act with `--settle`, then confirm with `wait text`, `is`, or `find text "..." exists`.
+
+Handles that apply across the app:
+
+- The tabs are buttons named `Today`, `Rhythm`, and `Settings`.
+- The Today lens has id `today.lens`. A 4500 ms hold begins a sit: `agent-device longpress id=today.lens 4500`. Shorter holds through agent-device end before the app's 2.6-second breath completes.
+- Pushed screens keep the screen below mounted. When a label matches twice, act on the topmost screen's element, the last match in the snapshot.
+- A native stack ignores taps during its transition. When a tap changes nothing, wait for the next screen's copy and tap again.
+- `agent-device fold closed|half-open|open` changes a foldable's pose. `agent-device orientation landscape-left|portrait` rotates the iPad. Both make every ref stale, so snapshot again before acting.
+- `agent-device open com.arsoftware.moss.dev --relaunch` terminates and restarts the app. Use it to prove that state persists, then wait for the expected copy before acting.
+- On Android, a fresh install asks the dev client's question `Allow Moss (Dev) to find, connect to, and determine the relative position of nearby devices?`. Press `Allow`. After `Don’t allow`, the question returns on every launch and blocks the app.
+- On Android, the Expo dev menu can open over the app after the first launch. Press `Close`.
+- On Android, a switch's label ends with its state, such as `Reminders, off`. Press switches by snapshot ref, or include the suffix in the label.
+- Dates in labels follow each platform's format: iOS says `Saturday 5 December`, and Android says `Saturday, December 5`. Match the date your snapshot shows.
+- A settled diff can report no change while the screen did move on. Before repeating a tap, check the screen with `snapshot -i` or `wait text`.
+
+## Evidence
+
+Everything goes in `$RUN`, which is gitignored and survives cleanup. Name files `<device>-<step>.<ext>`, for example `iphone-18-pro-max-03-sit-saved.png`.
+
+A proof includes:
+
+- A screenshot before the action and after it (`agent-device screenshot "$RUN/<name>.png"`), on every device you chose.
+- For a flow with motion or several steps, a recording: `agent-device record start "$RUN/<name>.mp4"`, then `agent-device record stop`.
+- For anything that writes data, the same state shown again in the UI after `--relaunch`. This is the primary proof that the data persisted.
+- A database snapshot as supporting evidence of the stored rows: `.agents/skills/verify-moss/scripts/db-snapshot.sh <ios|android> <udid|serial> "$RUN/<device>-db-<step>"`. Take it after the UI proof, while the app sits idle on a screen. Pause a running sit first, so it cannot complete between the database and WAL copies. It copies `moss.db` with its WAL files into a new directory and prints the preferences, the active session, and the latest completed sits.
+- `$RUN/report.md` listing the devices and why, each feature and step driven, the evidence files, and anything you could not reach.
+
+Drive the path a person takes. Seeding SQLite, editing preferences in the database, or calling app code from a debugger proves nothing about that path. A journey that fails because its precondition is missing is reported as a failure, with the reason added to that feature's `Gotchas`. Change the journey only when the app's intended behavior changed.
+
+## Cleanup
+
+After each device, end its session and turn it off. In T3 Code, call `device_close` with `shutdown: true`. Elsewhere, run:
+
+```sh
+agent-device close --shutdown
+```
+
+When the run ends, stop the Metro process you started, then confirm the port is free:
+
+```sh
+kill "$(cat "$RUN/metro.pid")"
+lsof -nP -iTCP:"${RCT_METRO_PORT:-8081}" -sTCP:LISTEN || true
+```
+
+Stop only what this run started. Leave `$RUN` in place, and give its path in your report.
+
+## Turn the proof into a test
+
+When a device journey is deterministic and catches a regression that the unit and integration tests miss, add it as an `.e2e.ts` test under `apps/mobile/test/e2e/`, following the `e2e` skill and `docs/adr/0005-layered-test-organization.md`. `pnpm test:e2e:ios` and `pnpm test:e2e:android` boot their own device, so close the verification session before you run one.

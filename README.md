@@ -114,7 +114,7 @@ packages/typescript-config/  Shared strict TypeScript config
 docs/                        Product vision, design system, and architecture decisions
 ```
 
-Architecture and workflow decisions are recorded in [`docs/adr`](./docs/adr/README.md). The local simulator validation workflow is documented in [`docs/agents/local-validation.md`](./docs/agents/local-validation.md).
+Architecture and workflow decisions are recorded in [`docs/adr`](./docs/adr/README.md). Agents prove app changes on simulators and emulators with the [`verify-moss`](./.agents/skills/verify-moss/SKILL.md) skill.
 
 ## License
 
