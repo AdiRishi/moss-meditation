@@ -1,10 +1,10 @@
 import { ObservedRoute } from "@/components/observed-route";
-import { OnboardingScheduleScreen } from "@/screens/onboarding/onboarding-schedule-screen";
+import { OnboardingAnchorsScreen } from "@/screens/onboarding/onboarding-anchors-screen";
 
-export default function OnboardingSchedule() {
+export default function OnboardingAnchors() {
   return (
     <ObservedRoute>
-      <OnboardingScheduleScreen />
+      <OnboardingAnchorsScreen />
     </ObservedRoute>
   );
 }

@@ -8,5 +8,5 @@ test("a first launch walks through setup and lands on Today", async ({ app, scre
 
   // Onboarding lives in SQLite, so a relaunch goes straight to Today.
   await app.restart();
-  await expect(screen.getByText("No sessions yet today")).toBeVisible();
+  await expect(screen.getByText("Touch and hold to begin")).toBeVisible();
 });

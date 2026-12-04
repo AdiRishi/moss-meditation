@@ -1,0 +1,149 @@
+import type { ReactNode } from "react";
+import { View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { MossButton } from "@/components/ui/moss/moss-button";
+import { Typography } from "@/components/ui/typography";
+import { cn } from "@/lib/cn";
+import { useAdaptiveLayout } from "@/lib/hinge";
+
+import { WelcomeLens } from "./onboarding-sky";
+
+export const ONBOARDING_STEP_COUNT = 4;
+
+type OnboardingStepProps = {
+  /** Zero-based position among the four steps. */
+  step: number;
+  reflection?: string;
+  title: string;
+  body: string;
+  children?: ReactNode;
+  onBack?: () => void;
+  onNext: () => void;
+  nextLabel?: string;
+  busy?: boolean;
+  error?: string | null;
+};
+
+function StepDots({ step }: { step: number }) {
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Step ${step + 1} of ${ONBOARDING_STEP_COUNT}`}
+      className="flex-row gap-1.5"
+    >
+      {Array.from({ length: ONBOARDING_STEP_COUNT }, (_, index) => (
+        <View
+          key={index}
+          className={cn("h-1.5 rounded-[3px] bg-foreground", index === step ? "w-[22px]" : "w-1.5 opacity-20")}
+        />
+      ))}
+    </View>
+  );
+}
+
+/**
+ * One onboarding step: words, the step's controls, and a foot with progress
+ * and navigation. Wide windows put the words beside the controls; tabletop
+ * posture puts them on the upright half.
+ */
+export function OnboardingStep({
+  step,
+  reflection,
+  title,
+  body,
+  children,
+  onBack,
+  onNext,
+  nextLabel = "Continue",
+  busy = false,
+  error = null,
+}: OnboardingStepProps) {
+  const layout = useAdaptiveLayout();
+  const isWelcome = step === 0;
+
+  const words = (
+    <View>
+      {reflection ? <Typography variant="reflection">{reflection}</Typography> : null}
+      <Typography accessibilityRole="header" variant="h1" className={reflection ? "mt-2.5" : ""}>
+        {title}
+      </Typography>
+      <Typography variant="support" className="mt-2.5">
+        {body}
+      </Typography>
+    </View>
+  );
+
+  const foot = (
+    <View className="mt-[26px]">
+      {error ? (
+        <Typography variant="small" tone="danger" className="mb-3" accessibilityLiveRegion="polite">
+          {error}
+        </Typography>
+      ) : null}
+      <View className="flex-row items-center justify-between gap-3">
+        <StepDots step={step} />
+        <View className="flex-row items-center gap-1">
+          {onBack ? (
+            <MossButton variant="text" onPress={onBack}>
+              Back
+            </MossButton>
+          ) : null}
+          <MossButton className="min-w-[132px]" isDisabled={busy} onPress={onNext}>
+            {nextLabel}
+          </MossButton>
+        </View>
+      </View>
+    </View>
+  );
+
+  if (layout === "tabletop") {
+    return (
+      <SafeAreaView style={{ flex: 1 }}>
+        <View className="flex-1 flex-row items-center gap-5 px-10">
+          {isWelcome ? (
+            <View className="flex-1 items-center">
+              <WelcomeLens size={180} />
+            </View>
+          ) : null}
+          <View className="flex-1">{words}</View>
+        </View>
+        <View className="h-6" />
+        <View className="flex-1 justify-between border-t border-edge bg-deck px-14 pt-[26px] pb-[30px]">
+          <View>{children}</View>
+          {foot}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (layout === "side-by-side") {
+    return (
+      <SafeAreaView style={{ flex: 1, flexDirection: "row" }}>
+        <View className="flex-1 pt-5 pr-7 pb-11 pl-9 lg:pt-10 lg:pr-12 lg:pb-16 lg:pl-[72px]">
+          <View className="flex-1 items-center justify-center">{isWelcome ? <WelcomeLens size={196} /> : null}</View>
+          {words}
+        </View>
+        <View className="w-6" />
+        <View className="flex-1 justify-end pt-5 pr-9 pb-11 pl-7 lg:pt-10 lg:pr-[72px] lg:pb-16 lg:pl-12">
+          {children}
+          {foot}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={{ flex: 1 }}>
+      <View className="flex-1 px-6 pt-2.5 pb-[34px]">
+        <View className="min-h-0 flex-1 items-center justify-center">
+          {isWelcome ? <WelcomeLens size={196} /> : null}
+        </View>
+        {words}
+        {children ? <View className="mt-[22px]">{children}</View> : null}
+        {foot}
+      </View>
+    </SafeAreaView>
+  );
+}
