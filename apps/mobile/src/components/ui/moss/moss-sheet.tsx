@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { cn } from "@/lib/cn";
@@ -21,7 +21,8 @@ type MossSheetProps = {
  * A glass sheet over a dimmed screen. On a phone it rises from the bottom
  * edge, floating on iOS and flush with the edge on Android. Wide windows,
  * tall tablets among them, centre it, and tabletop posture keeps it on the
- * flat half.
+ * flat half. The sheet never grows past the window: its body scrolls, and
+ * the title and actions stay in place.
  */
 export function MossSheet({ visible, onClose, title, description, children, actions }: MossSheetProps) {
   const layout = useAdaptiveLayout();
@@ -74,7 +75,11 @@ export function MossSheet({ visible, onClose, title, description, children, acti
             {description ? (
               <Text className="mb-2 font-sans text-sm leading-[21px] text-muted">{description}</Text>
             ) : null}
-            {children}
+            {children ? (
+              <ScrollView className="shrink grow-0" alwaysBounceVertical={false}>
+                {children}
+              </ScrollView>
+            ) : null}
             <View className="mt-4 flex-row gap-2">{actions}</View>
           </Animated.View>
         </View>

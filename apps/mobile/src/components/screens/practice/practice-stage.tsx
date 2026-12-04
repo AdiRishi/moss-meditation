@@ -63,13 +63,17 @@ const CAPTION_SPACE = 26;
 const SHORT_WINDOW_HEIGHT = 520;
 const SHORT_WINDOW_LENS_SHARE = 0.36;
 
+export function isShortWindow({ height }: WindowSize) {
+  return height < SHORT_WINDOW_HEIGHT;
+}
+
 function lensDesignSize(layout: AdaptiveLayout, { width, height }: WindowSize) {
   if (layout === "tabletop") {
     return 226;
   }
   if (layout === "side-by-side") {
     const size = width >= LARGE_BREAKPOINT ? 292 : 244;
-    return height < SHORT_WINDOW_HEIGHT
+    return isShortWindow({ width, height })
       ? Math.min(size, Math.max(120, Math.round(height * SHORT_WINDOW_LENS_SHARE)))
       : size;
   }
@@ -179,7 +183,7 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
   const pendingFrame = useRef<number | null>(null);
   const [frameRect, setFrameRect] = useState<FrameRect | null>(null);
   const insets = useSteadyInsets(inPractice, frameRect);
-  const short = window.height < SHORT_WINDOW_HEIGHT;
+  const short = isShortWindow(window);
 
   // A layout event can arrive before the native views have moved, as when a
   // foldable opens, so the stage and lens read their positions on the next

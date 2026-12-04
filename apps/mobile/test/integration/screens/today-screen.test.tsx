@@ -8,6 +8,7 @@ import { finger } from "../../helpers/finger";
 import { InMemoryMeditationStore, SlowFirstSaveStore } from "../../helpers/in-memory-meditation-store";
 import { resetMockHinge, setMockHinge } from "../../helpers/mock-hinge";
 import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
+import { resetWindowSize, setWindowSize } from "../../helpers/window-size";
 
 jest.mock("expo-keep-awake", () => ({
   activateKeepAwakeAsync: jest.fn(async () => undefined),
@@ -60,8 +61,9 @@ describe("TodayScreen", () => {
     resetMockHinge(null);
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     jest.useRealTimers();
+    await resetWindowSize();
   });
 
   it("begins a sit of the chosen length from the lens's accessibility action", async () => {
@@ -186,6 +188,19 @@ describe("TodayScreen", () => {
     await wait(CROSSING_MS);
 
     await expect(plannedMinutes(store)).resolves.toBe(10);
+  });
+
+  it("opens the completion sounds in a sheet on a phone held in landscape", async () => {
+    await setWindowSize(915, 412);
+    const { getByRole, queryByRole } = await renderToday();
+
+    await fireEvent.press(getByRole("button", { name: "Completion sound, Soft chime" }));
+    await fireEvent.press(getByRole("radio", { name: /^Wood tone/ }));
+    await waitFor(() => expect(getByRole("radio", { name: /^Wood tone/ })).toBeChecked());
+    await fireEvent.press(getByRole("button", { name: "Done" }));
+
+    expect(queryByRole("radio", { name: /^Wood tone/ })).not.toBeOnTheScreen();
+    expect(getByRole("button", { name: "Completion sound, Wood tone" })).toBeOnTheScreen();
   });
 
   it("keeps the last sound chosen while an earlier choice is still saving", async () => {
