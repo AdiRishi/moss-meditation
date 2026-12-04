@@ -199,7 +199,6 @@ describe("LocalNotifications", () => {
         input: {
           name: "Practice reminders",
           importance: 5,
-          sound: "default",
         },
       },
       {

@@ -206,7 +206,6 @@ export function createLocalNotifications(nativeApi: LocalNotificationsNativeApi)
     await nativeApi.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
       name: "Practice reminders",
       importance: Notifications.AndroidImportance.DEFAULT,
-      sound: "default",
     });
   }
 
