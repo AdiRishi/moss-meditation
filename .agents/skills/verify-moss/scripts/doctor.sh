@@ -36,10 +36,12 @@ else
   body="$(curl -s "http://127.0.0.1:$port/status")"
   if [ "$body" != "packager-status:running" ]; then
     fail "port $port (pid $listener) is not a Metro server"
-  elif [ -n "$root_header" ] && [[ "$repo_root/apps/mobile" != "$root_header"* ]]; then
+  elif [ -z "$root_header" ]; then
+    warn "Metro on port $port (pid $listener) does not report its project root; drive it only if its pid matches the metro.pid this run recorded"
+  elif [[ "$repo_root/apps/mobile" != "$root_header"* ]]; then
     fail "Metro on port $port (pid $listener) serves $root_header, not this checkout; pick another RCT_METRO_PORT"
   else
-    ok "Metro on port $port (pid $listener) serves ${root_header:-this checkout}"
+    ok "Metro on port $port (pid $listener) serves $root_header"
   fi
 fi
 

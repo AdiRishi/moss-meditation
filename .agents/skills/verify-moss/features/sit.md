@@ -24,16 +24,17 @@ Preconditions:
 
 - Onboarding is complete and Today shows `Touch and hold to begin`.
 - No sit is running. A running sit hides the tab bar and shows a countdown.
+- Note the completion sound from Today's `Completion sound, <sound>` button, and the sit count on Rhythm. Earlier journeys may have changed both. A first run starts with `Soft chime` and no sits.
 
 - **Set duration.** Tap the `5 minutes` preset, then `One minute less` four times. Run `agent-device press 'label="5 minutes"' --settle`, then `agent-device press 'label="One minute less"'` four times. The lens reads `Touch and hold to sit for 1 minute`, and `One minute less` is disabled. The presets are named `5 minutes`, `10 minutes`, `15 minutes`, `20 minutes`, and `30 minutes`.
-- **Begin.** Hold the lens for one breath. Run `agent-device longpress id=today.lens 4500`, then `agent-device wait text "Silent until the soft chime" 10000`. The tab bar hides, and a timer named `01:00 remaining` counts down beside a `Pause` button.
-- **Survive relaunch.** Run `agent-device open com.arsoftware.moss.dev --relaunch`, then `agent-device wait text "Silent until the soft chime" 60000`. The sit is still running with a `Pause` button, and the timer kept counting while the app was closed.
+- **Begin.** Hold the lens for one breath. Run `agent-device longpress id=today.lens 4500`, then `agent-device wait text "Silent until the <sound in lowercase>" 10000`, for example `Silent until the soft chime`. The tab bar hides, and a timer named `01:00 remaining` counts down beside a `Pause` button.
+- **Survive relaunch.** Run `agent-device open com.arsoftware.moss.dev --relaunch`, then wait 60000 ms for the same `Silent until the <sound in lowercase>` text. The sit is still running with a `Pause` button, and the timer kept counting while the app was closed.
 - **Pause and resume.** Wake the controls with a tap on an empty part of the screen, such as `agent-device press 220 300` on a phone, then run `agent-device press 'label="Pause"'`. `Paused` appears with `End` and `Resume` buttons, and the timer stops. Run `agent-device press 'label="Resume"'`, and the countdown continues.
 - **End early, saved.** After the completion proof, note the Rhythm count. In a separate sit of at least two minutes, wait past one minute, wake the controls, and tap `Pause`. `End` appears only while paused. Tap `End`. A sheet titled `End this sit?` reads `You have sat for 1 minute. Ending now saves it.`. `Keep sitting` closes the sheet, and `End sit` ends the sit and shows the arrival screen. Tap `Done`, and Rhythm's count grows by one.
 - **End early, discarded.** In another sit, pause before one minute and tap `End`. The sheet reads `Sits under a minute are not saved.`. After `End sit`, Rhythm's sit count is unchanged.
 - **Complete.** Let a one-minute sit run out. Wait with `agent-device wait text "Welcome back." 90000`. The arrival screen reads `You sat for 1 minute.` and shows `How do you feel?` with `Calm`, `Clear`, `Grounded`, and `Other`.
 - **Arrival.** Tap `Calm`, then `Done`. Today returns with the tab bar visible.
-- **Proof.** Run this right after **Arrival**, before any early-end sit. Open the `Rhythm` tab. It reads `1 sit, 1 minute.`, and today's day button ends with `, 1 sit`, for example `Saturday 5 December, 1 sit` on iOS or `Saturday, December 5, 1 sit` on Android. Relaunch, and confirm the count is unchanged. Attach `db-snapshot.sh` output showing a `completed_sessions` row for today with `feeling` `calm` and no `active_session` row.
+- **Proof.** Run this right after **Arrival**, before any early-end sit. Open the `Rhythm` tab. The sit count grows by one from the count you noted. From no sits it reads `1 sit, 1 minute.`, and today's day button ends with `, 1 sit`, for example `Saturday 5 December, 1 sit` on iOS or `Saturday, December 5, 1 sit` on Android. Relaunch, and confirm the count is unchanged. Attach `db-snapshot.sh` output showing the newest `completed_sessions` row for today with `feeling` `calm`, and no `active_session` row.
 
 ## Gotchas
 
