@@ -1,0 +1,5372 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moss design studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ------------------------------------------------------------------
+         Tokens. Colour comes from the hour: dawn amber marks mornings, dusk
+         indigo marks evenings, and ink carries everything else.
+         ------------------------------------------------------------------ */
+      :root {
+        --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+        --ease: cubic-bezier(0.22, 0.8, 0.26, 1);
+        --ease-io: cubic-bezier(0.45, 0, 0.2, 1);
+      }
+
+      html[data-theme="light"] {
+        color-scheme: light;
+        --ink: #1a1f2e;
+        --ink-2: #4a5163;
+        --ink-3: #7a8192;
+        --paper: #f0eff1;
+        --line: rgba(26, 31, 46, 0.16);
+        --line-soft: rgba(26, 31, 46, 0.08);
+        --fill: rgba(26, 31, 46, 0.055);
+        --fill-2: rgba(26, 31, 46, 0.1);
+        --glass: rgba(255, 255, 255, 0.44);
+        --glass-nav: rgba(255, 255, 255, 0.44);
+        --glass-2: rgba(252, 251, 253, 0.8);
+        --sheet: rgba(249, 248, 251, 0.96);
+        --edge: rgba(255, 255, 255, 0.78);
+        --deck: rgba(244, 243, 247, 0.58);
+        --dawn: #c26f2a;
+        --dawn-soft: rgba(214, 134, 62, 0.16);
+        --dusk: #4d53a4;
+        --dusk-soft: rgba(84, 90, 172, 0.14);
+        --action: #1a1f2e;
+        --action-ink: #f7f6f4;
+        --shadow: 0 18px 44px -18px rgba(40, 44, 70, 0.32);
+
+        --studio-bg: #d9dae0;
+        --studio-bar: rgba(244, 244, 247, 0.84);
+        --studio-ink: #1a1f2e;
+        --studio-muted: #5b6172;
+        --studio-line: rgba(26, 31, 46, 0.1);
+        --studio-well: rgba(26, 31, 46, 0.07);
+        --studio-raised: #ffffff;
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --ink: #ece8e0;
+        --ink-2: #aab0be;
+        --ink-3: #747b8c;
+        --paper: #0c0f17;
+        --line: rgba(236, 232, 224, 0.18);
+        --line-soft: rgba(236, 232, 224, 0.09);
+        --fill: rgba(236, 232, 224, 0.07);
+        --fill-2: rgba(236, 232, 224, 0.13);
+        --glass: rgba(150, 165, 215, 0.1);
+        --glass-nav: rgba(14, 17, 28, 0.5);
+        --glass-2: rgba(19, 23, 36, 0.82);
+        --sheet: rgba(21, 25, 39, 0.96);
+        --edge: rgba(255, 255, 255, 0.1);
+        --deck: rgba(9, 11, 19, 0.6);
+        --dawn: #f0b074;
+        --dawn-soft: rgba(240, 176, 116, 0.15);
+        --dusk: #a5aaf4;
+        --dusk-soft: rgba(165, 170, 244, 0.14);
+        --action: #ece8e0;
+        --action-ink: #10131c;
+        --shadow: 0 18px 44px -18px rgba(0, 0, 0, 0.7);
+
+        --studio-bg: #05060a;
+        --studio-bar: rgba(13, 15, 23, 0.84);
+        --studio-ink: #e8e6e0;
+        --studio-muted: #8f95a5;
+        --studio-line: rgba(255, 255, 255, 0.09);
+        --studio-well: rgba(255, 255, 255, 0.07);
+        --studio-raised: rgba(255, 255, 255, 0.15);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background: var(--studio-bg);
+        color: var(--studio-ink);
+        transition: background-color 0.6s var(--ease);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--dusk);
+        outline-offset: 2px;
+      }
+
+      /* ------------------------------------------------------------------
+         Studio chrome
+         ------------------------------------------------------------------ */
+      .studio-bar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 20px;
+        padding: 12px 20px;
+        background: var(--studio-bar);
+        backdrop-filter: blur(18px) saturate(1.4);
+        -webkit-backdrop-filter: blur(18px) saturate(1.4);
+        border-bottom: 1px solid var(--studio-line);
+      }
+
+      .studio-brand {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-right: 4px;
+        font: 400 23px/1 var(--font-serif);
+        letter-spacing: -0.01em;
+      }
+
+      .studio-brand small {
+        font: 500 12px/1 var(--font-sans);
+        letter-spacing: 0;
+        color: var(--studio-muted);
+      }
+
+      .studio-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .studio-group > span {
+        font: 500 11.5px/1 var(--font-sans);
+        color: var(--studio-muted);
+      }
+
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--studio-well);
+      }
+
+      .seg button {
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        font: 500 12.5px/1 var(--font-sans);
+        color: var(--studio-muted);
+        white-space: nowrap;
+        transition:
+          background-color 0.2s,
+          color 0.2s;
+      }
+
+      .seg button[aria-pressed="true"] {
+        background: var(--studio-raised);
+        color: var(--studio-ink);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      }
+
+      .studio-light {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font: 500 11.5px/1 var(--font-sans);
+        color: var(--studio-muted);
+      }
+
+      .studio-light output {
+        min-width: 58px;
+        color: var(--studio-ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .studio-light input[type="range"] {
+        width: 132px;
+        accent-color: var(--studio-ink);
+      }
+
+      .studio-light button {
+        height: 26px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: var(--studio-well);
+        font: 500 11.5px/1 var(--font-sans);
+        color: var(--studio-ink);
+      }
+
+      .studio-light button[disabled] {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .studio-stage {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 44px 40px;
+        padding: 36px 24px 28px;
+      }
+
+      .studio-break {
+        flex-basis: 100%;
+        height: 0;
+      }
+
+      .studio-notes {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 0 24px 56px;
+        font: 400 13px/20px var(--font-sans);
+        color: var(--studio-muted);
+        text-align: center;
+      }
+
+      .device-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .device-box {
+        width: calc(var(--dw) * var(--s) * 1px);
+        height: calc(var(--dh) * var(--s) * 1px);
+      }
+
+      .device {
+        width: calc(var(--dw) * 1px);
+        height: calc(var(--dh) * 1px);
+        padding: calc(var(--bezel) * 1px);
+        border-radius: calc((var(--r) + var(--bezel)) * 1px);
+        transform: scale(var(--s));
+        transform-origin: 0 0;
+        background: linear-gradient(145deg, #2c2d33, #131418 40%, #1d1e23);
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+          0 40px 80px -28px rgba(18, 20, 34, 0.5),
+          0 14px 30px -14px rgba(18, 20, 34, 0.35);
+      }
+
+      .device-label {
+        text-align: center;
+        font: 500 13px/18px var(--font-sans);
+      }
+
+      .device-label span {
+        display: block;
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--studio-muted);
+      }
+
+      /* ------------------------------------------------------------------
+         App shell (one per device frame)
+         ------------------------------------------------------------------ */
+      .app {
+        --hold: 0;
+        --open: 0;
+        --status: 54px;
+        --navpad: 104px;
+        --gutter: 24px;
+        --lens: 250px;
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        isolation: isolate;
+        border-radius: calc(var(--r) * 1px);
+        background: var(--paper);
+        color: var(--ink);
+        font: 400 15px/22px var(--font-sans);
+        user-select: none;
+        -webkit-user-select: none;
+        transition: color 0.5s var(--ease);
+      }
+
+      .app[data-os="android"][data-layout="phone"] {
+        --status: 44px;
+        --navpad: 100px;
+      }
+
+      .app[data-layout="book"] {
+        --status: 30px;
+        --navpad: 20px;
+        --gutter: 20px;
+        --lens: 244px;
+      }
+
+      .app[data-layout="tabletop"] {
+        --status: 30px;
+        --navpad: 84px;
+        --lens: 226px;
+      }
+
+      .app[data-layout="tablet"] {
+        --status: 28px;
+        --navpad: 32px;
+        --gutter: 40px;
+        --lens: 292px;
+      }
+
+      .sky {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .app.no-gl .sky {
+        display: none;
+      }
+
+      .app.no-gl {
+        background: linear-gradient(180deg, var(--paper), var(--dusk-soft) 58%, var(--paper));
+      }
+
+      .statusbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 3;
+        height: var(--status);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 34px;
+        font: 600 15px/1 var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+      }
+
+      .app[data-os="ios"][data-layout="phone"] .statusbar {
+        padding: 6px 38px 0 44px;
+      }
+
+      .app[data-os="android"] .statusbar {
+        padding: 0 22px;
+        font-weight: 500;
+        font-size: 13px;
+      }
+
+      .app[data-layout="tablet"] .statusbar {
+        padding: 0 24px;
+        font-size: 12.5px;
+      }
+
+      .sb-icons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .sb-icons svg {
+        display: block;
+        height: 12px;
+        width: auto;
+        fill: currentColor;
+      }
+
+      .island {
+        position: absolute;
+        z-index: 8;
+        top: 11px;
+        left: 50%;
+        width: 124px;
+        height: 36px;
+        margin-left: -62px;
+        border-radius: 20px;
+        background: #000;
+        pointer-events: none;
+      }
+
+      .punch {
+        position: absolute;
+        z-index: 8;
+        top: 15px;
+        left: 50%;
+        width: 13px;
+        height: 13px;
+        margin-left: -6.5px;
+        border-radius: 50%;
+        background: #000;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+        pointer-events: none;
+      }
+
+      .homebar {
+        position: absolute;
+        z-index: 8;
+        bottom: 8px;
+        left: 50%;
+        width: 136px;
+        height: 5px;
+        margin-left: -68px;
+        border-radius: 3px;
+        background: var(--ink);
+        opacity: 0.32;
+        pointer-events: none;
+      }
+
+      .app[data-os="android"] .homebar {
+        width: 104px;
+        height: 4px;
+        margin-left: -52px;
+        opacity: 0.4;
+      }
+
+      .hinge {
+        position: absolute;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      .hinge-v {
+        top: 0;
+        bottom: 0;
+        left: calc(50% - 12px);
+        width: 24px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 0, 0, 0.09) 38%,
+          rgba(255, 255, 255, 0.07) 50%,
+          rgba(0, 0, 0, 0.09) 62%,
+          transparent
+        );
+      }
+
+      .hinge-h {
+        left: 0;
+        right: 0;
+        top: calc(50% - 12px);
+        height: 24px;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          rgba(0, 0, 0, 0.16) 40%,
+          rgba(255, 255, 255, 0.08) 52%,
+          rgba(0, 0, 0, 0.2) 64%,
+          rgba(0, 0, 0, 0.04)
+        );
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding-top: var(--status);
+      }
+
+      /* Everything that steps back while the light is held. */
+      .recede {
+        opacity: calc(1 - var(--hold) * 1.25);
+        filter: blur(calc(var(--hold) * 7px));
+      }
+
+      .app[data-busy] .recede {
+        pointer-events: none;
+      }
+
+      /* ---------- Type ---------- */
+      .eyebrow {
+        margin: 0;
+        font: 500 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .h1 {
+        margin: 6px 0 0;
+        font: 400 33px/37px var(--font-serif);
+        font-variation-settings: "opsz" 40;
+        letter-spacing: -0.012em;
+        text-wrap: balance;
+      }
+
+      .h2 {
+        margin: 0;
+        font: 400 25px/30px var(--font-serif);
+        font-variation-settings: "opsz" 32;
+        letter-spacing: -0.008em;
+        text-wrap: balance;
+      }
+
+      .support {
+        margin: 10px 0 0;
+        font: 400 14px/21px var(--font-sans);
+        color: var(--ink-2);
+        text-wrap: pretty;
+      }
+
+      .ital {
+        margin: 0;
+        font: italic 400 19px/26px var(--font-serif);
+        color: var(--ink-2);
+      }
+
+      .tnum {
+        font-variant-numeric: lining-nums tabular-nums;
+      }
+
+      /* ---------- Navigation ---------- */
+      .tabbar {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        bottom: 27px;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 2px;
+        padding: 5px;
+        border-radius: 999px;
+        background: var(--glass);
+        border: 1px solid var(--edge);
+        backdrop-filter: blur(22px) saturate(1.6);
+        -webkit-backdrop-filter: blur(22px) saturate(1.6);
+        box-shadow: var(--shadow);
+      }
+
+      .tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        width: 94px;
+        height: 52px;
+        border-radius: 999px;
+        font: 500 11px/14px var(--font-sans);
+        color: var(--ink-2);
+        transition:
+          background-color 0.24s var(--ease),
+          color 0.24s var(--ease);
+      }
+
+      .tab svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .tab .dotfill {
+        fill: currentColor;
+        stroke: none;
+      }
+
+      .tab.is-on {
+        background: var(--fill-2);
+        color: var(--ink);
+      }
+
+      /* Material: full-width bar, pill indicator behind the active icon. */
+      .app[data-os="android"][data-layout="phone"] .tabbar {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transform: none;
+        justify-content: space-around;
+        padding: 10px 12px 26px;
+        border-radius: 0;
+        border: 0;
+        border-top: 1px solid var(--line-soft);
+        background: var(--sheet);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        box-shadow: none;
+      }
+
+      .app[data-os="android"] .tab {
+        height: 56px;
+        gap: 4px;
+        border-radius: 16px;
+        background: none;
+      }
+
+      .app[data-os="android"] .tab-ic {
+        display: grid;
+        place-items: center;
+        width: 62px;
+        height: 30px;
+        border-radius: 999px;
+        transition: background-color 0.24s var(--ease);
+      }
+
+      .app[data-os="android"] .tab.is-on .tab-ic {
+        background: var(--dusk-soft);
+      }
+
+      .app[data-layout="tabletop"] .tabbar {
+        bottom: 16px;
+      }
+
+      .app[data-layout="tabletop"] .tab {
+        flex-direction: row;
+        gap: 8px;
+        width: 128px;
+        height: 44px;
+        font-size: 13px;
+        background: none;
+      }
+
+      .app[data-layout="tabletop"] .tab-ic {
+        width: auto;
+        height: auto;
+        background: none !important;
+      }
+
+      .app[data-layout="tabletop"] .tab.is-on {
+        background: var(--fill-2);
+      }
+
+      .rail {
+        position: absolute;
+        z-index: 2;
+        top: var(--status);
+        bottom: 0;
+        left: 0;
+        width: 72px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding-top: 18px;
+      }
+
+      .rail .mark {
+        margin-bottom: 26px;
+        font: 400 21px/1 var(--font-serif);
+      }
+
+      .rail .tab {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+      }
+
+      .sidebar {
+        position: absolute;
+        z-index: 2;
+        top: 12px;
+        bottom: 12px;
+        left: 12px;
+        width: 204px;
+        display: flex;
+        flex-direction: column;
+        padding: 30px 12px 20px;
+        border-radius: 26px;
+        background: var(--glass-nav);
+        border: 1px solid var(--edge);
+        backdrop-filter: blur(26px) saturate(1.5);
+        -webkit-backdrop-filter: blur(26px) saturate(1.5);
+      }
+
+      .sidebar .mark {
+        padding: 0 12px 26px;
+        font: 400 28px/1 var(--font-serif);
+        letter-spacing: -0.01em;
+      }
+
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .sidebar .tab {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        width: 100%;
+        height: 46px;
+        padding: 0 12px;
+        border-radius: 14px;
+        font-size: 15px;
+      }
+
+      .sidebar .tab-ic {
+        background: none !important;
+        width: auto;
+        height: auto;
+      }
+
+      .sb-foot {
+        margin-top: auto;
+        padding: 0 12px;
+        font: 400 12.5px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .sb-foot b {
+        display: block;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      /* ---------- Controls ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 52px;
+        padding: 0 26px;
+        border-radius: 999px;
+        font: 500 16px/1 var(--font-sans);
+        white-space: nowrap;
+        transition:
+          transform 0.12s,
+          background-color 0.24s,
+          opacity 0.24s;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--action);
+        color: var(--action-ink);
+      }
+
+      .btn-quiet {
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+      }
+
+      .btn-text {
+        height: 44px;
+        padding: 0 14px;
+        font-size: 15px;
+        color: var(--ink-2);
+      }
+
+      .btn-block {
+        width: 100%;
+      }
+
+      .switch {
+        position: relative;
+        flex: none;
+        width: 50px;
+        height: 30px;
+        border-radius: 999px;
+        background: var(--fill-2);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+        transition: background-color 0.24s var(--ease);
+      }
+
+      .switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 5px rgba(10, 14, 30, 0.28);
+        transition: transform 0.24s var(--ease);
+      }
+
+      .switch[aria-checked="true"] {
+        background: var(--action);
+      }
+
+      html[data-theme="dark"] .switch[aria-checked="true"]::after {
+        background: var(--action-ink);
+      }
+
+      .switch[aria-checked="true"]::after {
+        transform: translateX(20px);
+      }
+
+      .segc {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+      }
+
+      .segc button {
+        flex: 1;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font: 500 13.5px/1 var(--font-sans);
+        color: var(--ink-2);
+        white-space: nowrap;
+        transition:
+          background-color 0.24s var(--ease),
+          color 0.24s var(--ease);
+      }
+
+      .segc button[aria-pressed="true"] {
+        background: var(--action);
+        color: var(--action-ink);
+      }
+
+      /* ------------------------------------------------------------------
+         Practice: Today, the threshold, the sit, and the return share one
+         view so the lens never leaves the screen.
+         ------------------------------------------------------------------ */
+      .practice {
+        height: 100%;
+      }
+
+      .zone {
+        display: grid;
+        min-width: 0;
+      }
+
+      .zone > .st {
+        grid-area: 1 / 1;
+        min-width: 0;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.7s var(--ease),
+          visibility 0s linear 0.7s;
+      }
+
+      .app[data-phase="idle"] .st-today,
+      .app[data-phase="holding"] .st-today,
+      .app[data-phase="crossing"] .st-today,
+      .app[data-phase="returning"] .st-today,
+      .app[data-phase="sit"] .st-sit,
+      .app[data-phase="ending"] .st-sit,
+      .app[data-phase="arrived"] .st-sit,
+      .app[data-phase="complete"] .st-complete {
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity 0.9s var(--ease) 0.15s,
+          visibility 0s;
+      }
+
+      .practice--phone {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 10px var(--gutter) var(--navpad);
+      }
+
+      .practice--phone .p-top {
+        min-height: 214px;
+      }
+
+      .practice--phone .p-bottom {
+        min-height: 150px;
+        align-items: end;
+      }
+
+      .p-lens {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 0;
+      }
+
+      .practice--split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: 100%;
+      }
+
+      .app[data-layout="book"] .practice--split,
+      .app[data-layout="book"] .split {
+        padding-left: 72px;
+        grid-template-columns: 300px 24px 1fr;
+      }
+
+      .app[data-layout="tablet"] .practice--split,
+      .app[data-layout="tablet"] .split {
+        padding-left: 228px;
+      }
+
+      .practice--split .pane-a {
+        padding: 22px var(--gutter) 28px 12px;
+      }
+
+      .app[data-layout="tablet"] .practice--split .pane-a {
+        padding: 44px 28px 40px 36px;
+      }
+
+      .practice--split .pane-a > .st {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .practice--split .pane-a > .st-sit {
+        justify-content: flex-end;
+      }
+
+      .practice--split .pane-a > .st-complete {
+        justify-content: center;
+      }
+
+      .practice--split .pane-b {
+        grid-column: -2;
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: 12px var(--gutter) 30px;
+      }
+
+      .app[data-layout="tablet"] .practice--split .pane-b {
+        padding: 20px 56px 44px;
+      }
+
+      .practice--split .p-bottom {
+        min-height: 150px;
+        align-items: end;
+      }
+
+      .practice--tabletop {
+        display: grid;
+        grid-template-rows: calc(363px - var(--status)) 24px 1fr;
+      }
+
+      .practice--tabletop .upper {
+        display: grid;
+        grid-template-columns: 1fr var(--lens) 1fr;
+        gap: 18px;
+        align-items: center;
+        padding: 0 26px;
+      }
+
+      .practice--tabletop .u-left .h1 {
+        font-size: 25px;
+        line-height: 29px;
+      }
+
+      .practice--tabletop .u-left .ital {
+        font-size: 17px;
+      }
+
+      .practice--tabletop .lens-caption {
+        display: none;
+      }
+
+      .u-anchors {
+        margin-top: 18px;
+      }
+
+      /* Light text can sit over the sun's glow in the dark theme. */
+      html[data-theme="dark"] .st-today,
+      html[data-theme="dark"] .onb-body {
+        text-shadow: 0 1px 14px rgba(8, 10, 22, 0.6);
+      }
+
+      .practice--tabletop .deck {
+        grid-row: 3;
+        padding: 26px 56px var(--navpad);
+        align-items: center;
+      }
+
+      .deck-bg {
+        position: absolute;
+        z-index: 0;
+        left: 0;
+        right: 0;
+        top: calc(50% + 12px);
+        bottom: 0;
+        background: var(--deck);
+        backdrop-filter: blur(28px) saturate(1.4);
+        -webkit-backdrop-filter: blur(28px) saturate(1.4);
+        border-top: 1px solid var(--edge);
+        transition: background-color 0.6s var(--ease);
+      }
+
+      /* ---------- The lens ---------- */
+      .lens {
+        position: relative;
+        flex: none;
+        width: var(--lens);
+        height: var(--lens);
+        border-radius: 50%;
+        touch-action: none;
+        cursor: pointer;
+        outline: none;
+      }
+
+      .app[data-phase="idle"] .lens:focus-visible .ring-track,
+      .app[data-phase="holding"] .lens:focus-visible .ring-track {
+        stroke: var(--dusk);
+        stroke-opacity: 1;
+        stroke-width: 2;
+      }
+
+      .lens-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .lens-ticks {
+        opacity: calc(1 - var(--hold) * 2.4);
+      }
+
+      .tk {
+        stroke: var(--ink);
+        stroke-opacity: 0.22;
+        stroke-width: 1;
+        stroke-linecap: round;
+      }
+
+      .tk-major {
+        stroke-opacity: 0.5;
+      }
+
+      .ring-track {
+        fill: none;
+        stroke: var(--ink);
+        stroke-opacity: 0.24;
+        stroke-width: 1;
+      }
+
+      .ring-arc {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-dasharray: 1 1;
+        transition: stroke-width 0.8s var(--ease);
+      }
+
+      .app[data-phase="sit"] .ring-arc,
+      .app[data-phase="ending"] .ring-arc,
+      .app[data-phase="arrived"] .ring-arc,
+      .app[data-phase="complete"] .ring-arc {
+        stroke-width: 1.5;
+      }
+
+      .ring-breath {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: calc(1 - var(--hold));
+        opacity: calc(min(var(--hold) * 40, 1) * (1 - var(--open) * 5));
+      }
+
+      .ring-knob {
+        fill: var(--action-ink);
+        stroke: var(--ink);
+        stroke-width: 2;
+        opacity: calc(1 - var(--hold) * 2.4);
+        filter: drop-shadow(0 2px 3px rgba(10, 14, 30, 0.3));
+      }
+
+      .lens-core {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+      }
+
+      .lens-core > * {
+        grid-area: 1 / 1;
+        text-align: center;
+      }
+
+      .lens-num {
+        display: block;
+        font: 300 88px/0.9 var(--font-serif);
+        font-variation-settings: "opsz" 72;
+        font-variant-numeric: lining-nums tabular-nums;
+        letter-spacing: -0.03em;
+      }
+
+      .lens-unit {
+        display: block;
+        margin-top: 6px;
+        font: 500 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .lens-setup {
+        transform: scale(calc(1 + var(--hold) * 0.05));
+        opacity: calc(1 - var(--open) * 3);
+      }
+
+      .lens-timer {
+        font: 300 62px/1 var(--font-serif);
+        font-variation-settings: "opsz" 72;
+        font-variant-numeric: lining-nums tabular-nums;
+        letter-spacing: -0.02em;
+        opacity: calc(var(--open) * 3 - 2);
+      }
+
+      .lens-done {
+        opacity: 0;
+        transition: opacity 0.8s var(--ease);
+      }
+
+      .app[data-phase="complete"] .lens-done {
+        opacity: 1;
+        transition-delay: 0.3s;
+      }
+
+      .app[data-phase="complete"] .lens-timer,
+      .app[data-phase="returning"] .lens-timer {
+        opacity: 0;
+        transition: opacity 0.5s var(--ease);
+      }
+
+      .app[data-layout="tablet"] .lens-num {
+        font-size: 104px;
+      }
+
+      .app[data-layout="tablet"] .lens-timer {
+        font-size: 74px;
+      }
+
+      .lens-caption {
+        margin: 0;
+        min-height: 20px;
+        font: 500 13px/20px var(--font-sans);
+        color: var(--ink-2);
+        opacity: calc(1 - var(--open) * 4);
+        transition: color 0.3s;
+      }
+
+      .app[data-phase="holding"] .lens-caption {
+        color: var(--ink);
+      }
+
+      /* ---------- Today header and day line ---------- */
+      .dayline {
+        margin-top: 22px;
+      }
+
+      .dl-labels {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .dl-label {
+        min-width: 0;
+        font: 400 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .dl-label:last-child:not(:first-child) {
+        text-align: right;
+      }
+
+      .dl-label b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .dl-label span {
+        margin-left: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .dl-label em {
+        display: block;
+        font-style: normal;
+      }
+
+      .dl-track {
+        position: relative;
+        height: 26px;
+        margin-top: 8px;
+      }
+
+      .dl-track > i {
+        position: absolute;
+        top: 50%;
+      }
+
+      .dl-rail {
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--line) 6%, var(--line) 94%, transparent);
+      }
+
+      .dl-window {
+        height: 14px;
+        margin-top: -7px;
+        border-radius: 7px;
+      }
+
+      .tone-dawn {
+        --tone: var(--dawn);
+        --tone-soft: var(--dawn-soft);
+      }
+
+      .tone-dusk {
+        --tone: var(--dusk);
+        --tone-soft: var(--dusk-soft);
+      }
+
+      .dl-window {
+        background: var(--tone-soft);
+      }
+
+      .dl-anchor {
+        width: 11px;
+        height: 11px;
+        margin: -5.5px 0 0 -5.5px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--tone);
+      }
+
+      .dl-sit {
+        width: 7px;
+        height: 7px;
+        margin: -3.5px 0 0 -3.5px;
+        border-radius: 50%;
+        background: var(--tone);
+        box-shadow: 0 0 0 3px var(--tone-soft);
+      }
+
+      .dl-now {
+        width: 5px;
+        height: 5px;
+        margin: -2.5px 0 0 -2.5px;
+        border-radius: 50%;
+        background: var(--ink);
+        animation: now-pulse 3.6s var(--ease-io) infinite;
+      }
+
+      @keyframes now-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 transparent;
+        }
+        50% {
+          box-shadow: 0 0 0 5px var(--fill-2);
+        }
+      }
+
+      .dl-hours {
+        position: relative;
+        height: 14px;
+        font: 400 10.5px/14px var(--font-sans);
+        color: var(--ink-2);
+        opacity: 0.8;
+      }
+
+      .dl-hours span {
+        position: absolute;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+
+      .anchor-rows {
+        display: grid;
+        gap: 14px;
+      }
+
+      .anchor-row {
+        display: grid;
+        grid-template-columns: 18px 1fr;
+        gap: 2px 8px;
+        font: 400 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .anchor-row i {
+        grid-row: span 2;
+        width: 11px;
+        height: 11px;
+        margin-top: 3.5px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--tone);
+      }
+
+      .anchor-row.is-kept i {
+        background: var(--tone);
+      }
+
+      .anchor-row b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .weekmini .wm-rings {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        max-width: 300px;
+      }
+
+      .wm-day {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        font: 500 11px/14px var(--font-sans);
+        color: var(--ink-3);
+      }
+
+      .wm-day.is-today {
+        color: var(--ink);
+      }
+
+      .wm-day svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .quiet-note {
+        font: 400 13px/19px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .quiet-note b {
+        display: block;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      /* Day rings: a hairline track per planned day, an arc per sit. */
+      .dring {
+        display: block;
+        overflow: visible;
+      }
+
+      .dring .trk {
+        fill: none;
+        stroke: var(--ink);
+        stroke-opacity: 0.2;
+        stroke-width: 1.2;
+      }
+
+      .dring .arc {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+
+      .dring .rest {
+        fill: var(--ink);
+        fill-opacity: 0.22;
+      }
+
+      /* ---------- Setup controls ---------- */
+      .setup {
+        display: grid;
+        gap: 12px;
+        width: 100%;
+      }
+
+      .presets {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .preset,
+      .step {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        font: 500 15px/1 var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        transition:
+          background-color 0.24s var(--ease),
+          color 0.24s var(--ease),
+          transform 0.12s;
+      }
+
+      .preset:active,
+      .step:active {
+        transform: scale(0.94);
+      }
+
+      .preset {
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+      }
+
+      .preset.is-on {
+        background: var(--action);
+        color: var(--action-ink);
+        box-shadow: none;
+      }
+
+      .step {
+        font-size: 22px;
+        font-weight: 300;
+        color: var(--ink-2);
+      }
+
+      .soundrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 48px;
+        padding: 0 6px 0 18px;
+        border-radius: 999px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+      }
+
+      .soundrow .pick {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 100%;
+        text-align: left;
+        font: 400 14px/1 var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .soundrow .pick b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .chev {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0.6;
+      }
+
+      .play {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--fill-2);
+        transition: transform 0.12s;
+      }
+
+      .play:active {
+        transform: scale(0.92);
+      }
+
+      .play svg {
+        width: 12px;
+        height: 12px;
+        fill: currentColor;
+      }
+
+      .holdpad {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        width: 100%;
+        height: 76px;
+        border-radius: 999px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line);
+        font: 500 16px/1 var(--font-sans);
+        touch-action: none;
+      }
+
+      .holdpad svg {
+        width: 34px;
+        height: 34px;
+        overflow: visible;
+      }
+
+      .holdpad .trk {
+        fill: none;
+        stroke: var(--ink);
+        stroke-opacity: 0.25;
+        stroke-width: 1.2;
+      }
+
+      .holdpad .prg {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: calc(1 - var(--hold));
+        opacity: min(var(--hold) * 40, 1);
+      }
+
+      .practice--tabletop .setup {
+        gap: 14px;
+      }
+
+      .practice--tabletop .presets {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+      }
+
+      /* ---------- Sit ---------- */
+      .sit-ui {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        width: 100%;
+        transition: opacity 1.4s var(--ease);
+      }
+
+      .app[data-dim] .sit-ui {
+        opacity: 0.38;
+      }
+
+      .sit-line {
+        margin: 0;
+        min-height: 26px;
+        font: 400 14px/26px var(--font-sans);
+        color: var(--ink-2);
+        text-align: center;
+      }
+
+      .sit-line.ital {
+        font: italic 400 20px/26px var(--font-serif);
+        color: var(--ink);
+      }
+
+      .sit-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .sit-actions .btn {
+        height: 48px;
+        min-width: 124px;
+        font-size: 15px;
+      }
+
+      .proto-chip {
+        height: 30px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px dashed var(--line);
+        font: 500 11.5px/1 var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      /* ---------- Complete ---------- */
+      .feel {
+        display: grid;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .feel-q {
+        margin: 0;
+        display: flex;
+        justify-content: space-between;
+        font: 500 13px/18px var(--font-sans);
+      }
+
+      .feel-q span {
+        font-weight: 400;
+        color: var(--ink-3);
+      }
+
+      .feelings {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .feeling {
+        height: 42px;
+        border-radius: 999px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+        font: 500 13.5px/1 var(--font-sans);
+        transition:
+          background-color 0.24s var(--ease),
+          color 0.24s var(--ease);
+      }
+
+      .feeling[aria-pressed="true"] {
+        background: var(--action);
+        color: var(--action-ink);
+        box-shadow: none;
+      }
+
+      .feel .btn {
+        margin-top: 6px;
+      }
+
+      /* ------------------------------------------------------------------
+         Pages: Rhythm, Settings, Onboarding
+         ------------------------------------------------------------------ */
+      .scroll {
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+      }
+
+      .scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      .page {
+        padding: 10px var(--gutter) calc(var(--navpad) + 8px);
+      }
+
+      .enter-fade {
+        animation: enter-fade 0.5s var(--ease) both;
+      }
+
+      .enter-push {
+        animation: enter-push 0.42s var(--ease) both;
+      }
+
+      .enter-pop {
+        animation: enter-pop 0.42s var(--ease) both;
+      }
+
+      @keyframes enter-fade {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @keyframes enter-push {
+        from {
+          opacity: 0;
+          transform: translateX(26px);
+        }
+      }
+
+      @keyframes enter-pop {
+        from {
+          opacity: 0;
+          transform: translateX(-26px);
+        }
+      }
+
+      .page-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 44px;
+        margin-bottom: 14px;
+      }
+
+      .page-title {
+        margin: 0;
+        font: 400 30px/36px var(--font-serif);
+        font-variation-settings: "opsz" 36;
+        letter-spacing: -0.012em;
+      }
+
+      .page-head .segc button {
+        height: 32px;
+        padding: 0 14px;
+      }
+
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 44px;
+        margin-left: -6px;
+        padding-right: 10px;
+        font: 500 15px/1 var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .back svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: 100%;
+      }
+
+      .split .pane-a {
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .split .pane-b {
+        grid-column: -2;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .split .page {
+        padding-bottom: 28px;
+      }
+
+      .app[data-layout="book"] .split .pane-a .page {
+        padding-left: 12px;
+      }
+
+      .app[data-layout="tablet"] .split .pane-a .page {
+        padding: 30px 30px 32px 36px;
+      }
+
+      .app[data-layout="tablet"] .split .pane-b .page {
+        padding: 30px 44px 32px 30px;
+      }
+
+      .tt {
+        display: grid;
+        grid-template-rows: calc(363px - var(--status)) 24px 1fr;
+        height: 100%;
+      }
+
+      .tt .upper {
+        min-height: 0;
+        padding: 6px 26px 0;
+      }
+
+      .tt .deck {
+        grid-row: 3;
+        min-height: 0;
+        padding: 18px 30px var(--navpad);
+      }
+
+      .tt .deck.no-nav {
+        padding-bottom: 22px;
+      }
+
+      /* ---------- Rhythm score ---------- */
+      .score {
+        --axis: 34px;
+        position: relative;
+        margin-top: 22px;
+      }
+
+      .srow {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(var(--n), 1fr) var(--axis);
+      }
+
+      .srow > * {
+        min-width: 0;
+      }
+
+      .srow-head {
+        height: 34px;
+        font: 500 11px/14px var(--font-sans);
+        color: var(--ink-3);
+        text-align: center;
+      }
+
+      .srow-head span {
+        display: grid;
+        align-content: start;
+      }
+
+      .srow-head i {
+        font-style: normal;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-2);
+      }
+
+      .srow-head .is-today,
+      .srow-head .is-today i {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .srow-ring {
+        height: 30px;
+        align-items: center;
+        justify-items: center;
+      }
+
+      .srow-ring svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .score[data-range="month"] .srow-ring {
+        height: 16px;
+      }
+
+      .score[data-range="month"] .srow-head {
+        height: 20px;
+      }
+
+      .app[data-layout="phone"] .srow-strip {
+        height: 52px;
+      }
+
+      .mdot {
+        display: block;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      .mdot.full {
+        background: var(--ink);
+      }
+
+      .mdot.part {
+        background: var(--ink);
+        opacity: 0.42;
+      }
+
+      .mdot.open {
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      .slabel {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 16px;
+        padding-right: var(--axis);
+        font: 500 12.5px/18px var(--font-sans);
+      }
+
+      .slabel span:last-child {
+        font-weight: 400;
+        color: var(--ink-2);
+        text-align: right;
+      }
+
+      .srow-strip {
+        height: 58px;
+        margin-top: 6px;
+      }
+
+      .strip-bg {
+        position: absolute;
+        left: 0;
+        right: var(--axis);
+        top: 0;
+        bottom: 0;
+        border-radius: 10px;
+        background: linear-gradient(180deg, transparent, var(--fill) 20%, var(--fill) 80%, transparent);
+      }
+
+      .strip-bg::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 25%;
+        bottom: 25%;
+        background: var(--tone-soft);
+      }
+
+      .strip-bg::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        background: var(--tone);
+        opacity: 0.55;
+      }
+
+      .scell {
+        position: relative;
+      }
+
+      .sdot {
+        position: absolute;
+        left: 50%;
+        width: 9px;
+        height: 9px;
+        margin: -4.5px 0 0 -4.5px;
+        border-radius: 50%;
+        background: var(--tone);
+      }
+
+      .sdot.out {
+        background: none;
+        box-shadow: inset 0 0 0 1.6px var(--tone);
+      }
+
+      .sdot.far {
+        opacity: 0.55;
+      }
+
+      .sdot.due {
+        width: 9px;
+        height: 9px;
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--ink-3);
+        opacity: 0.7;
+      }
+
+      .score[data-range="month"] .sdot {
+        width: 5px;
+        height: 5px;
+        margin: -2.5px 0 0 -2.5px;
+      }
+
+      .score[data-range="month"] .sdot.out {
+        box-shadow: inset 0 0 0 1.2px var(--tone);
+      }
+
+      .saxis {
+        position: relative;
+        font: 400 10px/12px var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-3);
+      }
+
+      .saxis span {
+        position: absolute;
+        right: 0;
+        transform: translateY(-50%);
+        white-space: nowrap;
+      }
+
+      .srow-bars {
+        height: 46px;
+        margin-top: 6px;
+        align-items: end;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .sbar {
+        display: flex;
+        flex-direction: column-reverse;
+        justify-self: center;
+        width: 14px;
+        height: 100%;
+        justify-content: flex-start;
+      }
+
+      .score[data-range="month"] .sbar {
+        width: 5px;
+      }
+
+      .sbar i {
+        display: block;
+        background: var(--tone);
+      }
+
+      .sbar i:last-child {
+        border-radius: 3px 3px 0 0;
+      }
+
+      .score-sel {
+        position: absolute;
+        top: -6px;
+        bottom: -6px;
+        left: calc((100% - var(--axis)) / var(--n) * var(--i));
+        width: calc((100% - var(--axis)) / var(--n));
+        border-radius: 12px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+        transition: left 0.3s var(--ease);
+      }
+
+      .score-hit {
+        position: absolute;
+        inset: -6px var(--axis) -6px 0;
+        display: grid;
+        grid-template-columns: repeat(var(--n), 1fr);
+      }
+
+      .score-hit button {
+        border-radius: 12px;
+      }
+
+      .readout {
+        display: grid;
+        gap: 2px;
+        margin-top: 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line-soft);
+        font: 400 13.5px/20px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .readout b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .row-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        height: 52px;
+        margin-top: 14px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+        font: 500 15px/1 var(--font-sans);
+        text-align: left;
+      }
+
+      /* ---------- Calendar and log ---------- */
+      .cal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+      }
+
+      .cal-head h2 {
+        margin: 0;
+        font: 400 22px/28px var(--font-serif);
+      }
+
+      .cal-nav {
+        display: flex;
+        gap: 4px;
+      }
+
+      .cal-nav button {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        color: var(--ink-2);
+      }
+
+      .cal-nav button[disabled] {
+        opacity: 0.25;
+        cursor: default;
+      }
+
+      .cal-nav svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        margin-top: 4px;
+      }
+
+      .cal-wd {
+        height: 22px;
+        font: 500 11px/22px var(--font-sans);
+        color: var(--ink-3);
+        text-align: center;
+      }
+
+      .cal-day {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 42px;
+        font: 400 13px/1 var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-2);
+      }
+
+      .cal-day svg {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 34px;
+        height: 34px;
+        margin: -17px 0 0 -17px;
+      }
+
+      .cal-day span {
+        position: relative;
+      }
+
+      .cal-day.is-future {
+        color: var(--ink-3);
+      }
+
+      .cal-day.is-today span {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .cal-day.is-sel::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 40px;
+        height: 40px;
+        margin: -20px 0 0 -20px;
+        border-radius: 50%;
+        background: var(--fill-2);
+      }
+
+      .cal-day[disabled] {
+        cursor: default;
+      }
+
+      .log {
+        margin-top: 18px;
+      }
+
+      .log h3 {
+        margin: 0 0 4px;
+        font: 500 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .log h3 + .log-list + h3 {
+        margin-top: 18px;
+      }
+
+      .log-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .log-item {
+        display: grid;
+        grid-template-columns: 70px 1fr auto;
+        align-items: baseline;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line-soft);
+        font: 400 13.5px/19px var(--font-sans);
+      }
+
+      .log-item:last-child {
+        border-bottom: 0;
+      }
+
+      .log-item time {
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-2);
+      }
+
+      .log-item b {
+        font-weight: 500;
+      }
+
+      .log-item i {
+        display: block;
+        font-style: normal;
+        color: var(--ink-2);
+      }
+
+      .log-item .feel-tag {
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+
+      .log-empty {
+        padding: 10px 0;
+        font: 400 13.5px/20px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      /* ---------- Settings ---------- */
+      .slist {
+        display: grid;
+        margin-top: 6px;
+      }
+
+      .sitem {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 2px 10px;
+        min-height: 62px;
+        padding: 10px 12px;
+        margin: 0 -12px;
+        border-radius: 16px;
+        text-align: left;
+        transition: background-color 0.2s var(--ease);
+      }
+
+      .sitem b {
+        font: 500 15.5px/21px var(--font-sans);
+      }
+
+      .sitem span {
+        grid-column: 1;
+        font: 400 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .sitem .chev {
+        grid-row: 1 / span 2;
+        grid-column: 2;
+      }
+
+      .sitem.is-on {
+        background: var(--fill-2);
+      }
+
+      .field {
+        margin-top: 26px;
+      }
+
+      .field-label {
+        margin-bottom: 10px;
+        font: 500 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .weekdays {
+        display: flex;
+        justify-content: space-between;
+        gap: 4px;
+        max-width: 380px;
+      }
+
+      .wday {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+        font: 500 13px/1 var(--font-sans);
+        color: var(--ink-2);
+        transition:
+          background-color 0.24s var(--ease),
+          color 0.24s var(--ease);
+      }
+
+      .wday[aria-pressed="true"] {
+        background: var(--action);
+        color: var(--action-ink);
+        box-shadow: none;
+      }
+
+      .rows {
+        display: grid;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .row:last-child {
+        border-bottom: 0;
+      }
+
+      .row-main {
+        flex: 1;
+        min-width: 0;
+        font: 500 15px/21px var(--font-sans);
+      }
+
+      .row-main small {
+        display: block;
+        font: 400 13px/18px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .timebtn {
+        flex: none;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+        font: 500 15px/1 var(--font-sans);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .row.is-off .row-main,
+      .row.is-off .timebtn {
+        opacity: 0.45;
+      }
+
+      .env {
+        flex: none;
+        width: 48px;
+        height: 20px;
+        fill: none;
+        stroke: var(--ink-2);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .radio {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        transition: box-shadow 0.24s var(--ease);
+      }
+
+      .row[aria-checked="true"] .radio {
+        box-shadow: inset 0 0 0 7px var(--action);
+      }
+
+      .row[role="radio"] {
+        cursor: pointer;
+      }
+
+      .prose {
+        margin: 14px 0 0;
+        font: 400 15px/23px var(--font-sans);
+        color: var(--ink-2);
+        max-width: 44ch;
+      }
+
+      .prose b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .facts {
+        margin: 20px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .facts li {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line-soft);
+        font: 400 14.5px/21px var(--font-sans);
+        color: var(--ink-2);
+      }
+
+      .facts li:last-child {
+        border-bottom: 0;
+      }
+
+      .facts b {
+        display: block;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      /* ---------- Onboarding ---------- */
+      .onb {
+        display: grid;
+        grid-template-rows: 1fr auto auto;
+        height: 100%;
+        padding: 10px var(--gutter) 34px;
+      }
+
+      .onb-art {
+        display: grid;
+        place-items: center;
+        min-height: 0;
+      }
+
+      .onb-lens {
+        width: 196px;
+        height: 196px;
+      }
+
+      .onb-lens circle {
+        fill: none;
+        stroke: var(--ink);
+        stroke-opacity: 0.3;
+        stroke-width: 1;
+      }
+
+      .onb-body .h1 {
+        margin-top: 10px;
+      }
+
+      .onb-ctl {
+        margin-top: 22px;
+      }
+
+      .onb-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 26px;
+      }
+
+      .onb-dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .onb-dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--ink);
+        opacity: 0.22;
+        transition:
+          width 0.4s var(--ease),
+          opacity 0.4s var(--ease);
+      }
+
+      .onb-dots i.is-on {
+        width: 22px;
+        opacity: 1;
+      }
+
+      .onb-foot .btn-primary {
+        min-width: 132px;
+      }
+
+      .onb-foot-r {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .sound-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+
+      .sound-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 16px 0 12px;
+        border-radius: 999px;
+        background: var(--fill);
+        box-shadow: inset 0 0 0 1px var(--line-soft);
+        font: 500 13.5px/1 var(--font-sans);
+        transition:
+          background-color 0.24s var(--ease),
+          color 0.24s var(--ease);
+      }
+
+      .sound-chip svg {
+        width: 10px;
+        height: 10px;
+        fill: currentColor;
+      }
+
+      .sound-chip[aria-pressed="true"] {
+        background: var(--action);
+        color: var(--action-ink);
+        box-shadow: none;
+      }
+
+      .onb--split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: 100%;
+      }
+
+      .app[data-layout="book"] .onb--split {
+        grid-template-columns: 1fr 24px 1fr;
+      }
+
+      .onb--split .pane-a {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        padding: 20px 28px 44px 36px;
+      }
+
+      .onb--split .pane-b {
+        grid-column: -2;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 20px 36px 44px 28px;
+      }
+
+      .app[data-layout="tablet"] .onb--split .pane-a {
+        padding: 40px 48px 64px 72px;
+      }
+
+      .app[data-layout="tablet"] .onb--split .pane-b {
+        padding: 40px 72px 64px 48px;
+      }
+
+      .onb--tt .upper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 20px;
+        padding: 0 40px;
+      }
+
+      .onb--tt .upper.solo {
+        grid-template-columns: 1fr;
+      }
+
+      .onb--tt .deck {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 26px 56px 30px;
+      }
+
+      .onb--tt .onb-lens {
+        width: 180px;
+        height: 180px;
+        justify-self: center;
+      }
+
+      /* ---------- Sheets and banner ---------- */
+      .sheet-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        background: rgba(8, 10, 20, 0.28);
+        animation: enter-fade 0.3s var(--ease) both;
+      }
+
+      html[data-theme="dark"] .sheet-layer {
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .sheet-layer:empty {
+        display: none;
+      }
+
+      .sheet-layer.is-closing {
+        opacity: 0;
+        transition: opacity 0.24s var(--ease);
+      }
+
+      .sheet-layer.is-closing .sheet {
+        transform: translateY(40px);
+        transition: transform 0.24s ease-in;
+      }
+
+      .app[data-layout="book"] .sheet-layer {
+        left: calc(50% + 12px);
+      }
+
+      .app[data-layout="tabletop"] .sheet-layer {
+        top: calc(50% + 12px);
+      }
+
+      .app[data-layout="tablet"] .sheet-layer {
+        left: 228px;
+        align-items: center;
+      }
+
+      .sheet {
+        width: calc(100% - 16px);
+        max-width: 420px;
+        margin-bottom: 8px;
+        padding: 10px 22px 22px;
+        border-radius: 34px;
+        background: var(--sheet);
+        border: 1px solid var(--edge);
+        backdrop-filter: blur(30px) saturate(1.5);
+        -webkit-backdrop-filter: blur(30px) saturate(1.5);
+        box-shadow: var(--shadow);
+        animation: sheet-in 0.45s var(--ease) both;
+      }
+
+      .app[data-os="android"][data-layout="phone"] .sheet {
+        width: 100%;
+        margin-bottom: 0;
+        padding-bottom: 34px;
+        border-radius: 28px 28px 0 0;
+      }
+
+      .app[data-layout="tablet"] .sheet {
+        margin-bottom: 0;
+        padding-top: 22px;
+      }
+
+      .app[data-layout="tablet"] .grab {
+        display: none;
+      }
+
+      @keyframes sheet-in {
+        from {
+          transform: translateY(60px);
+          opacity: 0;
+        }
+      }
+
+      .grab {
+        width: 38px;
+        height: 4px;
+        margin: 0 auto 14px;
+        border-radius: 2px;
+        background: var(--ink);
+        opacity: 0.2;
+      }
+
+      .sheet h2 {
+        margin: 0 0 4px;
+        font: 400 23px/29px var(--font-serif);
+      }
+
+      .sheet .support {
+        margin: 0 0 8px;
+      }
+
+      .sheet-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .wheels {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        height: 180px;
+        margin-top: 8px;
+      }
+
+      .wheels::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 72px;
+        height: 36px;
+        border-radius: 12px;
+        background: var(--fill-2);
+      }
+
+      .wheel {
+        position: relative;
+        height: 180px;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        padding: 72px 0;
+        -webkit-mask-image: linear-gradient(180deg, transparent, #000 38%, #000 62%, transparent);
+        mask-image: linear-gradient(180deg, transparent, #000 38%, #000 62%, transparent);
+      }
+
+      .wheel::-webkit-scrollbar {
+        display: none;
+      }
+
+      .wheel div {
+        height: 36px;
+        scroll-snap-align: center;
+        font: 400 21px/36px var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+      }
+
+      .banner {
+        position: absolute;
+        z-index: 6;
+        top: calc(var(--status) + 4px);
+        left: 50%;
+        width: min(calc(100% - 20px), 380px);
+        transform: translateX(-50%);
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: 2px 12px;
+        padding: 14px 16px;
+        border-radius: 24px;
+        background: var(--glass-2);
+        border: 1px solid var(--edge);
+        backdrop-filter: blur(30px) saturate(1.5);
+        -webkit-backdrop-filter: blur(30px) saturate(1.5);
+        box-shadow: var(--shadow);
+        font: 400 13.5px/19px var(--font-sans);
+        animation: banner-in 0.6s var(--ease) both;
+      }
+
+      @keyframes banner-in {
+        from {
+          transform: translate(-50%, -130%);
+        }
+      }
+
+      .banner .glyph {
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--action);
+      }
+
+      .banner .glyph i {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--action-ink);
+      }
+
+      .banner b {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+      }
+
+      .banner b span {
+        font-weight: 400;
+        color: var(--ink-3);
+      }
+
+      .banner p {
+        margin: 0;
+        color: var(--ink-2);
+      }
+
+      /* ---------- Reduced motion: fades and still frames ---------- */
+      html[data-rm="1"] .app *,
+      html[data-rm="1"] .app *::before,
+      html[data-rm="1"] .app *::after {
+        animation-duration: 0.01s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.2s !important;
+        transition-delay: 0s !important;
+      }
+
+      html[data-rm="1"] .recede {
+        filter: none;
+      }
+
+      html[data-rm="1"] .lens-setup {
+        transform: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .studio-bar,
+        body {
+          transition: none;
+        }
+      }
+
+      /* ---------- Late layout details ---------- */
+      .lens-svg {
+        pointer-events: none;
+      }
+
+      .padwrap {
+        margin-top: 14px;
+        opacity: calc(1 - var(--open) * 4);
+      }
+
+      .sit-actions {
+        min-height: 48px;
+      }
+
+      .log h3:not(:first-child) {
+        margin-top: 18px;
+      }
+
+      .upper-cols {
+        display: grid;
+        grid-template-columns: 236px 1fr;
+        gap: 30px;
+        height: 100%;
+      }
+
+      .deck-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        height: 100%;
+      }
+
+      .deck-detail {
+        display: grid;
+        grid-template-columns: 210px 1fr;
+        gap: 36px;
+        align-items: start;
+      }
+
+      .deck-detail .d-body > :first-child {
+        margin-top: 4px;
+      }
+
+      .deck-detail .field {
+        margin-top: 18px;
+      }
+
+      .deck-detail .row {
+        min-height: 52px;
+      }
+
+      .split .pane-b .d-head {
+        padding-top: 7px;
+      }
+
+      .tt .page-head {
+        min-height: 40px;
+        margin-bottom: 8px;
+      }
+
+      .tt .page-title {
+        font-size: 26px;
+        line-height: 32px;
+      }
+
+      .tt .h2 {
+        font-size: 21px;
+        line-height: 26px;
+      }
+
+      .tt .score {
+        margin-top: 4px;
+      }
+
+      .tt .slabel {
+        margin-top: 9px;
+      }
+
+      .tt .srow-strip {
+        height: 44px;
+      }
+
+      .tt .srow-bars {
+        height: 32px;
+      }
+
+      .tt .cal-head {
+        min-height: 36px;
+      }
+
+      .tt .cal-day {
+        height: 34px;
+      }
+
+      .tt .log {
+        margin-top: 0;
+      }
+
+      .tt .slist {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 40px;
+      }
+
+      .tt .sitem {
+        min-height: 56px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="studio-bar">
+      <div class="studio-brand">Moss <small>design studio</small></div>
+      <div class="studio-group">
+        <span>Device</span>
+        <div class="seg" id="seg-device"></div>
+      </div>
+      <div class="studio-group">
+        <span>Screen</span>
+        <div class="seg" id="seg-screen"></div>
+      </div>
+      <div class="studio-group">
+        <div class="seg" id="seg-theme"></div>
+        <div class="seg" id="seg-motion"></div>
+      </div>
+      <label class="studio-light">
+        Light
+        <input type="range" id="sky" min="0" max="24" step="0.05" aria-label="Hour that lights the sky" />
+        <output id="sky-out"></output>
+        <button type="button" id="sky-reset">Follow clock</button>
+      </label>
+    </header>
+
+    <main class="studio-stage" id="stage"></main>
+
+    <p class="studio-notes">
+      On Today, drag the ring or tap a duration, then touch and hold the light for one breath and let go to begin. Every
+      frame shares one state, so a sit started on one device runs on all of them. The Light slider moves the sky through
+      the day without changing the app clock.
+    </p>
+
+    <script>
+      (() => {
+        "use strict";
+
+        /* ----------------------------------------------------------------
+           Utilities
+           ---------------------------------------------------------------- */
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+        const lerp = (a, b, t) => a + (b - a) * t;
+        const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+        const sine = (t) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const sum = (list, fn) => list.reduce((n, x) => n + fn(x), 0);
+        const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+        const lowerFirst = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
+
+        const WD1 = ["S", "M", "T", "W", "T", "F", "S"];
+        const WD3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const WDL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const MON = [
+          "January",
+          "February",
+          "March",
+          "April",
+          "May",
+          "June",
+          "July",
+          "August",
+          "September",
+          "October",
+          "November",
+          "December",
+        ];
+
+        const fmt = (m) => {
+          const w = ((m % 1440) + 1440) % 1440;
+          const h = Math.floor(w / 60);
+          return `${h % 12 || 12}:${pad2(w % 60)} ${h < 12 ? "AM" : "PM"}`;
+        };
+        const fmtShort = (m) => fmt(m).replace(/ [AP]M$/, "");
+        const mins = (n) => `${n} ${n === 1 ? "minute" : "minutes"}`;
+        const span = (d) => (d < 60 ? mins(d) : `${Math.floor(d / 60)} h${d % 60 ? ` ${d % 60} min` : ""}`);
+        const iso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        const fromIso = (s) => {
+          const [y, m, d] = s.split("-").map(Number);
+          return new Date(y, m - 1, d);
+        };
+        const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+        const longDate = (d) => `${WDL[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`;
+        const shortDate = (d) => `${WD3[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()].slice(0, 3)}`;
+
+        /* ----------------------------------------------------------------
+           State. The prototype runs on a fixed day and a simulated clock so
+           the story (morning kept, evening next) is the same on every load.
+           ---------------------------------------------------------------- */
+        const TODAY = new Date(2026, 11, 4);
+        const TODAY_ISO = iso(TODAY);
+        const WINDOW = 30;
+        const HOLD_S = 2.6;
+        const CROSS_S = 2.8;
+        const RETURN_S = 2.0;
+        const END_MS = 8000;
+        const ARRIVE_MS = 3200;
+
+        const SOUNDS = [
+          { id: "soft-chime", label: "Soft chime", note: "Two light notes that fade quickly" },
+          { id: "low-bowl", label: "Low bowl", note: "A deep tone with a long tail" },
+          { id: "wood-tone", label: "Wood tone", note: "Two dry taps, almost no ring" },
+        ];
+        const soundLabel = (id) => SOUNDS.find((s) => s.id === id).label;
+        const FEELINGS = ["calm", "clear", "grounded", "other"];
+
+        const S = {
+          device: "iphone",
+          appearance: "system",
+          reduced: false,
+          skyHour: null,
+          now: 19 * 60 + 22,
+          route: "today",
+          phase: "idle",
+          hold: 0,
+          holdFull: false,
+          open: 0,
+          openT: 0,
+          end: 0,
+          arrivedAt: 0,
+          lastTouch: 0,
+          onb: 0,
+          duration: 10,
+          sound: "soft-chime",
+          days: [1, 2, 3, 4, 5, 6],
+          anchors: [
+            { id: "morning", label: "Morning", min: 420, on: true },
+            { id: "evening", label: "Evening", min: 1170, on: true },
+          ],
+          bgAlerts: true,
+          reminders: true,
+          lead: 10,
+          quiet: { start: 1260, end: 420 },
+          sessions: [],
+          sit: null,
+          lastSit: null,
+          feeling: null,
+          range: "week",
+          selDay: TODAY_ISO,
+          calMonth: { y: 2026, m: 11 },
+          sub: null,
+          ringFrom: 1,
+          detail: null,
+          sheet: null,
+          banner: false,
+        };
+
+        function seedSessions() {
+          let a = 20261204;
+          const rnd = () => {
+            a = (a + 0x6d2b79f5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+          const gauss = (mu, sd) => mu + sd * (rnd() + rnd() + rnd() + rnd() - 2) * 1.73;
+          const pick = (list) => list[Math.floor(rnd() * list.length)];
+          const DUR = [5, 10, 10, 10, 15, 15, 20];
+          const FEEL = ["calm", "clear", "grounded", null, null, "calm"];
+          const out = [];
+          const add = (d, start, dur, feeling) =>
+            out.push({ date: iso(d), start: Math.round(start), dur, feeling, sound: "soft-chime" });
+
+          for (let d = new Date(2026, 10, 6); d < new Date(2026, 10, 30); d = addDays(d, 1)) {
+            if (!S.days.includes(d.getDay())) {
+              if (rnd() < 0.3) add(d, 9 * 60 + rnd() * 90, 10, pick(FEEL));
+              continue;
+            }
+            if (rnd() < 0.09) continue;
+            if (rnd() < 0.8) add(d, 420 + clamp(gauss(4, 9), -38, 52), pick(DUR), pick(FEEL));
+            if (rnd() < 0.64) add(d, 1170 + clamp(gauss(15, 22), -44, 88), pick(DUR), pick(FEEL));
+          }
+          const wk = (day, start, dur, feeling) => add(new Date(2026, day < 10 ? 11 : 10, day), start, dur, feeling);
+          wk(30, 7 * 60 + 2, 10, "calm");
+          wk(30, 19 * 60 + 34, 15, "grounded");
+          wk(1, 7 * 60 + 10, 10, "clear");
+          wk(2, 6 * 60 + 55, 10, null);
+          wk(2, 19 * 60 + 48, 10, "calm");
+          wk(3, 7 * 60 + 31, 5, null);
+          wk(3, 20 * 60 + 12, 10, "grounded");
+          wk(4, 7 * 60 + 4, 10, "calm");
+          return out;
+        }
+        S.sessions = seedSessions();
+
+        /* ----------------------------------------------------------------
+           Selectors
+           ---------------------------------------------------------------- */
+        const anchorsOn = () => S.anchors.filter((a) => a.on).sort((a, b) => a.min - b.min);
+        const toneOf = (a) => (a && a.min >= 720 ? "dusk" : "dawn");
+        const nearest = (start) => {
+          const list = anchorsOn();
+          if (!list.length) return null;
+          return list.reduce((best, a) => (Math.abs(start - a.min) < Math.abs(start - best.min) ? a : best));
+        };
+        const sessionsOn = (dIso) => S.sessions.filter((s) => s.date === dIso).sort((a, b) => a.start - b.start);
+
+        function dayInfo(d) {
+          const dIso = iso(d);
+          const sessions = sessionsOn(dIso);
+          const isToday = dIso === TODAY_ISO;
+          const isFuture = d > TODAY;
+          const planned = S.days.includes(d.getDay());
+          const slots = planned
+            ? anchorsOn().map((anchor) => {
+                const mine = sessions.filter((s) => nearest(s.start) === anchor);
+                const session = mine.length
+                  ? mine.reduce((best, s) =>
+                      Math.abs(s.start - anchor.min) < Math.abs(best.start - anchor.min) ? s : best,
+                    )
+                  : null;
+                const due = !isFuture && (!isToday || !!session || anchor.min + WINDOW < S.now);
+                return {
+                  anchor,
+                  session,
+                  due,
+                  inWindow: !!session && Math.abs(session.start - anchor.min) <= WINDOW,
+                };
+              })
+            : [];
+          return {
+            date: d,
+            iso: dIso,
+            sessions,
+            slots,
+            planned,
+            isToday,
+            isFuture,
+            minutes: sum(sessions, (s) => s.dur),
+          };
+        }
+
+        const weekDates = () => {
+          const start = addDays(TODAY, -((TODAY.getDay() + 6) % 7));
+          return Array.from({ length: 7 }, (_, i) => addDays(start, i));
+        };
+        const monthDates = () => Array.from({ length: 28 }, (_, i) => addDays(TODAY, i - 27));
+
+        function rangeStats(dates) {
+          const infos = dates.map(dayInfo).filter((i) => !i.isFuture);
+          const counted = infos.filter(
+            (i) => i.planned && (!i.isToday || i.sessions.length || i.slots.some((s) => s.due)),
+          );
+          const sessions = infos.flatMap((i) => i.sessions);
+          const med = {};
+          anchorsOn().forEach((a) => {
+            const offs = sessions
+              .filter((s) => nearest(s.start) === a)
+              .map((s) => s.start - a.min)
+              .filter((o) => Math.abs(o) <= 180)
+              .sort((x, y) => x - y);
+            med[a.id] = offs.length ? offs[Math.floor(offs.length / 2)] : null;
+          });
+          return {
+            plannedDays: counted.length,
+            satDays: counted.filter((i) => i.sessions.length).length,
+            activeDays: infos.filter((i) => i.sessions.length).length,
+            sessions: sessions.length,
+            minutes: sum(sessions, (s) => s.dur),
+            med,
+          };
+        }
+
+        function offsetWords(s) {
+          const a = nearest(s.start);
+          if (!a) return "";
+          const o = s.start - a.min;
+          const name = a.label.toLowerCase();
+          if (Math.abs(o) <= 2) return `right on the ${name} anchor`;
+          if (Math.abs(o) > 180) return "away from your anchors";
+          return `${Math.abs(o)} min ${o < 0 ? "before" : "after"} the ${name} anchor`;
+        }
+
+        function timingPhrase(s) {
+          const a = nearest(s.start);
+          if (!a) return `Began at ${fmt(s.start)}.`;
+          const o = s.start - a.min;
+          const name = a.label.toLowerCase();
+          if (Math.abs(o) <= 2) return `Began at ${fmt(s.start)}, right on your ${name} anchor.`;
+          if (Math.abs(o) > 180) return `Began at ${fmt(s.start)}, away from your anchors. It counts all the same.`;
+          return `Began at ${fmt(s.start)}, ${span(Math.abs(o))} ${o < 0 ? "before" : "after"} your ${name} anchor.`;
+        }
+
+        function daysSummary() {
+          const d = S.days;
+          const has = (list) => list.length === d.length && list.every((x) => d.includes(x));
+          if (d.length === 7) return "Every day";
+          if (has([1, 2, 3, 4, 5])) return "Weekdays";
+          if (has([1, 2, 3, 4, 5, 6])) return "Monday to Saturday";
+          return `${d.length} ${d.length === 1 ? "day" : "days"} a week`;
+        }
+
+        function todayHeadline() {
+          const info = dayInfo(TODAY);
+          const next = info.slots.find((s) => !s.session && s.anchor.min >= S.now);
+          if (next) {
+            const d = next.anchor.min - S.now;
+            return `${next.anchor.label} sit ${d < 1 ? "now" : `in ${span(d)}`}`;
+          }
+          const open = info.slots.find((s) => !s.session);
+          if (open) return `Your ${open.anchor.label.toLowerCase()} sit is still open`;
+          if (!info.planned) return "A rest day. Sit if you like";
+          if (!info.slots.length) return "Sit whenever you like";
+          if (info.slots.length === 1) return "Today's sit is kept";
+          return info.slots.length === 2 ? "Both sits kept today" : "All sits kept today";
+        }
+
+        function slotStatus(slot, isNext) {
+          const { anchor, session, inWindow } = slot;
+          if (session) {
+            return `Sat at ${fmtShort(session.start)}, ${inWindow ? "on time" : `${session.dur} min`}`;
+          }
+          if (anchor.min >= S.now) return isNext ? `Up next, in ${span(anchor.min - S.now)}` : "Later today";
+          return S.now - anchor.min <= WINDOW ? "Open now" : "Still open";
+        }
+
+        /* ----------------------------------------------------------------
+           Completion sounds, synthesised. Soft attacks, no alarm patterns.
+           ---------------------------------------------------------------- */
+        let audio = null;
+        function audioCtx() {
+          if (!audio) {
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            if (!Ctor) return null;
+            audio = new Ctor();
+          }
+          if (audio.state === "suspended") audio.resume();
+          return audio;
+        }
+
+        function voice(ctx, out, { f, f1, t, g, a, d, type = "sine" }) {
+          const osc = ctx.createOscillator();
+          const amp = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, t);
+          if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + d * 0.6);
+          amp.gain.setValueAtTime(0.0001, t);
+          amp.gain.exponentialRampToValueAtTime(g, t + a);
+          amp.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+          osc.connect(amp).connect(out);
+          osc.start(t);
+          osc.stop(t + a + d + 0.05);
+        }
+
+        function tap(ctx, out, t, g) {
+          voice(ctx, out, { f: 640, f1: 430, t, g: 0.34 * g, a: 0.003, d: 0.16, type: "triangle" });
+          voice(ctx, out, { f: 318, t, g: 0.16 * g, a: 0.004, d: 0.24 });
+          const len = Math.floor(ctx.sampleRate * 0.05);
+          const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+          const src = ctx.createBufferSource();
+          const band = ctx.createBiquadFilter();
+          const amp = ctx.createGain();
+          src.buffer = buffer;
+          band.type = "bandpass";
+          band.frequency.value = 1700;
+          band.Q.value = 1.4;
+          amp.gain.value = 0.2 * g;
+          src.connect(band).connect(amp).connect(out);
+          src.start(t);
+        }
+
+        const SOUND_FX = {
+          "soft-chime": (ctx, out, t) => {
+            voice(ctx, out, { f: 880, t, g: 0.17, a: 0.012, d: 3.2 });
+            voice(ctx, out, { f: 1318.5, t, g: 0.07, a: 0.012, d: 2.4 });
+            voice(ctx, out, { f: 2637, t, g: 0.018, a: 0.01, d: 1.1 });
+            voice(ctx, out, { f: 1174.7, t: t + 0.44, g: 0.12, a: 0.012, d: 3.6 });
+            voice(ctx, out, { f: 1760, t: t + 0.44, g: 0.04, a: 0.012, d: 2.2 });
+          },
+          "low-bowl": (ctx, out, t) => {
+            voice(ctx, out, { f: 174.6, t, g: 0.26, a: 0.09, d: 7.5 });
+            voice(ctx, out, { f: 176.0, t, g: 0.2, a: 0.09, d: 7.5 });
+            voice(ctx, out, { f: 472.4, t, g: 0.075, a: 0.06, d: 4.6 });
+            voice(ctx, out, { f: 474.5, t, g: 0.05, a: 0.06, d: 4.6 });
+            voice(ctx, out, { f: 902, t, g: 0.02, a: 0.04, d: 2.4 });
+          },
+          "wood-tone": (ctx, out, t) => {
+            tap(ctx, out, t, 1);
+            tap(ctx, out, t + 0.5, 0.62);
+          },
+        };
+
+        function playSound(id) {
+          G.pulseAt = performance.now();
+          const ctx = audioCtx();
+          if (!ctx) return;
+          const out = ctx.createGain();
+          const soften = ctx.createBiquadFilter();
+          out.gain.value = 0.8;
+          soften.type = "lowpass";
+          soften.frequency.value = 5200;
+          out.connect(soften).connect(ctx.destination);
+          SOUND_FX[id](ctx, out, ctx.currentTime + 0.04);
+        }
+
+        /* ----------------------------------------------------------------
+           The living light. One fragment shader draws the sky and water at
+           the current hour, a glass lens that holds the stillness inside it,
+           and the sanctuary the lens opens into. Opening the lens is the
+           only transition between Today and a sit.
+           ---------------------------------------------------------------- */
+        const VERT = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
+        const FRAG = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime, uHorizon, uGlowStr, uDisc, uStars, uMistAmt;
+uniform vec3 uSkyTop, uSkyHor, uGlow, uWater, uMist, uSanctA, uSanctB, uBase;
+uniform vec2 uLight;
+uniform vec3 uLens;
+uniform float uOpen, uHold, uBreath, uEnd, uVeil, uPulse, uOrb, uDark, uRing;
+
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    v += a * vnoise(p);
+    p = p * 2.03 + 11.7;
+    a *= 0.5;
+  }
+  return v;
+}
+
+// Sky above the horizon: gradient, the sun or moon, slow high cloud, stars.
+vec3 sky(vec2 uv, float asp) {
+  float g = clamp(uv.y / max(uHorizon, 0.001), 0.0, 1.0);
+  vec3 col = mix(uSkyTop, uSkyHor, pow(g, 1.7));
+  vec2 lp = vec2(0.5 + uLight.x, uHorizon - uLight.y);
+  vec2 dv = (uv - lp) * vec2(asp, 1.0);
+  float d = length(dv * vec2(1.0, 1.3));
+  // Night keeps the light close to its source, so the rest of the sky stays dark.
+  float glow = exp(-d * d * mix(9.0, 13.0, uDark)) + mix(0.5, 0.24, uDark) * exp(-d * mix(3.2, 4.4, uDark));
+  glow += mix(0.16, 0.1, uDark) * exp(-abs(uv.y - uHorizon) * 9.0);
+  col = mix(col, uGlow, clamp(glow * uGlowStr, 0.0, 1.0));
+  float disc = 1.0 - smoothstep(0.021, 0.026, length(dv));
+  col = mix(col, mix(uGlow, vec3(1.0), mix(0.7, 0.45, uDark)), disc * uDisc);
+
+  vec2 q = vec2(uv.x * asp * 1.15 - uTime * 0.010, uv.y * 6.5 + uTime * 0.003);
+  float c = fbm(q + fbm(q * 0.5 + 3.0) * 0.7);
+  float band = smoothstep(0.44, 0.8, c) * (0.25 + 0.75 * g);
+  vec3 lit = mix(uMist, uGlow, clamp(exp(-d * 2.2) * uGlowStr, 0.0, 1.0) * 0.8);
+  col = mix(col, lit, band * uMistAmt);
+
+  if (uStars > 0.01) {
+    vec2 sg = vec2(uv.x * asp, uv.y) * 86.0;
+    vec2 cell = floor(sg);
+    float h = hash(cell);
+    vec2 jitter = vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5;
+    float shape = 1.0 - smoothstep(0.04, 0.17, length(fract(sg) - 0.5 - jitter * 0.6));
+    float tw = 0.6 + 0.4 * sin(uTime * 0.7 + h * 240.0);
+    col += step(0.982, h) * shape * tw * uStars * (1.0 - g * g) * (1.0 - clamp(glow * 1.4, 0.0, 1.0)) * 0.7;
+  }
+  return col;
+}
+
+vec3 scene(vec2 uv) {
+  float asp = uRes.x / uRes.y;
+  if (uv.y <= uHorizon) {
+    vec3 col = sky(uv, asp);
+    // A far shore, low and still, so the water has an edge.
+    float edge = smoothstep(0.0, 0.5, abs(uv.x - 0.5 - uLight.x * 0.3));
+    float shore = uHorizon - (0.004 + 0.02 * fbm(vec2(uv.x * asp * 2.6 + 7.3, 2.0)) * (0.35 + 0.65 * edge));
+    float m = smoothstep(shore - 0.0025, shore + 0.0025, uv.y);
+    vec3 land = mix(uWater * 0.74, mix(uWater, uMist, 0.5), uDark);
+    return mix(col, land, m * mix(0.62, 0.5, uDark));
+  }
+  float wy = (uv.y - uHorizon) / max(1.0 - uHorizon, 0.001);
+  float persp = 1.0 / (wy + 0.07);
+  float w1 = vnoise(vec2(uv.x * asp * 5.0 + uTime * 0.04, persp * 1.5 - uTime * 0.2));
+  float w2 = vnoise(vec2(uv.x * asp * 13.0 - uTime * 0.03, persp * 3.8 - uTime * 0.33));
+  float wob = (w1 - 0.5) * 0.034 + (w2 - 0.5) * 0.012;
+
+  // Rings spread from under the lens while it is held.
+  vec2 lc = uLens.xy / uRes;
+  float rd = length(vec2((uv.x - lc.x) * asp, (uv.y - lc.y) * 2.8));
+  wob += sin(rd * 70.0 - uTime * 2.4) * 0.007 * uHold * exp(-rd * 3.5);
+
+  vec2 ruv = vec2(uv.x + wob * (0.4 + wy), uHorizon - (uv.y - uHorizon) * 0.86 + wob * 0.4);
+  ruv.y = clamp(ruv.y, 0.0, uHorizon);
+  vec3 col = mix(sky(ruv, asp), uWater, 0.2 + 0.56 * smoothstep(0.0, 0.9, wy));
+
+  float sx = (uv.x - 0.5 - uLight.x) * asp;
+  float width = 0.018 + 0.1 * wy;
+  float streak = exp(-sx * sx / (width * width)) * exp(-wy * 1.8);
+  float shim = 0.5 + 0.5 * vnoise(vec2(uv.x * asp * 30.0, persp * 7.0 - uTime * 0.9));
+  col = mix(col, uGlow, clamp(streak * shim * uGlowStr * 0.9, 0.0, 1.0));
+  // Long, thin bands of light lying on the surface.
+  float bands = vnoise(vec2(uv.x * asp * 2.4 + uTime * 0.03, persp * 9.0 - uTime * 0.42)) - 0.5;
+  col += uGlow * bands * 0.07 * exp(-wy * 2.2) * uGlowStr * mix(0.5, 1.0, uDark);
+  col = mix(col, uWater * mix(0.86, 1.0, uDark), smoothstep(0.0, 0.25, wy) * 0.12 * (1.0 - uDark));
+  return mix(col, uMist, exp(-wy * 30.0) * 0.3);
+}
+
+// The space a sit happens in: a deep field and one light that breathes.
+vec3 sanctuary(vec2 fc) {
+  vec2 uv = fc / uRes;
+  float m = min(uRes.x, uRes.y);
+  vec2 c = (fc - uLens.xy) / m;
+  float r = length(c);
+  float drift = fbm(c * 0.9 + vec2(uTime * 0.015, -uTime * 0.01)) - 0.5;
+  vec3 col = mix(uSanctA, uSanctB, smoothstep(-0.1, 1.1, uv.y + drift * 0.28));
+
+  float rn = max(uRing, 1.0) / m;
+  float rad = rn * mix(0.8, 1.08, uBreath) * mix(1.0, 0.86, uEnd);
+  vec2 dir = c / max(r, 0.0001);
+  float wob = (fbm(dir * 1.4 + vec2(uTime * 0.04, -uTime * 0.03)) - 0.5) * 0.1;
+  float e = r / (rad * (1.0 + wob));
+  col = mix(col, uGlow, exp(-e * e * 1.25) * uOrb * (0.3 + 0.1 * uBreath) * mix(1.7, 1.0, uDark));
+  col = mix(col, mix(uGlow, vec3(1.0), 0.4), exp(-e * e * 4.0) * uOrb * 0.12 * (0.6 + 0.4 * uBreath));
+  col = mix(col, uGlow, exp(-r * r * 2.2) * 0.1 * uOrb);
+
+  // Returning: light rises from below, like the first of the day.
+  col = mix(col, uSkyHor, uEnd * smoothstep(0.25, 1.05, uv.y) * 0.45);
+
+  if (uPulse >= 0.0) {
+    float ring = exp(-pow((r - rn * (0.6 + uPulse * 1.5)) * 20.0, 2.0)) * max(0.0, 1.0 - uPulse / 2.6);
+    col = mix(col, uGlow, ring * 0.32);
+  }
+  return col;
+}
+
+void main() {
+  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 uv = fc / uRes;
+  vec3 col = mix(scene(uv), uBase, uVeil);
+
+  float R = uLens.z;
+  if (R > 0.5) {
+    vec2 dl = fc - uLens.xy;
+    float r = length(dl);
+    float rim = 1.0 - uOpen;
+    float inside = 1.0 - smoothstep(R - 1.0, R + 1.0, r);
+
+    // Contact shadow under the glass.
+    float under = exp(-max(r - R, 0.0) / (R * 0.2)) * smoothstep(-0.4, 1.0, dl.y / max(r, 0.001));
+    col *= 1.0 - under * 0.09 * rim * (1.0 - inside);
+
+    if (inside > 0.0) {
+      float k = clamp(r / R, 0.0, 1.0);
+      float bend = mix(mix(0.6, 1.0, pow(k, 2.6)), 1.0, uOpen);
+      vec3 refr = scene((uLens.xy + dl * bend) / uRes);
+      float calm = mix(mix(0.56, 0.86, uHold), 1.0, uOpen);
+      vec3 inner = mix(refr, sanctuary(fc), calm);
+
+      vec2 n = dl / max(r, 0.001);
+      inner = mix(inner, uGlow, pow(k, 5.0) * 0.2 * rim);
+      float spec = pow(max(dot(n, normalize(vec2(-0.55, -0.83))), 0.0), 5.0)
+                 * smoothstep(0.78, 0.95, k) * (1.0 - smoothstep(0.95, 1.0, k));
+      inner += spec * mix(0.4, 0.2, uDark) * rim;
+      float low = pow(max(dot(n, normalize(vec2(0.5, 0.86))), 0.0), 3.0) * smoothstep(0.7, 1.0, k);
+      inner *= 1.0 - low * 0.1 * rim;
+      col = mix(col, inner, inside);
+    }
+  }
+
+  col += (hash(fc + fract(uTime) * 61.0) - 0.5) * 0.014;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+        const UNIFORMS = [
+          "uRes",
+          "uTime",
+          "uHorizon",
+          "uGlowStr",
+          "uDisc",
+          "uStars",
+          "uMistAmt",
+          "uSkyTop",
+          "uSkyHor",
+          "uGlow",
+          "uWater",
+          "uMist",
+          "uSanctA",
+          "uSanctB",
+          "uBase",
+          "uLight",
+          "uLens",
+          "uOpen",
+          "uHold",
+          "uBreath",
+          "uEnd",
+          "uVeil",
+          "uPulse",
+          "uOrb",
+          "uDark",
+          "uRing",
+        ];
+
+        function makeGL(canvas) {
+          const gl = canvas.getContext("webgl", {
+            alpha: false,
+            antialias: false,
+            preserveDrawingBuffer: true,
+            powerPreference: "low-power",
+          });
+          if (!gl) return null;
+          const compile = (type, src) => {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+              console.error(gl.getShaderInfoLog(sh));
+              return null;
+            }
+            return sh;
+          };
+          const vs = compile(gl.VERTEX_SHADER, VERT);
+          const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+          if (!vs || !fs) return null;
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            console.error(gl.getProgramInfoLog(prog));
+            return null;
+          }
+          gl.useProgram(prog);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const loc = gl.getAttribLocation(prog, "p");
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+          const u = {};
+          UNIFORMS.forEach((name) => (u[name] = gl.getUniformLocation(prog, name)));
+          return { gl, u };
+        }
+
+        /* The scene at each hour, per theme. Light stays luminous through
+           the night and dark stays deep through the day, so text colour
+           depends on the theme alone. */
+        const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+        const K = (h, top, hor, glow, gs, disc, lx, ly, water, mist, ma, stars) => ({
+          h,
+          top: hex(top),
+          hor: hex(hor),
+          glow: hex(glow),
+          gs,
+          disc,
+          lx,
+          ly,
+          water: hex(water),
+          mist: hex(mist),
+          ma,
+          stars,
+        });
+
+        const SCENES = {
+          light: [
+            K(0, "#d9dce8", "#e6e3ec", "#ffffff", 0.42, 0.55, 0.1, 0.24, "#c9cede", "#f0eff5", 0.3, 0),
+            K(5.2, "#d8dcea", "#efd9d2", "#ffd9b8", 0.55, 0.2, -0.3, 0.012, "#cfd1e0", "#f3e9e6", 0.5, 0),
+            K(7, "#dbe3ee", "#f8dcbd", "#ffe0ac", 0.8, 0.6, -0.27, 0.05, "#d6d9e2", "#f7ecdc", 0.48, 0),
+            K(10, "#d9e6f0", "#eef1ee", "#fffdf2", 0.6, 0.25, -0.15, 0.17, "#cfdde6", "#f4f6f6", 0.34, 0),
+            K(13.5, "#d6e5f1", "#ecf2f4", "#ffffff", 0.5, 0.15, 0, 0.3, "#cbdde8", "#f5f8f9", 0.24, 0),
+            K(16.5, "#dbe3ee", "#f5e8d4", "#ffedc8", 0.62, 0.3, 0.17, 0.15, "#d2dae3", "#f6efe2", 0.32, 0),
+            K(19.2, "#d6d5ea", "#f7cbb0", "#ffc493", 0.88, 0.75, 0.3, 0.04, "#d2cade", "#f6dccf", 0.46, 0),
+            K(20.6, "#cdd1e6", "#e4cfdb", "#f2cfc6", 0.5, 0.2, 0.34, 0.008, "#c5c9df", "#e9e0ea", 0.4, 0),
+            K(22.5, "#d6d9e7", "#e3e1ec", "#ffffff", 0.4, 0.5, 0.16, 0.16, "#c8cdde", "#eeeef5", 0.32, 0),
+          ],
+          dark: [
+            K(0, "#05070e", "#121a2e", "#cfd8f2", 0.42, 0.85, 0.1, 0.24, "#060911", "#1c2540", 0.42, 1),
+            K(5.2, "#080b16", "#3b2a3c", "#f2a878", 0.55, 0.25, -0.3, 0.012, "#0a0c17", "#3a2f44", 0.55, 0.4),
+            K(7, "#0d1322", "#553c3c", "#f5ae78", 0.64, 0.65, -0.27, 0.05, "#0e111c", "#54404a", 0.5, 0.1),
+            K(10, "#0d1624", "#27384d", "#dbe6f2", 0.42, 0.25, -0.15, 0.17, "#0b131e", "#2b3b50", 0.38, 0.03),
+            K(13.5, "#0d1826", "#253a50", "#e4eef7", 0.38, 0.15, 0, 0.3, "#0b141f", "#2a3e54", 0.3, 0.02),
+            K(16.5, "#0d1422", "#3d3a4c", "#f5cfa6", 0.5, 0.3, 0.17, 0.15, "#0c111d", "#40404f", 0.36, 0.05),
+            K(19.2, "#0a0d1c", "#52323f", "#f5a06c", 0.7, 0.8, 0.3, 0.04, "#0b0c19", "#55394a", 0.5, 0.3),
+            K(20.6, "#080b18", "#2c2a4c", "#d7b4c2", 0.48, 0.2, 0.34, 0.008, "#090b17", "#2e2c4c", 0.44, 0.7),
+            K(22.5, "#06080f", "#141c31", "#cfd8f2", 0.4, 0.8, 0.16, 0.16, "#070a12", "#1d2640", 0.42, 1),
+          ],
+        };
+
+        const ROOM = {
+          light: { sanctA: hex("#d3d4e2"), sanctB: hex("#e7dbd7"), base: hex("#f1f0f2") },
+          dark: { sanctA: hex("#05070e"), sanctB: hex("#111421"), base: hex("#0c0f17") },
+        };
+
+        const mixVal = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t)) : lerp(a, b, t));
+        function mixScene(a, b, t) {
+          const out = {};
+          for (const key in a) if (key !== "h") out[key] = mixVal(a[key], b[key], t);
+          return out;
+        }
+        function sceneAt(frames, hour) {
+          const w = ((hour % 24) + 24) % 24;
+          for (let i = 0; i < frames.length; i++) {
+            const a = frames[i];
+            const b = frames[(i + 1) % frames.length];
+            const bh = i + 1 < frames.length ? b.h : b.h + 24;
+            if (w >= a.h && w < bh) {
+              const t = (w - a.h) / (bh - a.h);
+              return mixScene(a, b, t * t * (3 - 2 * t));
+            }
+          }
+          return mixScene(frames[0], frames[0], 0);
+        }
+
+        /* Shared per-frame values every device draws from. */
+        const G = {
+          clock: 0,
+          time: 47,
+          hour: 19.37,
+          themeT: 0,
+          breath: 0.4,
+          breathT0: 0,
+          orb: 0.45,
+          end: 0,
+          pulseAt: -1e9,
+          scene: null,
+          room: null,
+        };
+
+        /* ----------------------------------------------------------------
+           Templates
+           ---------------------------------------------------------------- */
+        const ICON = {
+          today: '<svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="4.6"/><path d="M4 18.5h16"/></svg>',
+          rhythm:
+            '<svg viewBox="0 0 24 24"><path d="M3.5 12.5h17"/><circle class="dotfill" cx="7" cy="12.5" r="2.2"/><circle cx="12.4" cy="7.4" r="1.9"/><circle class="dotfill" cx="17.6" cy="12.5" r="2.2"/></svg>',
+          settings:
+            '<svg viewBox="0 0 24 24"><path d="M4 8h9.5M18.5 8H20M4 16h1.5M10.5 16H20"/><circle cx="16" cy="8" r="2.5"/><circle cx="8" cy="16" r="2.5"/></svg>',
+          chevR: '<svg class="chev" viewBox="0 0 14 14"><path d="M5 2.5 9.5 7 5 11.5"/></svg>',
+          chevD: '<svg class="chev" viewBox="0 0 14 14"><path d="M2.5 5 7 9.5 11.5 5"/></svg>',
+          back: '<svg viewBox="0 0 18 18"><path d="M11 3.5 5.5 9l5.5 5.5"/></svg>',
+          fwd: '<svg viewBox="0 0 18 18"><path d="M7 3.5 12.5 9 7 14.5"/></svg>',
+          play: '<svg viewBox="0 0 12 12"><path d="M2.5 1.2v9.6L10.8 6z"/></svg>',
+        };
+
+        const DEVICES = {
+          iphone: {
+            name: "iPhone 16 Pro",
+            w: 393,
+            h: 852,
+            r: 54,
+            bezel: 10,
+            layout: "phone",
+            os: "ios",
+            note: "stacked",
+          },
+          pixel: { name: "Pixel 9", w: 412, h: 874, r: 40, bezel: 9, layout: "phone", os: "android", note: "stacked" },
+          book: {
+            name: "Foldable, open",
+            w: 768,
+            h: 704,
+            r: 22,
+            bezel: 8,
+            layout: "book",
+            os: "android",
+            note: "side by side around a 24px hinge",
+          },
+          tabletop: {
+            name: "Foldable, tabletop",
+            w: 680,
+            h: 750,
+            r: 22,
+            bezel: 8,
+            layout: "tabletop",
+            os: "android",
+            note: "upright display over a flat deck",
+          },
+          tablet: {
+            name: "iPad",
+            w: 1040,
+            h: 740,
+            r: 24,
+            bezel: 13,
+            layout: "tablet",
+            os: "ios",
+            note: "side by side",
+          },
+        };
+
+        function ringSvg(info, inCalendar) {
+          const n = info.slots.length;
+          if (inCalendar && info.isFuture) return "";
+          if (!n) {
+            if (info.sessions.length)
+              return '<svg class="dring" viewBox="-12 -12 24 24"><circle class="arc" r="9"/></svg>';
+            return inCalendar ? "" : '<svg class="dring" viewBox="-12 -12 24 24"><circle class="rest" r="1.4"/></svg>';
+          }
+          const gap = n > 1 ? 7 : 0;
+          const arcs = info.slots
+            .map((slot, k) =>
+              slot.session
+                ? `<circle class="arc" r="9" pathLength="100" stroke-dasharray="${100 / n - gap} ${100 - 100 / n + gap}" stroke-dashoffset="${-((k * 100) / n + gap / 2)}" transform="rotate(-90)"/>`
+                : "",
+            )
+            .join("");
+          return `<svg class="dring" viewBox="-12 -12 24 24"><circle class="trk" r="9"/>${arcs}</svg>`;
+        }
+
+        function tplStatus() {
+          return `<span>${fmtShort(S.now)}</span><span class="sb-icons"><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.4" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="24" y="4" width="2.2" height="4" rx="1"/></svg></span>`;
+        }
+
+        function tplNav(layout) {
+          const items = [
+            ["today", "Today"],
+            ["rhythm", "Rhythm"],
+            ["settings", "Settings"],
+          ];
+          const tabs = items
+            .map(
+              ([id, label]) =>
+                `<button class="tab${S.route === id ? " is-on" : ""}" data-act="nav" data-id="${id}"${S.route === id ? ' aria-current="page"' : ""}><span class="tab-ic">${ICON[id]}</span><span>${label}</span></button>`,
+            )
+            .join("");
+          if (layout === "tablet") {
+            return `<aside class="sidebar recede"><div class="mark">Moss</div><nav aria-label="Sections">${tabs}</nav><div class="sb-foot"><b>${longDate(TODAY)}</b>${todayHeadline()}</div></aside>`;
+          }
+          if (layout === "book")
+            return `<nav class="rail recede" aria-label="Sections"><div class="mark">M</div>${tabs}</nav>`;
+          return `<nav class="tabbar recede" aria-label="Sections">${tabs}</nav>`;
+        }
+
+        /* ---------- Practice ---------- */
+        function captionText() {
+          if (S.phase === "holding") return S.holdFull ? "Let go" : "Breathe in";
+          return S.phase === "idle" ? "Touch and hold to begin" : "";
+        }
+
+        function tplLens() {
+          let ticks = "";
+          for (let i = 0; i < 60; i++) {
+            const major = i % 5 === 0;
+            const a = (i / 60) * Math.PI * 2;
+            const r2 = major ? 118 : 114.5;
+            ticks += `<line class="tk${major ? " tk-major" : ""}" x1="${(Math.sin(a) * 111).toFixed(2)}" y1="${(-Math.cos(a) * 111).toFixed(2)}" x2="${(Math.sin(a) * r2).toFixed(2)}" y2="${(-Math.cos(a) * r2).toFixed(2)}"/>`;
+          }
+          return `<div class="lens" data-lens data-lens-anchor data-r="0.4" role="button" tabindex="0">
+            <svg class="lens-svg" viewBox="-130 -130 260 260" aria-hidden="true">
+              <g class="lens-ticks">${ticks}</g>
+              <circle class="ring-track" r="104"/>
+              <circle class="ring-arc" r="104" pathLength="1" transform="rotate(-90)"/>
+              <circle class="ring-breath" r="124" pathLength="1" transform="rotate(-90)"/>
+              <circle class="ring-knob" r="7.5"/>
+            </svg>
+            <div class="lens-core">
+              <div class="lens-setup"><span class="lens-num" data-bind="dur"></span><span class="lens-unit" data-bind="dur-unit"></span></div>
+              <div class="lens-timer" data-bind="timer"></div>
+              <div class="lens-done"><span class="lens-num" data-bind="done"></span><span class="lens-unit" data-bind="done-unit"></span></div>
+            </div>
+          </div>`;
+        }
+
+        function tplHeader() {
+          return `<p class="eyebrow">${longDate(TODAY)}</p><h1 class="h1">${todayHeadline()}</h1>`;
+        }
+
+        const DL0 = 5 * 60;
+        const DL1 = 23 * 60;
+        const dlx = (m) => (clamp((m - DL0) / (DL1 - DL0), 0, 1) * 100).toFixed(2);
+
+        function tplDayLine() {
+          const info = dayInfo(TODAY);
+          const nextIdx = info.slots.findIndex((s) => !s.session && s.anchor.min >= S.now);
+          const labels = info.slots
+            .map(
+              (s, i) =>
+                `<div class="dl-label"><b>${s.anchor.label}</b><span>${fmt(s.anchor.min)}</span><em>${slotStatus(s, i === nextIdx)}</em></div>`,
+            )
+            .join("");
+          const marks = info.slots
+            .map((s) => {
+              const tone = toneOf(s.anchor);
+              const x0 = +dlx(s.anchor.min - WINDOW);
+              const x1 = +dlx(s.anchor.min + WINDOW);
+              return `<i class="dl-window tone-${tone}" style="left:${x0}%;width:${(x1 - x0).toFixed(2)}%"></i><i class="dl-anchor tone-${tone}" style="left:${dlx(s.anchor.min)}%"></i>`;
+            })
+            .join("");
+          const sits = info.sessions
+            .map((s) => `<i class="dl-sit tone-${toneOf(nearest(s.start))}" style="left:${dlx(s.start)}%"></i>`)
+            .join("");
+          const body = info.slots.length
+            ? `<div class="dl-labels">${labels}</div>`
+            : `<div class="dl-labels"><div class="dl-label"><b>No anchors today</b><em>Any sit still shows here</em></div></div>`;
+          return `<div class="dayline">${body}<div class="dl-track"><i class="dl-rail"></i>${marks}${sits}<i class="dl-now" style="left:${dlx(S.now)}%"></i></div><div class="dl-hours"><span style="left:${dlx(360)}%">6 am</span><span style="left:${dlx(720)}%">noon</span><span style="left:${dlx(1080)}%">6 pm</span></div></div>`;
+        }
+
+        function tplAnchorRows() {
+          const info = dayInfo(TODAY);
+          const nextIdx = info.slots.findIndex((s) => !s.session && s.anchor.min >= S.now);
+          if (!info.slots.length) return `<p class="support">No anchors today.</p>`;
+          return `<div class="anchor-rows">${info.slots
+            .map(
+              (s, i) =>
+                `<div class="anchor-row tone-${toneOf(s.anchor)}${s.session ? " is-kept" : ""}"><i></i><span><b>${s.anchor.label}</b> ${fmt(s.anchor.min)}</span><span>${slotStatus(s, i === nextIdx)}</span></div>`,
+            )
+            .join("")}</div>`;
+        }
+
+        function tplWeekMini() {
+          const dates = weekDates();
+          const st = rangeStats(dates);
+          const rings = dates
+            .map((d) => {
+              const info = dayInfo(d);
+              return `<span class="wm-day${info.isToday ? " is-today" : ""}">${WD1[d.getDay()]}${ringSvg(info)}</span>`;
+            })
+            .join("");
+          return `<div class="weekmini"><div class="wm-rings">${rings}</div><p class="support">${st.satDays} of ${st.plannedDays} planned days so far this week</p></div>`;
+        }
+
+        function tplSetup() {
+          const presets = [5, 10, 15, 20, 30]
+            .map(
+              (d) =>
+                `<button class="preset${S.duration === d ? " is-on" : ""}" data-act="dur" data-d="${d}" aria-pressed="${S.duration === d}" aria-label="${d} minutes">${d}</button>`,
+            )
+            .join("");
+          const name = soundLabel(S.sound);
+          return `<div class="presets" role="group" aria-label="Duration">
+              <button class="step" data-act="dur-step" data-d="-1" aria-label="One minute less">&minus;</button>${presets}<button class="step" data-act="dur-step" data-d="1" aria-label="One minute more">+</button>
+            </div>
+            <div class="soundrow">
+              <button class="pick" data-act="open-sound"><span>Ends with</span><b>${name}</b>${ICON.chevD}</button>
+              <button class="play" data-act="preview-sound" aria-label="Preview ${name.toLowerCase()}">${ICON.play}</button>
+            </div>`;
+        }
+
+        function tplPad() {
+          return `<button class="holdpad" data-hold><svg viewBox="-17 -17 34 34" aria-hidden="true"><circle class="trk" r="14"/><circle class="prg" r="14" pathLength="1" transform="rotate(-90)"/></svg><span>${captionText() || "Touch and hold to begin"}</span></button>`;
+        }
+
+        function tplSit() {
+          const sit = S.sit;
+          if (!sit) return "";
+          const ending = S.phase === "ending" || S.phase === "arrived";
+          const line = sit.paused
+            ? `<p class="sit-line">Paused</p>`
+            : ending
+              ? `<p class="sit-line ital">Gently returning.</p>`
+              : `<p class="sit-line">Silent until the ${soundLabel(sit.sound).toLowerCase()}</p>`;
+          const actions =
+            S.phase === "arrived"
+              ? ""
+              : sit.paused
+                ? `<button class="btn btn-quiet" data-act="end-ask">End</button><button class="btn btn-primary" data-act="resume">Resume</button>`
+                : `<button class="btn btn-quiet" data-act="pause">Pause</button>`;
+          const chip =
+            S.phase === "sit"
+              ? `<button class="proto-chip" data-act="skip-end">Prototype shortcut: preview final 8s</button>`
+              : "";
+          return `<div class="sit-ui">${line}<div class="sit-actions">${actions}</div>${chip}</div>`;
+        }
+
+        function tplSitNote() {
+          const sit = S.sit;
+          if (!sit) return "";
+          const a = nearest(sit.start);
+          return `<div class="quiet-note"><b>${a ? `${a.label} sit` : "Sit"}</b>Began at ${fmt(sit.start)}</div>`;
+        }
+
+        function tplCompleteA() {
+          const s = S.lastSit;
+          if (!s) return "";
+          return `<p class="ital">Welcome back.</p><h1 class="h1">You sat for ${mins(s.dur)}.</h1><p class="support">${timingPhrase(s)}</p>`;
+        }
+
+        function tplCompleteB() {
+          const chips = FEELINGS.map(
+            (f) =>
+              `<button class="feeling" data-act="feeling" data-id="${f}" aria-pressed="${S.feeling === f}">${cap(f)}</button>`,
+          ).join("");
+          return `<div class="feel"><p class="feel-q">How do you feel? <span>Optional</span></p><div class="feelings">${chips}</div><button class="btn btn-primary btn-block" data-act="done">Done</button></div>`;
+        }
+
+        function tplPractice(layout) {
+          const lens = `<div class="p-lens">${tplLens()}<p class="lens-caption" data-slot="caption"></p></div>`;
+          const bottom = `
+            <div class="st st-today"><div class="recede setup" data-slot="setup"></div></div>
+            <div class="st st-sit" data-slot="sit"></div>
+            <div class="st st-complete" data-slot="completeB"></div>`;
+          if (layout === "phone") {
+            return `<section class="practice practice--phone">
+              <div class="zone p-top">
+                <div class="st st-today"><div class="recede"><div data-slot="header"></div><div data-slot="dayline"></div></div></div>
+                <div class="st st-complete" data-slot="completeA"></div>
+              </div>
+              ${lens}
+              <div class="zone p-bottom">${bottom}</div>
+            </section>`;
+          }
+          if (layout === "tabletop") {
+            return `<section class="practice practice--tabletop">
+              <div class="upper">
+                <div class="zone u-left">
+                  <div class="st st-today"><div class="recede"><div data-slot="header"></div><div class="u-anchors" data-slot="anchors"></div></div></div>
+                  <div class="st st-complete" data-slot="completeA"></div>
+                </div>
+                ${lens}
+                <div class="u-right"></div>
+              </div>
+              <div class="zone deck">
+                <div class="st st-today"><div class="recede setup" data-slot="setup"></div><div class="padwrap" data-slot="pad"></div></div>
+                <div class="st st-sit" data-slot="sit"></div>
+                <div class="st st-complete" data-slot="completeB"></div>
+              </div>
+            </section>`;
+          }
+          return `<section class="practice practice--split">
+            <div class="zone pane-a">
+              <div class="st st-today">
+                <div class="recede"><div data-slot="header"></div><div data-slot="dayline"></div></div>
+                <div class="recede" data-slot="weekmini"></div>
+              </div>
+              <div class="st st-sit" data-slot="sitnote"></div>
+              <div class="st st-complete"><div data-slot="completeA"></div></div>
+            </div>
+            <div class="pane-b">
+              ${lens}
+              <div class="zone p-bottom">${bottom}</div>
+            </div>
+          </section>`;
+        }
+
+        /* ---------- Rhythm ---------- */
+        function tplScore(dates, st) {
+          const infos = dates.map(dayInfo);
+          const month = infos.length > 7;
+          const anchors = anchorsOn();
+          const maxMin = Math.max(20, ...infos.map((i) => i.minutes));
+          const selIdx = infos.findIndex((i) => i.iso === S.selDay);
+
+          const head = infos
+            .map((i) => {
+              const d = i.date;
+              if (month) return `<span><i>${d.getDay() === 1 ? d.getDate() : ""}</i></span>`;
+              return `<span class="${i.isToday ? "is-today" : ""}">${WD1[d.getDay()]}<i>${d.getDate()}</i></span>`;
+            })
+            .join("");
+
+          const rings = infos
+            .map((i) => {
+              if (!month) return `<span>${ringSvg(i)}</span>`;
+              if (i.isFuture) return "<span></span>";
+              const sat = i.slots.filter((s) => s.session).length;
+              let cls = "";
+              if (!i.planned) cls = i.sessions.length ? "full" : "";
+              else if (sat) cls = sat === i.slots.length ? "full" : "part";
+              else if (i.slots.some((s) => s.due)) cls = "open";
+              return `<span>${cls ? `<i class="mdot ${cls}"></i>` : ""}</span>`;
+            })
+            .join("");
+
+          const strips = anchors
+            .map((a) => {
+              const cells = infos
+                .map((i) => {
+                  const mine = i.sessions.filter((s) => nearest(s.start) === a);
+                  let dots = mine
+                    .map((s) => {
+                      const o = s.start - a.min;
+                      const top = clamp(50 + (o / 60) * 50, 6, 94).toFixed(1);
+                      const cls = `${Math.abs(o) > WINDOW ? " out" : ""}${Math.abs(o) > 60 ? " far" : ""}`;
+                      return `<i class="sdot${cls}" style="top:${top}%"></i>`;
+                    })
+                    .join("");
+                  if (!mine.length && i.isToday && i.planned && a.min + WINDOW >= S.now)
+                    dots = '<i class="sdot due" style="top:50%"></i>';
+                  return `<span class="scell">${dots}</span>`;
+                })
+                .join("");
+              const m = st.med[a.id];
+              const note =
+                m === null
+                  ? "No sits yet"
+                  : Math.abs(m) <= 2
+                    ? "Usually right on it"
+                    : `Usually ${Math.abs(m)} min ${m > 0 ? "after" : "before"}`;
+              return `<div class="slabel"><span>${a.label}, ${fmt(a.min)}</span><span>${note}</span></div>
+                <div class="srow srow-strip tone-${toneOf(a)}"><div class="strip-bg"></div>${cells}<span class="saxis"><span style="top:8%">${fmtShort(a.min - 60)}</span><span style="top:50%">${fmtShort(a.min)}</span><span style="top:92%">${fmtShort(a.min + 60)}</span></span></div>`;
+            })
+            .join("");
+
+          const bars = infos
+            .map((i) => {
+              const segs = anchors
+                .map((a) => {
+                  const m = sum(
+                    i.sessions.filter((s) => nearest(s.start) === a),
+                    (s) => s.dur,
+                  );
+                  return m
+                    ? `<i class="tone-${toneOf(a)}" style="height:${((m / maxMin) * 100).toFixed(1)}%"></i>`
+                    : "";
+                })
+                .join("");
+              return `<span class="sbar">${segs}</span>`;
+            })
+            .join("");
+          const perDay = st.activeDays ? `About ${Math.round(st.minutes / st.activeDays)} min on days you sit` : "";
+
+          const hits = infos
+            .map(
+              (i) =>
+                `<button data-act="sel-day" data-date="${i.iso}" aria-label="${longDate(i.date)}, ${i.sessions.length} ${i.sessions.length === 1 ? "sit" : "sits"}" aria-pressed="${i.iso === S.selDay}"></button>`,
+            )
+            .join("");
+
+          return `<div class="score" data-range="${month ? "month" : "week"}" style="--n:${infos.length}">
+            ${selIdx >= 0 ? `<div class="score-sel" style="--i:${selIdx}"></div>` : ""}
+            <div class="srow srow-head">${head}<span></span></div>
+            <div class="srow srow-ring">${rings}<span></span></div>
+            ${strips}
+            <div class="slabel"><span>Minutes</span><span>${perDay}</span></div>
+            <div class="srow srow-bars">${bars}<span></span></div>
+            <div class="score-hit">${hits}</div>
+          </div>`;
+        }
+
+        function emptyDay(info) {
+          if (info.isFuture) return info.planned ? "Planned." : "A rest day.";
+          if (!info.planned) return "A rest day.";
+          return info.isToday ? "Nothing yet today." : "No sit that day.";
+        }
+
+        function tplReadout() {
+          const info = dayInfo(fromIso(S.selDay));
+          const lines = info.sessions.length
+            ? info.sessions.map((s) => `<span>${fmt(s.start)}, ${s.dur} min, ${offsetWords(s)}</span>`).join("")
+            : `<span>${emptyDay(info)}</span>`;
+          return `<div class="readout" aria-live="polite"><b>${longDate(info.date)}</b>${lines}</div>`;
+        }
+
+        function rhythmParts() {
+          const dates = S.range === "week" ? weekDates() : monthDates();
+          const st = rangeStats(dates);
+          const when = S.range === "week" ? "this week" : "in the past four weeks";
+          const drifts = anchorsOn()
+            .map((a) => {
+              const m = st.med[a.id];
+              if (m === null) return null;
+              if (Math.abs(m) <= 5) return `${a.label} sits land close to ${fmt(a.min)}`;
+              return `${a.label} sits run about ${Math.abs(m)} minutes ${m > 0 ? "after" : "before"} ${fmt(a.min)}`;
+            })
+            .filter(Boolean);
+          const insight = drifts.length ? ` ${drifts[0]}${drifts[1] ? `, and ${lowerFirst(drifts[1])}` : ""}.` : "";
+          const statement = st.plannedDays
+            ? `You sat on ${st.satDays} of ${st.plannedDays} planned days ${when}.`
+            : `Nothing was planned ${when}.`;
+          const toggle = [
+            ["week", "Week"],
+            ["month", "Month"],
+          ]
+            .map(
+              ([id, label]) =>
+                `<button data-act="range" data-id="${id}" aria-pressed="${S.range === id}">${label}</button>`,
+            )
+            .join("");
+          return {
+            head: `<div class="page-head"><h1 class="page-title">Rhythm</h1><div class="segc" role="group" aria-label="Range">${toggle}</div></div>`,
+            text: `<h2 class="h2">${statement}</h2><p class="support">${st.sessions} ${st.sessions === 1 ? "sit" : "sits"}, ${mins(st.minutes)}.${insight}</p>`,
+            score: tplScore(dates, st),
+          };
+        }
+
+        function tplCalendar() {
+          const { y, m } = S.calMonth;
+          const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+          const count = new Date(y, m + 1, 0).getDate();
+          let cells = "<span></span>".repeat(lead);
+          for (let d = 1; d <= count; d++) {
+            const info = dayInfo(new Date(y, m, d));
+            const cls = ["cal-day"];
+            if (info.isToday) cls.push("is-today");
+            if (info.isFuture) cls.push("is-future");
+            if (info.iso === S.selDay) cls.push("is-sel");
+            cells += `<button class="${cls.join(" ")}" data-act="sel-day" data-date="${info.iso}" aria-label="${longDate(info.date)}, ${info.sessions.length} ${info.sessions.length === 1 ? "sit" : "sits"}" aria-pressed="${info.iso === S.selDay}">${ringSvg(info, true)}<span>${d}</span></button>`;
+          }
+          const first = y === 2026 && m === 10;
+          const last = y === 2026 && m === 11;
+          return `<div class="cal">
+            <div class="cal-head"><h2>${MON[m]} ${y}</h2><div class="cal-nav">
+              <button data-act="cal-step" data-d="-1" aria-label="Previous month"${first ? " disabled" : ""}>${ICON.back}</button>
+              <button data-act="cal-step" data-d="1" aria-label="Next month"${last ? " disabled" : ""}>${ICON.fwd}</button>
+            </div></div>
+            <div class="cal-grid">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<span class="cal-wd">${WD1[d]}</span>`).join("")}${cells}</div>
+          </div>`;
+        }
+
+        function tplLog() {
+          const sel = dayInfo(fromIso(S.selDay));
+          const item = (s) =>
+            `<li class="log-item"><time>${fmt(s.start)}</time><span><b>${s.dur} min</b><i>${cap(offsetWords(s))}</i></span><span class="feel-tag">${s.feeling ? cap(s.feeling) : ""}</span></li>`;
+          const selBody = sel.sessions.length
+            ? `<ul class="log-list">${sel.sessions.map(item).join("")}</ul>`
+            : `<p class="log-empty">${emptyDay(sel)}</p>`;
+          const earlier = S.sessions
+            .filter((s) => s.date < S.selDay)
+            .sort((a, b) => (a.date === b.date ? a.start - b.start : a.date < b.date ? 1 : -1))
+            .slice(0, 8);
+          const groups = [];
+          earlier.forEach((s) => {
+            const g = groups[groups.length - 1];
+            if (g && g.date === s.date) g.items.push(s);
+            else groups.push({ date: s.date, items: [s] });
+          });
+          const rest = groups
+            .map((g) => `<h3>${shortDate(fromIso(g.date))}</h3><ul class="log-list">${g.items.map(item).join("")}</ul>`)
+            .join("");
+          return `<div class="log"><h3>${longDate(sel.date)}</h3>${selBody}${rest}</div>`;
+        }
+
+        function tplRhythm(layout) {
+          const p = rhythmParts();
+          if (layout === "phone") {
+            if (S.sub === "log") {
+              return `<div class="scroll" data-sk="log"><div class="page" data-enter><button class="back" data-act="close-sub">${ICON.back}Rhythm</button>${tplCalendar()}${tplLog()}</div></div>`;
+            }
+            return `<div class="scroll" data-sk="rhythm"><div class="page" data-enter>${p.head}${p.text}${p.score}${tplReadout()}<button class="row-link" data-act="open-log">Calendar and session log${ICON.chevR}</button></div></div>`;
+          }
+          if (layout === "tabletop") {
+            return `<section class="tt">
+              <div class="upper"><div class="upper-cols"><div>${p.head}${p.text}</div><div>${p.score}</div></div></div>
+              <div class="deck"><div class="deck-cols"><div class="scroll" data-sk="tc">${tplCalendar()}</div><div class="scroll" data-sk="tl">${tplLog()}</div></div></div>
+            </section>`;
+          }
+          return `<section class="split">
+            <div class="pane-a scroll" data-sk="ra"><div class="page">${p.head}${p.text}${p.score}${tplReadout()}</div></div>
+            <div class="pane-b scroll" data-sk="rb"><div class="page">${tplCalendar()}${tplLog()}</div></div>
+          </section>`;
+        }
+
+        /* ---------- Settings ---------- */
+        const ENVELOPE = {
+          "soft-chime": "M1 18 4 4c8 2 22 10 43 13",
+          "low-bowl": "M1 18c5-12 9-13 13-12 10 2 20 6 33 8",
+          "wood-tone": "M1 18 3 5l6 12M22 18l2-9 5 8 18 1",
+        };
+
+        const swi = (key, label) =>
+          `<button class="switch" role="switch" aria-checked="${!!S[key]}" aria-label="${label}" data-act="toggle" data-id="${key}"></button>`;
+
+        function weekdayChips() {
+          return `<div class="weekdays" role="group" aria-label="Days you plan to sit">${[1, 2, 3, 4, 5, 6, 0]
+            .map(
+              (d) =>
+                `<button class="wday" data-act="wday" data-d="${d}" aria-pressed="${S.days.includes(d)}" aria-label="${WDL[d]}">${WD1[d]}</button>`,
+            )
+            .join("")}</div>`;
+        }
+
+        function anchorRows() {
+          return `<div class="rows">${S.anchors
+            .map(
+              (a) =>
+                `<div class="row${a.on ? "" : " is-off"}"><span class="row-main">${a.label}</span><button class="timebtn" data-act="open-time" data-id="anchor:${a.id}">${fmt(a.min)}</button><button class="switch" role="switch" aria-checked="${a.on}" aria-label="${a.label} anchor" data-act="anchor-toggle" data-id="${a.id}"></button></div>`,
+            )
+            .join("")}</div>`;
+        }
+
+        function soundRows() {
+          return SOUNDS.map(
+            (s) =>
+              `<div class="row" role="radio" tabindex="0" aria-checked="${S.sound === s.id}" data-act="set-sound" data-id="${s.id}"><svg class="env" viewBox="0 0 48 20" aria-hidden="true"><path d="${ENVELOPE[s.id]}"/></svg><span class="row-main">${s.label}<small>${s.note}</small></span><span class="radio"></span></div>`,
+          ).join("");
+        }
+
+        const SETTINGS = [
+          [
+            "schedule",
+            "Schedule and anchor times",
+            () => {
+              const n = anchorsOn().length;
+              return `${daysSummary()}, ${n} ${n === 1 ? "sit" : "sits"} a day`;
+            },
+          ],
+          [
+            "alerts",
+            "Alerts and reminders",
+            () =>
+              S.reminders ? (S.lead ? `${S.lead} minutes before each anchor` : "At each anchor") : "Reminders off",
+          ],
+          ["sound", "Completion sound", () => soundLabel(S.sound)],
+          ["appearance", "Appearance", () => `${cap(S.appearance)}${S.reduced ? ", reduced motion" : ""}`],
+          ["privacy", "Privacy", () => "On this device only"],
+          ["about", "About", () => "Moss 2.0 design prototype"],
+        ];
+
+        const DETAIL = {
+          schedule: () => `<div class="d-head"><h2 class="h2">Schedule and anchor times</h2>
+            <p class="support">Anchors are times to aim near. A sit that begins within ${WINDOW} minutes of one counts as on time.</p></div>
+            <div class="d-body"><div class="field"><div class="field-label">Days you plan to sit</div>${weekdayChips()}</div>
+            <div class="field"><div class="field-label">Anchor times</div>${anchorRows()}</div></div>`,
+          alerts: () => {
+            const leads = [
+              [0, "At the time"],
+              [5, "5 min"],
+              [10, "10 min"],
+              [15, "15 min"],
+            ]
+              .map(
+                ([d, label]) =>
+                  `<button data-act="lead" data-d="${d}" aria-pressed="${S.lead === d}">${label}</button>`,
+              )
+              .join("");
+            const more = S.reminders
+              ? `<div class="field"><div class="field-label">Remind me before each anchor</div><div class="segc" role="group" aria-label="Reminder lead time">${leads}</div></div>
+                <div class="field"><div class="field-label">Quiet hours</div><div class="rows"><div class="row"><span class="row-main">Hold reminders between<small>They arrive when quiet hours end.</small></span><button class="timebtn" data-act="open-time" data-id="quiet:start">${fmt(S.quiet.start)}</button><button class="timebtn" data-act="open-time" data-id="quiet:end">${fmt(S.quiet.end)}</button></div></div></div>
+                <div class="field"><button class="btn btn-quiet btn-block" data-act="preview-reminder">Preview a reminder</button></div>`
+              : "";
+            return `<div class="d-head"><h2 class="h2">Alerts and reminders</h2>
+              <p class="support">One device permission covers both. Each can be on or off by itself.</p></div>
+              <div class="d-body"><div class="field"><div class="rows">
+                <div class="row"><span class="row-main">Completion sound when locked<small>Plays the closing sound if the phone locks during a sit.</small></span>${swi("bgAlerts", "Completion sound when locked")}</div>
+                <div class="row"><span class="row-main">Reminders<small>One quiet notification before each anchor.</small></span>${swi("reminders", "Reminders")}</div>
+              </div></div>${more}</div>`;
+          },
+          sound: () => `<div class="d-head"><h2 class="h2">Completion sound</h2>
+            <p class="support">The only sound Moss makes. It plays once, when your sit ends. Tap one to hear it.</p></div>
+            <div class="d-body"><div class="field"><div class="rows" role="radiogroup" aria-label="Completion sound">${soundRows()}</div></div></div>`,
+          appearance: () => {
+            const modes = ["system", "light", "dark"]
+              .map(
+                (id) =>
+                  `<button data-act="appearance" data-id="${id}" aria-pressed="${S.appearance === id}">${cap(id)}</button>`,
+              )
+              .join("");
+            return `<div class="d-head"><h2 class="h2">Appearance</h2>
+              <p class="support">Light follows the sun through the day. Dark keeps the room deep at every hour.</p></div>
+              <div class="d-body"><div class="field"><div class="field-label">Theme</div><div class="segc" role="group" aria-label="Theme">${modes}</div></div>
+              <div class="field"><div class="rows"><div class="row"><span class="row-main">Reduced motion<small>Still frames and fades replace drifting light and the opening lens.</small></span>${swi("reduced", "Reduced motion")}</div></div></div></div>`;
+          },
+          privacy: () => `<div class="d-head"><h2 class="h2">Privacy</h2>
+            <p class="prose">Moss has no account and no server. Your practice stays with you.</p></div>
+            <div class="d-body"><ul class="facts">
+              <li><b>Stored on this device</b>Sessions and settings live in a local SQLite database.</li>
+              <li><b>Nothing leaves it</b>No sign-in, no analytics, no network requests.</li>
+              <li><b>${S.sessions.length} sessions, about ${Math.ceil(S.sessions.length * 0.18) + 24} KB</b>Deleting the app deletes all of it.</li>
+            </ul></div>`,
+          about: () => `<div class="d-head"><h2 class="h2">Moss</h2>
+            <p class="ital" style="margin-top:6px">A quiet rhythm for daily practice.</p>
+            <p class="prose">Choose a time, sit in silence, and return gently. Moss is the structure around your practice, never the practice.</p></div>
+            <div class="d-body"><ul class="facts">
+              <li><b>Version</b>2.0 design prototype</li>
+              <li><b>Typefaces</b>Newsreader and Geist, SIL Open Font License</li>
+            </ul></div>`,
+        };
+
+        function tplSettingsList(active) {
+          return `<div class="slist">${SETTINGS.map(
+            ([id, label, value]) =>
+              `<button class="sitem${active === id ? " is-on" : ""}" data-act="detail" data-id="${id}"><b>${label}</b><span>${value()}</span>${ICON.chevR}</button>`,
+          ).join("")}</div>`;
+        }
+
+        function tplSettings(layout) {
+          const title = `<div class="page-head"><h1 class="page-title">Settings</h1></div>`;
+          if (layout === "phone") {
+            if (S.detail) {
+              return `<div class="scroll" data-sk="detail"><div class="page" data-enter><button class="back" data-act="close-detail">${ICON.back}Settings</button>${DETAIL[S.detail]()}</div></div>`;
+            }
+            return `<div class="scroll" data-sk="settings"><div class="page" data-enter>${title}${tplSettingsList(null)}</div></div>`;
+          }
+          const detail = S.detail || "schedule";
+          if (layout === "tabletop") {
+            return `<section class="tt">
+              <div class="upper">${title}${tplSettingsList(detail)}</div>
+              <div class="deck"><div class="scroll" data-sk="td"><div class="deck-detail" data-enter="fade">${DETAIL[detail]()}</div></div></div>
+            </section>`;
+          }
+          return `<section class="split">
+            <div class="pane-a scroll" data-sk="sa"><div class="page">${title}${tplSettingsList(detail)}</div></div>
+            <div class="pane-b scroll" data-sk="sb"><div class="page" data-enter="fade">${DETAIL[detail]()}</div></div>
+          </section>`;
+        }
+
+        /* ---------- Onboarding ---------- */
+        const ONB = [
+          {
+            ital: "A quiet rhythm for daily practice.",
+            title: "Moss keeps the time, so you can let go of it.",
+            body: "Choose how long to sit. The session stays silent, and a soft sound brings you back.",
+          },
+          {
+            title: "Which days will you sit?",
+            body: "Pick a rhythm you can keep. You can change it whenever life does.",
+          },
+          {
+            title: "When in the day?",
+            body: "Anchors are times to aim near, not appointments. Moss shows how close you land and keeps no score.",
+          },
+          {
+            title: "How should Moss reach you?",
+            body: "One sound ends each sit. Reminders are optional and stay quiet.",
+          },
+        ];
+
+        function onbControls(i) {
+          if (i === 1) return `${weekdayChips()}<p class="support">${daysSummary()}</p>`;
+          if (i === 2) return anchorRows();
+          if (i === 3) {
+            const chips = SOUNDS.map(
+              (s) =>
+                `<button class="sound-chip" data-act="set-sound" data-id="${s.id}" aria-pressed="${S.sound === s.id}">${ICON.play}${s.label}</button>`,
+            ).join("");
+            return `<div class="sound-chips" role="group" aria-label="Completion sound">${chips}</div>
+              <div class="rows" style="margin-top:12px">
+                <div class="row"><span class="row-main">Play it when the phone is locked</span>${swi("bgAlerts", "Play the completion sound when the phone is locked")}</div>
+                <div class="row"><span class="row-main">Remind me before each anchor<small>${S.lead} minutes ahead, never during quiet hours</small></span>${swi("reminders", "Reminders")}</div>
+              </div>`;
+          }
+          return "";
+        }
+
+        function tplOnboarding(layout) {
+          const i = S.onb;
+          const o = ONB[i];
+          const text = `${o.ital ? `<p class="ital">${o.ital}</p>` : ""}<h1 class="h1">${o.title}</h1><p class="support">${o.body}</p>`;
+          const ctl = onbControls(i);
+          const lens =
+            i === 0
+              ? `<svg class="onb-lens" data-lens-anchor data-r="0.46" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="92"/></svg>`
+              : "";
+          const dots = [0, 1, 2, 3].map((k) => `<i class="${k === i ? "is-on" : ""}"></i>`).join("");
+          const foot = `<div class="onb-foot"><div class="onb-dots" role="img" aria-label="Step ${i + 1} of 4">${dots}</div><div class="onb-foot-r">${i > 0 ? `<button class="btn btn-text" data-act="onb-back">Back</button>` : ""}<button class="btn btn-primary" data-act="onb-next">${i === 3 ? "Start practising" : "Continue"}</button></div></div>`;
+          if (layout === "phone") {
+            return `<section class="onb"><div class="onb-art">${lens}</div><div class="onb-body" data-enter>${text}${ctl ? `<div class="onb-ctl">${ctl}</div>` : ""}</div>${foot}</section>`;
+          }
+          if (layout === "tabletop") {
+            return `<section class="tt onb--tt"><div class="upper${i === 0 ? "" : " solo"}">${lens}<div class="onb-body" data-enter>${text}</div></div><div class="deck no-nav"><div class="onb-ctl" data-enter>${ctl}</div>${foot}</div></section>`;
+          }
+          return `<section class="onb--split"><div class="pane-a"><div class="onb-art">${lens}</div><div class="onb-body" data-enter>${text}</div></div><div class="pane-b"><div class="onb-ctl" data-enter>${ctl}</div>${foot}</div></section>`;
+        }
+
+        /* ---------- Sheets ---------- */
+        function sheetKey() {
+          return S.sheet ? `${S.sheet.type}:${S.sheet.target || ""}` : "";
+        }
+
+        function tplSheet() {
+          const sh = S.sheet;
+          if (!sh) return "";
+          if (sh.type === "sound") {
+            return `<div class="grab"></div><h2>Completion sound</h2><p class="support">Plays once, when your sit ends.</p><div class="rows" role="radiogroup" aria-label="Completion sound">${soundRows()}</div><div class="sheet-actions" style="grid-template-columns:1fr"><button class="btn btn-primary" data-act="close-sheet">Done</button></div>`;
+          }
+          if (sh.type === "end") {
+            const sit = S.sit;
+            const elapsed = sit ? sit.total - sit.remaining : 0;
+            const whole = Math.floor(elapsed / 60000);
+            const note = whole
+              ? `You have sat for ${mins(whole)}. It will be saved as a ${whole} minute sit.`
+              : "Sits under a minute are not saved.";
+            return `<div class="grab"></div><h2>End this sit?</h2><p class="support">${note}</p><div class="sheet-actions"><button class="btn btn-quiet" data-act="end-confirm">End sit</button><button class="btn btn-primary" data-act="close-sheet">Keep sitting</button></div>`;
+          }
+          const [kind, id] = sh.target.split(":");
+          const title =
+            kind === "anchor"
+              ? `${S.anchors.find((a) => a.id === id).label} anchor`
+              : id === "start"
+                ? "Quiet hours begin"
+                : "Quiet hours end";
+          const col = (items) =>
+            `<div class="wheel" tabindex="0">${items.map((x) => `<div>${x}</div>`).join("")}</div>`;
+          return `<div class="grab"></div><h2>${title}</h2><div class="wheels">${col(Array.from({ length: 12 }, (_, k) => k + 1))}${col(Array.from({ length: 12 }, (_, k) => pad2(k * 5)))}${col(["AM", "PM"])}</div><div class="sheet-actions"><button class="btn btn-quiet" data-act="close-sheet">Cancel</button><button class="btn btn-primary" data-act="time-set">Set time</button></div>`;
+        }
+
+        function sheetTime() {
+          const [kind, id] = S.sheet.target.split(":");
+          return kind === "anchor" ? S.anchors.find((a) => a.id === id).min : S.quiet[id];
+        }
+
+        function tplBanner() {
+          const info = dayInfo(TODAY);
+          const next = info.slots.find((s) => !s.session && s.anchor.min >= S.now) || info.slots[0];
+          const name = next ? next.anchor.label : "Next";
+          const line = S.lead ? `${name} sit in ${S.lead} minutes.` : `Time for your ${name.toLowerCase()} sit.`;
+          return `<div class="banner" role="status"><span class="glyph"><i></i></span><b>Moss <span>now</span></b><p>${line} Come when you are ready.</p></div>`;
+        }
+
+        /* ----------------------------------------------------------------
+           App: one per device frame. Each owns a canvas and renders from
+           the shared state, so every frame stays in step.
+           ---------------------------------------------------------------- */
+        const APPS = [];
+        const KEY_ATTRS = ["data-act", "data-id", "data-d", "data-date"];
+        const keyOf = (el) => KEY_ATTRS.map((a) => el.getAttribute(a) || "").join("|");
+
+        function setHTML(el, html) {
+          const active = document.activeElement;
+          const key = active && el.contains(active) && active.hasAttribute("data-act") ? keyOf(active) : null;
+          el.innerHTML = html;
+          if (!key) return;
+          for (const c of el.querySelectorAll("[data-act]")) {
+            if (keyOf(c) === key) {
+              c.focus({ preventScroll: true });
+              break;
+            }
+          }
+        }
+
+        function sitRemaining() {
+          const sit = S.sit;
+          if (!sit) return S.duration * 60000;
+          return sit.paused ? sit.remaining : Math.max(0, sit.endAt - performance.now());
+        }
+
+        class App {
+          constructor(key, host) {
+            const d = (this.dev = DEVICES[key]);
+            const hardware =
+              d.layout === "phone"
+                ? `<i class="${d.os === "ios" ? "island" : "punch"}"></i><i class="homebar"></i>`
+                : d.layout === "tablet"
+                  ? '<i class="homebar" style="width:230px;margin-left:-115px"></i>'
+                  : "";
+            const hinge =
+              d.layout === "book"
+                ? '<i class="hinge hinge-v"></i>'
+                : d.layout === "tabletop"
+                  ? '<i class="hinge hinge-h"></i>'
+                  : "";
+            const wrap = (this.wrap = document.createElement("div"));
+            wrap.className = "device-wrap";
+            wrap.innerHTML = `<div class="device-box" style="--dw:${d.w + d.bezel * 2};--dh:${d.h + d.bezel * 2};--s:1">
+                <div class="device" style="--bezel:${d.bezel};--r:${d.r}">
+                  <div class="app" data-layout="${d.layout}" data-os="${d.os}" data-phase="idle" style="--r:${d.r}">
+                    <canvas class="sky" aria-hidden="true"></canvas>
+                    ${d.layout === "tabletop" ? '<div class="deck-bg"></div>' : ""}
+                    <div class="stage"></div>
+                    <div class="nav-host"></div>
+                    <div class="statusbar recede"></div>
+                    ${hinge}
+                    <div class="sheet-layer" data-act="close-sheet"></div>
+                    <div class="banner-host"></div>
+                    ${hardware}
+                  </div>
+                </div>
+              </div>
+              <div class="device-label">${d.name}<span>${d.w} by ${d.h}, ${d.note}</span></div>`;
+            host.appendChild(wrap);
+            const $ = (sel) => wrap.querySelector(sel);
+            this.box = $(".device-box");
+            this.root = $(".app");
+            this.canvas = $(".sky");
+            this.stage = $(".stage");
+            this.navHost = $(".nav-host");
+            this.status = $(".statusbar");
+            this.sheetLayer = $(".sheet-layer");
+            this.bannerHost = $(".banner-host");
+            this.glx = makeGL(this.canvas);
+            if (!this.glx) this.root.classList.add("no-gl");
+            this.el = {};
+            this.cache = {};
+            this.lx = d.w / 2;
+            this.ly = d.h / 2;
+            this.lr = 100;
+            this.res = 0.7;
+          }
+
+          destroy() {
+            if (this.glx) {
+              const ext = this.glx.gl.getExtension("WEBGL_lose_context");
+              if (ext) ext.loseContext();
+            }
+            this.wrap.remove();
+          }
+
+          setScale(scale, res) {
+            this.box.style.setProperty("--s", scale.toFixed(4));
+            this.res = res;
+            this.canvas.width = Math.round(this.dev.w * res);
+            this.canvas.height = Math.round(this.dev.h * res);
+            if (this.glx) this.glx.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+          }
+
+          put(host, name, html) {
+            if (this.cache[name] === html) return;
+            this.cache[name] = html;
+            setHTML(host, html);
+          }
+
+          render(anim) {
+            const layout = this.dev.layout;
+            const root = this.root;
+            root.dataset.phase = S.phase;
+            root.toggleAttribute("data-busy", S.phase !== "idle");
+
+            const sub =
+              S.route === "rhythm" ? S.sub : S.route === "settings" ? S.detail : S.route === "onboarding" ? S.onb : "";
+            const viewKey = `${S.route}/${sub ?? ""}`;
+            const routeChanged = this.route !== S.route;
+
+            if (S.route === "today") {
+              if (routeChanged) {
+                this.stage.innerHTML = tplPractice(layout);
+                this.stageHtml = null;
+                const q = (sel) => this.stage.querySelector(sel);
+                this.el = {
+                  arc: q(".ring-arc"),
+                  knob: q(".ring-knob"),
+                  timer: q('[data-bind="timer"]'),
+                  lens: q(".lens"),
+                };
+                this.slots = {};
+                this.stage.querySelectorAll("[data-slot]").forEach((el) => (this.slots[el.dataset.slot] = el));
+                this.slotHtml = {};
+                this.offset = this.timerText = null;
+              }
+              this.syncPractice();
+            } else {
+              const html =
+                S.route === "rhythm"
+                  ? tplRhythm(layout)
+                  : S.route === "settings"
+                    ? tplSettings(layout)
+                    : tplOnboarding(layout);
+              if (html !== this.stageHtml) {
+                const scrolls = {};
+                this.stage.querySelectorAll("[data-sk]").forEach((el) => (scrolls[el.dataset.sk] = el.scrollTop));
+                setHTML(this.stage, html);
+                this.stageHtml = html;
+                if (viewKey === this.viewKey) {
+                  this.stage.querySelectorAll("[data-sk]").forEach((el) => {
+                    if (scrolls[el.dataset.sk]) el.scrollTop = scrolls[el.dataset.sk];
+                  });
+                }
+              }
+              this.el = {};
+            }
+
+            if (anim) {
+              if (routeChanged) {
+                for (const child of this.stage.children) child.classList.add("enter-fade");
+              } else if (viewKey !== this.viewKey) {
+                this.stage
+                  .querySelectorAll("[data-enter]")
+                  .forEach((el) => el.classList.add(`enter-${el.dataset.enter || anim}`));
+              }
+            }
+            this.route = S.route;
+            this.viewKey = viewKey;
+            this.lensEl = this.stage.querySelector("[data-lens-anchor]");
+
+            this.put(this.navHost, "nav", S.route === "onboarding" ? "" : tplNav(layout));
+            this.put(this.status, "status", tplStatus());
+            this.put(this.bannerHost, "banner", S.banner ? tplBanner() : "");
+            this.renderSheet();
+          }
+
+          syncPractice() {
+            const fill = (name, html) => {
+              const el = this.slots[name];
+              if (!el || this.slotHtml[name] === html) return;
+              this.slotHtml[name] = html;
+              setHTML(el, html);
+            };
+            fill("header", tplHeader());
+            fill("dayline", tplDayLine());
+            fill("anchors", tplAnchorRows());
+            fill("weekmini", tplWeekMini());
+            fill("setup", tplSetup());
+            fill("pad", tplPad());
+            fill("caption", captionText());
+            fill("sit", tplSit());
+            fill("sitnote", tplSitNote());
+            fill("completeA", tplCompleteA());
+            fill("completeB", tplCompleteB());
+
+            const bind = (name, text) => {
+              const el = this.stage.querySelector(`[data-bind="${name}"]`);
+              if (el && el.textContent !== String(text)) el.textContent = text;
+            };
+            bind("dur", S.duration);
+            bind("dur-unit", S.duration === 1 ? "minute" : "minutes");
+            if (S.lastSit) {
+              bind("done", S.lastSit.dur);
+              bind("done-unit", S.lastSit.dur === 1 ? "minute" : "minutes");
+            }
+            this.el.lens.setAttribute(
+              "aria-label",
+              `Touch and hold to begin a ${S.duration} minute sit. Arrow keys change the duration.`,
+            );
+          }
+
+          renderSheet() {
+            const key = sheetKey();
+            const layer = this.sheetLayer;
+            if (key === this.sheetKey) {
+              if (key) {
+                const html = tplSheet();
+                if (html !== this.sheetHtml) {
+                  this.sheetHtml = html;
+                  setHTML(layer.firstElementChild, html);
+                }
+              }
+              return;
+            }
+            this.sheetKey = key;
+            clearTimeout(this.sheetTimer);
+            if (!key) {
+              layer.classList.add("is-closing");
+              this.sheetTimer = setTimeout(() => {
+                layer.innerHTML = "";
+                layer.classList.remove("is-closing");
+              }, 240);
+              return;
+            }
+            layer.classList.remove("is-closing");
+            this.sheetHtml = tplSheet();
+            layer.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${this.sheetHtml}</div>`;
+            if (S.sheet.type === "time") {
+              const min = sheetTime();
+              const h = Math.floor(min / 60);
+              const idx = [(h % 12 || 12) - 1, Math.round((min % 60) / 5) % 12, h >= 12 ? 1 : 0];
+              layer.querySelectorAll(".wheel").forEach((w, i) => (w.scrollTop = idx[i] * 36));
+            }
+          }
+
+          updateLens() {
+            const e = this.el;
+            if (!e.arc) return;
+            const p = S.phase;
+            const base = S.duration / 60;
+            const rem = sitRemaining();
+            let frac = 1;
+            if (p === "idle" || p === "holding") frac = base;
+            else if (p === "crossing") frac = base * (1 - S.open);
+            else if (p === "sit" || p === "ending") frac = S.sit ? 1 - rem / S.sit.total : 0;
+            else if (p === "returning") frac = lerp(base, S.ringFrom, S.open);
+
+            const offset = (1 - clamp(frac, 0, 1)).toFixed(4);
+            if (offset !== this.offset) {
+              this.offset = offset;
+              e.arc.style.strokeDashoffset = offset;
+              e.arc.style.opacity = frac > 0.002 ? 1 : 0;
+              const a = frac * Math.PI * 2;
+              e.knob.setAttribute("cx", (Math.sin(a) * 104).toFixed(2));
+              e.knob.setAttribute("cy", (-Math.cos(a) * 104).toFixed(2));
+            }
+            const secs = Math.ceil(rem / 1000);
+            const text = `${pad2(Math.floor(secs / 60))}:${pad2(secs % 60)}`;
+            if (text !== this.timerText) {
+              this.timerText = text;
+              e.timer.textContent = text;
+            }
+          }
+
+          frame(dt) {
+            const d = this.dev;
+            const style = this.root.style;
+            if (this.holdVar !== S.hold) style.setProperty("--hold", (this.holdVar = S.hold).toFixed(4));
+            if (this.openVar !== S.open) style.setProperty("--open", (this.openVar = S.open).toFixed(4));
+
+            let veil = 0.62;
+            let hor = 1.25;
+            let lensOn = 0;
+            const anchor = this.lensEl;
+            if (anchor && anchor.isConnected) {
+              const sr = this.root.getBoundingClientRect();
+              const lr = anchor.getBoundingClientRect();
+              const k = d.w / sr.width;
+              this.lx = (lr.left + lr.width / 2 - sr.left) * k;
+              this.ly = (lr.top + lr.height / 2 - sr.top) * k;
+              this.lr = lr.width * k * parseFloat(anchor.dataset.r);
+              lensOn = 1;
+              hor = this.ly / d.h;
+            }
+            if (S.route === "today") veil = 0;
+            else if (S.route === "onboarding") {
+              veil = 0.08;
+              if (!lensOn) hor = d.layout === "tabletop" ? 0.42 : d.layout === "phone" ? 0.36 : 0.5;
+            }
+            const sm = this.sm || (this.sm = { veil, hor, lensOn });
+            const k = S.reduced ? 1 : 1 - Math.exp(-dt * 4.5);
+            sm.veil = lerp(sm.veil, veil, k);
+            sm.hor = lerp(sm.hor, hor, k);
+            sm.lensOn = lerp(sm.lensOn, lensOn, k);
+
+            this.updateLens();
+            this.draw();
+          }
+
+          draw() {
+            if (!this.glx || !G.scene) return;
+            const { gl, u } = this.glx;
+            const sc = G.scene;
+            const res = this.res;
+            const W = this.canvas.width;
+            const H = this.canvas.height;
+            const cx = this.lx * res;
+            const cy = this.ly * res;
+            const far = Math.max(
+              Math.hypot(cx, cy),
+              Math.hypot(W - cx, cy),
+              Math.hypot(cx, H - cy),
+              Math.hypot(W - cx, H - cy),
+            );
+            let R = this.lr * res * this.sm.lensOn;
+            if (!S.reduced) R *= 1 + 0.04 * S.hold * (1 - S.open);
+            R = lerp(R, far + 60 * res, S.open);
+            const pulse = (performance.now() - G.pulseAt) / 1000;
+
+            gl.uniform2f(u.uRes, W, H);
+            gl.uniform1f(u.uTime, G.time);
+            gl.uniform1f(u.uHorizon, this.sm.hor);
+            gl.uniform1f(u.uGlowStr, sc.gs);
+            gl.uniform1f(u.uDisc, sc.disc);
+            gl.uniform1f(u.uStars, sc.stars);
+            gl.uniform1f(u.uMistAmt, sc.ma);
+            gl.uniform3fv(u.uSkyTop, sc.top);
+            gl.uniform3fv(u.uSkyHor, sc.hor);
+            gl.uniform3fv(u.uGlow, sc.glow);
+            gl.uniform3fv(u.uWater, sc.water);
+            gl.uniform3fv(u.uMist, sc.mist);
+            gl.uniform3fv(u.uSanctA, G.room.sanctA);
+            gl.uniform3fv(u.uSanctB, G.room.sanctB);
+            gl.uniform3fv(u.uBase, G.room.base);
+            // Wide layouts keep the light on the lens side, clear of the text column.
+            gl.uniform2f(u.uLight, this.dev.layout === "phone" ? sc.lx : Math.abs(sc.lx), sc.ly);
+            gl.uniform3f(u.uLens, cx, cy, R);
+            gl.uniform1f(u.uRing, this.lr * res);
+            gl.uniform1f(u.uOpen, S.open);
+            gl.uniform1f(u.uHold, S.reduced ? 0 : S.hold * (1 - S.open));
+            gl.uniform1f(u.uBreath, G.breath);
+            gl.uniform1f(u.uEnd, G.end);
+            gl.uniform1f(u.uVeil, this.sm.veil);
+            gl.uniform1f(u.uPulse, !S.reduced && pulse < 2.6 ? pulse : -1);
+            gl.uniform1f(u.uOrb, G.orb);
+            gl.uniform1f(u.uDark, G.themeT);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          }
+        }
+
+        /* ----------------------------------------------------------------
+           Flow
+           ---------------------------------------------------------------- */
+        function sync(anim) {
+          APPS.forEach((a) => a.render(anim));
+          syncStudio();
+        }
+
+        function resetSit() {
+          Object.assign(S, {
+            phase: "idle",
+            hold: 0,
+            holdFull: false,
+            open: 0,
+            openT: 0,
+            end: 0,
+            sit: null,
+            feeling: null,
+          });
+        }
+
+        function go(route) {
+          if (S.phase !== "idle" || route === S.route) return;
+          Object.assign(S, { route, sub: null, detail: null, sheet: null });
+          sync("fade");
+        }
+
+        function startHold() {
+          if (S.route !== "today" || S.phase !== "idle") return;
+          audioCtx();
+          S.phase = "holding";
+          S.holdFull = false;
+          sync();
+        }
+
+        function releaseHold() {
+          if (S.phase !== "holding") return;
+          if (S.hold >= 1) {
+            S.phase = "crossing";
+            S.openT = 0;
+          } else {
+            S.phase = "idle";
+          }
+          S.holdFull = false;
+          sync();
+        }
+
+        function beginSit() {
+          const total = S.duration * 60000;
+          S.phase = "sit";
+          S.end = 0;
+          S.sit = {
+            start: S.now,
+            total,
+            endAt: performance.now() + total,
+            remaining: total,
+            paused: false,
+            sound: S.sound,
+          };
+          S.lastTouch = performance.now();
+          G.breathT0 = G.clock;
+          sync();
+        }
+
+        function pauseSit() {
+          const sit = S.sit;
+          if (!sit || sit.paused) return;
+          sit.remaining = Math.max(0, sit.endAt - performance.now());
+          sit.paused = true;
+          sync();
+        }
+
+        function resumeSit() {
+          const sit = S.sit;
+          if (!sit || !sit.paused) return;
+          sit.endAt = performance.now() + sit.remaining;
+          sit.paused = false;
+          S.lastTouch = performance.now();
+          sync();
+        }
+
+        function skipToEnd() {
+          const sit = S.sit;
+          if (!sit) return;
+          sit.paused = false;
+          sit.endAt = performance.now() + END_MS;
+          sync();
+        }
+
+        function arrive() {
+          const sit = S.sit;
+          const dur = Math.round(sit.total / 60000);
+          S.phase = "arrived";
+          S.end = 1;
+          S.arrivedAt = performance.now();
+          S.lastSit = { date: TODAY_ISO, start: sit.start, dur, feeling: null, sound: sit.sound };
+          S.now = sit.start + dur;
+          playSound(sit.sound);
+          sync();
+        }
+
+        function endSit() {
+          const sit = S.sit;
+          if (!sit) return;
+          const elapsed = sit.total - sit.remaining;
+          const whole = Math.floor(elapsed / 60000);
+          S.sheet = null;
+          S.ringFrom = elapsed / sit.total;
+          if (whole >= 1) {
+            S.lastSit = { date: TODAY_ISO, start: sit.start, dur: whole, feeling: null, sound: sit.sound };
+            S.now = sit.start + whole;
+            S.end = 1;
+            S.phase = "complete";
+          } else {
+            S.phase = "returning";
+            S.openT = 1;
+            S.sit = null;
+          }
+          sync();
+        }
+
+        function finish() {
+          if (S.phase !== "complete" || !S.lastSit) return;
+          S.lastSit.feeling = S.feeling;
+          S.sessions.push(S.lastSit);
+          S.ringFrom = 1;
+          S.feeling = null;
+          S.sit = null;
+          S.phase = "returning";
+          S.openT = 1;
+          sync();
+        }
+
+        function jumpTo(screen) {
+          resetSit();
+          Object.assign(S, { sheet: null, sub: null, detail: null });
+          if (screen === "sit" || screen === "complete") {
+            S.route = "today";
+            Object.assign(S, { hold: 1, open: 1, openT: 1 });
+            sync();
+            if (screen === "sit") {
+              beginSit();
+              return;
+            }
+            S.end = 1;
+            S.lastSit = { date: TODAY_ISO, start: S.now, dur: S.duration, feeling: null, sound: S.sound };
+            S.phase = "complete";
+          } else {
+            S.route = screen;
+            if (screen === "onboarding") S.onb = 0;
+          }
+          sync("fade");
+        }
+
+        const ACTIONS = {
+          nav: (el) => go(el.dataset.id),
+          dur: (el) => (S.duration = +el.dataset.d),
+          "dur-step": (el) => (S.duration = clamp(S.duration + +el.dataset.d, 1, 60)),
+          "open-sound": () => (S.sheet = { type: "sound" }),
+          "preview-sound": () => playSound(S.sound),
+          "set-sound": (el) => {
+            S.sound = el.dataset.id;
+            playSound(S.sound);
+          },
+          "close-sheet": () => (S.sheet = null),
+          pause: pauseSit,
+          resume: resumeSit,
+          "end-ask": () => (S.sheet = { type: "end" }),
+          "end-confirm": endSit,
+          "skip-end": skipToEnd,
+          feeling: (el) => (S.feeling = S.feeling === el.dataset.id ? null : el.dataset.id),
+          done: finish,
+          range: (el) => (S.range = el.dataset.id),
+          "sel-day": (el) => {
+            S.selDay = el.dataset.date;
+            const d = fromIso(S.selDay);
+            S.calMonth = { y: d.getFullYear(), m: d.getMonth() };
+          },
+          "cal-step": (el) => {
+            const d = new Date(S.calMonth.y, S.calMonth.m + +el.dataset.d, 1);
+            S.calMonth = { y: d.getFullYear(), m: d.getMonth() };
+          },
+          "open-log": () => {
+            S.sub = "log";
+            return "push";
+          },
+          "close-sub": () => {
+            S.sub = null;
+            return "pop";
+          },
+          detail: (el) => {
+            S.detail = el.dataset.id;
+            return "push";
+          },
+          "close-detail": () => {
+            S.detail = null;
+            return "pop";
+          },
+          wday: (el) => {
+            const d = +el.dataset.d;
+            if (!S.days.includes(d)) S.days = [...S.days, d];
+            else if (S.days.length > 1) S.days = S.days.filter((x) => x !== d);
+          },
+          "anchor-toggle": (el) => {
+            const a = S.anchors.find((x) => x.id === el.dataset.id);
+            if (!a.on || anchorsOn().length > 1) a.on = !a.on;
+          },
+          "open-time": (el) => (S.sheet = { type: "time", target: el.dataset.id }),
+          "time-set": (el, app) => {
+            const [h, m, pm] = [...app.root.querySelectorAll(".wheel")].map((w) => Math.round(w.scrollTop / 36));
+            const min = (((h + 1) % 12) + (pm ? 12 : 0)) * 60 + m * 5;
+            const [kind, id] = S.sheet.target.split(":");
+            if (kind === "anchor") S.anchors.find((a) => a.id === id).min = min;
+            else S.quiet[id] = min;
+            S.sheet = null;
+          },
+          toggle: (el) => {
+            const key = el.dataset.id;
+            S[key] = !S[key];
+            if (key === "reduced") applyMotion();
+          },
+          lead: (el) => (S.lead = +el.dataset.d),
+          appearance: (el) => {
+            S.appearance = el.dataset.id;
+            applyTheme();
+          },
+          "preview-reminder": () => {
+            S.banner = true;
+            clearTimeout(bannerTimer);
+            bannerTimer = setTimeout(() => {
+              S.banner = false;
+              sync();
+            }, 4200);
+          },
+          "onb-next": () => {
+            if (S.onb < 3) {
+              S.onb += 1;
+              return "push";
+            }
+            S.route = "today";
+            return "fade";
+          },
+          "onb-back": () => {
+            S.onb = Math.max(0, S.onb - 1);
+            return "pop";
+          },
+        };
+        let bannerTimer = 0;
+        const SELF_SYNC = new Set(["nav", "pause", "resume", "end-confirm", "skip-end", "done"]);
+
+        document.addEventListener("click", (e) => {
+          const el = e.target.closest("[data-act]");
+          if (!el || el.disabled) return;
+          if (el.classList.contains("sheet-layer") && e.target !== el) return;
+          const root = el.closest(".app");
+          const act = el.dataset.act;
+          const anim = ACTIONS[act](el, root && root._app);
+          if (!SELF_SYNC.has(act)) sync(typeof anim === "string" ? anim : undefined);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          const t = e.target;
+          if (!(t instanceof Element)) return;
+          if (t.matches("[data-lens]")) {
+            if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+              e.preventDefault();
+              startHold();
+            } else if (S.phase === "idle" && (e.key === "ArrowUp" || e.key === "ArrowRight")) {
+              e.preventDefault();
+              S.duration = clamp(S.duration + 1, 1, 60);
+              sync();
+            } else if (S.phase === "idle" && (e.key === "ArrowDown" || e.key === "ArrowLeft")) {
+              e.preventDefault();
+              S.duration = clamp(S.duration - 1, 1, 60);
+              sync();
+            }
+            return;
+          }
+          if ((e.key === " " || e.key === "Enter") && t.matches("[data-act]:not(button), [data-hold]")) {
+            e.preventDefault();
+            if (t.matches("[data-hold]")) {
+              if (!e.repeat) startHold();
+            } else t.click();
+          }
+          if (e.key === "Escape" && S.sheet) {
+            S.sheet = null;
+            sync();
+          }
+        });
+
+        document.addEventListener("keyup", (e) => {
+          if (e.key === " " || e.key === "Enter") releaseHold();
+        });
+
+        /* Pointer: the rim of the lens sets the time, its centre begins. */
+        let dial = null;
+
+        function dialTo(e) {
+          const rc = dial.getBoundingClientRect();
+          let a = Math.atan2(e.clientX - rc.left - rc.width / 2, -(e.clientY - rc.top - rc.height / 2));
+          if (a < 0) a += Math.PI * 2;
+          const prev = S.duration;
+          let m = Math.round((a / (Math.PI * 2)) * 60);
+          if (m === 0) m = prev > 30 ? 60 : 1;
+          if (prev >= 50 && m <= 10) m = 60;
+          else if (prev <= 10 && m >= 50) m = 1;
+          if (m !== prev) {
+            S.duration = m;
+            sync();
+          }
+        }
+
+        document.addEventListener("pointerdown", (e) => {
+          if (!(e.target instanceof Element)) return;
+          if (e.target.closest(".app")) S.lastTouch = performance.now();
+          if (S.route !== "today" || S.phase !== "idle") return;
+          if (e.target.closest("[data-hold]")) {
+            e.preventDefault();
+            startHold();
+            return;
+          }
+          const lens = e.target.closest("[data-lens]");
+          if (!lens) return;
+          e.preventDefault();
+          const rc = lens.getBoundingClientRect();
+          const dist =
+            (Math.hypot(e.clientX - rc.left - rc.width / 2, e.clientY - rc.top - rc.height / 2) * 260) / rc.width;
+          if (dist >= 84) {
+            dial = lens;
+            dialTo(e);
+          } else startHold();
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (dial) dialTo(e);
+          if (e.target instanceof Element && e.target.closest(".app")) S.lastTouch = performance.now();
+        });
+
+        const endPointer = () => {
+          dial = null;
+          releaseHold();
+        };
+        window.addEventListener("pointerup", endPointer);
+        window.addEventListener("pointercancel", endPointer);
+        window.addEventListener("blur", endPointer);
+        document.addEventListener("contextmenu", (e) => {
+          if (e.target instanceof Element && e.target.closest("[data-lens], [data-hold]")) e.preventDefault();
+        });
+
+        /* ----------------------------------------------------------------
+           Studio
+           ---------------------------------------------------------------- */
+        const DEVICE_TABS = [
+          ["iphone", "iPhone"],
+          ["pixel", "Pixel"],
+          ["book", "Fold open"],
+          ["tabletop", "Tabletop"],
+          ["tablet", "iPad"],
+          ["compare", "Compare all"],
+        ];
+        const SCREEN_TABS = [
+          ["onboarding", "Onboarding"],
+          ["today", "Today"],
+          ["sit", "Sit"],
+          ["complete", "Complete"],
+          ["rhythm", "Rhythm"],
+          ["settings", "Settings"],
+        ];
+        const stageEl = document.getElementById("stage");
+        const skyInput = document.getElementById("sky");
+        const skyOut = document.getElementById("sky-out");
+        const skyReset = document.getElementById("sky-reset");
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+        const resolvedTheme = () =>
+          S.appearance === "system" ? (systemDark.matches ? "dark" : "light") : S.appearance;
+        function applyTheme() {
+          document.documentElement.dataset.theme = resolvedTheme();
+        }
+        function applyMotion() {
+          document.documentElement.dataset.rm = S.reduced ? "1" : "0";
+        }
+
+        function currentScreen() {
+          if (S.route !== "today") return S.route;
+          if (S.phase === "complete") return "complete";
+          return ["crossing", "sit", "ending", "arrived"].includes(S.phase) ? "sit" : "today";
+        }
+
+        function targetHour() {
+          if (S.skyHour !== null) return S.skyHour;
+          return S.route === "onboarding" ? 6.6 : S.now / 60;
+        }
+
+        function buildSeg(id, tabs, onPick) {
+          const host = document.getElementById(id);
+          host.innerHTML = tabs
+            .map(([key, label]) => `<button type="button" data-key="${key}">${label}</button>`)
+            .join("");
+          host.addEventListener("click", (e) => {
+            const b = e.target.closest("button");
+            if (b) onPick(b.dataset.key);
+          });
+          return (active) =>
+            host
+              .querySelectorAll("button")
+              .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === active)));
+        }
+
+        const markDevice = buildSeg("seg-device", DEVICE_TABS, (key) => {
+          S.device = key;
+          buildDevices();
+        });
+        const markScreen = buildSeg("seg-screen", SCREEN_TABS, (key) => {
+          audioCtx();
+          jumpTo(key);
+        });
+        const markTheme = buildSeg(
+          "seg-theme",
+          [
+            ["light", "Light"],
+            ["dark", "Dark"],
+          ],
+          (key) => {
+            S.appearance = key;
+            applyTheme();
+            sync();
+          },
+        );
+        const markMotion = buildSeg(
+          "seg-motion",
+          [
+            ["full", "Full motion"],
+            ["reduced", "Reduced motion"],
+          ],
+          (key) => {
+            S.reduced = key === "reduced";
+            applyMotion();
+            sync();
+          },
+        );
+
+        function syncStudio() {
+          markDevice(S.device);
+          markScreen(currentScreen());
+          markTheme(resolvedTheme());
+          markMotion(S.reduced ? "reduced" : "full");
+          const h = targetHour();
+          if (document.activeElement !== skyInput) skyInput.value = h;
+          skyOut.textContent = fmt(Math.round(h * 60));
+          skyReset.disabled = S.skyHour === null;
+        }
+
+        skyInput.addEventListener("input", () => {
+          S.skyHour = +skyInput.value;
+          syncStudio();
+        });
+        skyReset.addEventListener("click", () => {
+          S.skyHour = null;
+          syncStudio();
+        });
+        systemDark.addEventListener("change", () => {
+          applyTheme();
+          sync();
+        });
+
+        function layoutStudio() {
+          const vw = document.documentElement.clientWidth;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const outer = (key) => DEVICES[key].w + DEVICES[key].bezel * 2;
+          const scale =
+            S.device === "compare"
+              ? clamp(
+                  (vw - 48) / (Math.max(outer("iphone") + outer("tablet"), outer("book") + outer("tabletop")) + 40),
+                  0.3,
+                  0.8,
+                )
+              : Math.min(1, (vw - 32) / outer(S.device));
+          const res = clamp(0.5 * scale * dpr, 0.45, 0.85);
+          APPS.forEach((a) => a.setScale(scale, res));
+        }
+
+        function buildDevices() {
+          APPS.splice(0).forEach((a) => a.destroy());
+          stageEl.innerHTML = "";
+          const keys = S.device === "compare" ? ["iphone", "tablet", null, "book", "tabletop"] : [S.device];
+          keys.forEach((key) => {
+            if (key) {
+              const app = new App(key, stageEl);
+              app.root._app = app;
+              APPS.push(app);
+            } else {
+              const br = document.createElement("div");
+              br.className = "studio-break";
+              stageEl.appendChild(br);
+            }
+          });
+          layoutStudio();
+          sync();
+        }
+        window.addEventListener("resize", layoutStudio);
+
+        /* ----------------------------------------------------------------
+           Frame loop
+           ---------------------------------------------------------------- */
+        function step(dt, ts) {
+          G.clock += dt;
+          if (!S.reduced) G.time += dt;
+          let dirty = false;
+
+          if (S.phase === "holding") {
+            S.hold = Math.min(1, S.hold + dt / HOLD_S);
+            if (S.hold >= 1 && !S.holdFull) {
+              S.holdFull = true;
+              dirty = true;
+            }
+          } else if (S.phase === "idle" && S.hold > 0) {
+            S.hold = Math.max(0, S.hold - dt / 0.7);
+          } else if (S.phase === "crossing") {
+            S.openT = Math.min(1, S.openT + dt / (S.reduced ? 0.5 : CROSS_S));
+            S.open = easeIO(S.openT);
+            if (S.openT >= 1) beginSit();
+          } else if (S.phase === "returning") {
+            S.openT = Math.max(0, S.openT - dt / (S.reduced ? 0.4 : RETURN_S));
+            S.open = easeIO(S.openT);
+            S.hold = S.open;
+            S.end = Math.min(S.end, S.open);
+            if (S.openT <= 0) {
+              resetSit();
+              dirty = true;
+            }
+          }
+
+          if ((S.phase === "sit" || S.phase === "ending") && S.sit && !S.sit.paused) {
+            const rem = S.sit.endAt - performance.now();
+            if (rem <= 0) arrive();
+            else if (rem <= END_MS) {
+              if (S.phase === "sit") {
+                S.phase = "ending";
+                dirty = true;
+              }
+              S.end = 1 - rem / END_MS;
+            }
+          }
+          if (S.phase === "arrived" && performance.now() - S.arrivedAt > ARRIVE_MS) {
+            S.phase = "complete";
+            dirty = true;
+          }
+
+          const sitting = (S.phase === "sit" || S.phase === "ending") && S.sit && !S.sit.paused;
+          const dim = !!sitting && !S.sheet && ts - S.lastTouch > 4500;
+          if (dim !== G.dim) {
+            G.dim = dim;
+            APPS.forEach((a) => a.root.toggleAttribute("data-dim", dim));
+          }
+          if (dirty) sync();
+
+          // One slow breath: about four seconds in, six out.
+          let breath = 0.5;
+          if (!S.reduced) {
+            if (S.phase === "holding") breath = 1;
+            else if (S.phase === "crossing") breath = 1 - S.open * 0.9;
+            else if (S.sit && S.sit.paused) breath = 0.3;
+            else {
+              const ph = ((G.clock - G.breathT0) % 10.5) / 10.5;
+              breath = ph < 0.4 ? sine(ph / 0.4) : 1 - sine((ph - 0.4) / 0.6);
+            }
+          }
+          G.breath = lerp(G.breath, breath, 1 - Math.exp(-dt * (S.phase === "holding" ? 1.6 : 4)));
+
+          let orb = 0.45;
+          if (S.phase === "holding") orb = 0.45 + 0.55 * S.hold;
+          else if (S.phase === "crossing" || S.phase === "sit" || S.phase === "ending")
+            orb = S.sit && S.sit.paused ? 0.55 : 1;
+          else if (S.phase === "arrived" || S.phase === "complete") orb = 0.75;
+          else if (S.phase === "returning") orb = lerp(0.45, 0.75, S.open);
+          G.orb = lerp(G.orb, orb, 1 - Math.exp(-dt * 3));
+          G.end = lerp(G.end, S.end, 1 - Math.exp(-dt * 2.5));
+
+          const dark = resolvedTheme() === "dark" ? 1 : 0;
+          G.themeT = S.reduced ? dark : lerp(G.themeT, dark, 1 - Math.exp(-dt * 5));
+          G.hour = S.reduced ? targetHour() : lerp(G.hour, targetHour(), 1 - Math.exp(-dt * 3));
+          G.scene = mixScene(sceneAt(SCENES.light, G.hour), sceneAt(SCENES.dark, G.hour), G.themeT);
+          G.room = mixScene(ROOM.light, ROOM.dark, G.themeT);
+          G.room.sanctB = mixVal(G.room.sanctB, G.scene.hor, 0.2);
+        }
+
+        let lastTs = performance.now();
+        function tick(ts) {
+          const dt = clamp((ts - lastTs) / 1000, 0, 0.06);
+          lastTs = ts;
+          step(dt, ts);
+          for (const app of APPS) app.frame(dt);
+          requestAnimationFrame(tick);
+        }
+
+        /* ----------------------------------------------------------------
+           Start. Hash parameters deep-link a view, for example
+           #device=compare&screen=rhythm&theme=dark.
+           ---------------------------------------------------------------- */
+        const params = new URLSearchParams(location.hash.slice(1));
+        if (["light", "dark", "system"].includes(params.get("theme"))) S.appearance = params.get("theme");
+        if (params.get("rm") === "1") S.reduced = true;
+        if (params.has("hour")) S.skyHour = clamp(+params.get("hour") || 0, 0, 24);
+        if (params.has("dur")) S.duration = clamp(+params.get("dur") || 10, 1, 60);
+        if (DEVICES[params.get("device")] || params.get("device") === "compare") S.device = params.get("device");
+        applyTheme();
+        applyMotion();
+        G.themeT = resolvedTheme() === "dark" ? 1 : 0;
+        G.hour = targetHour();
+        buildDevices();
+        if (SCREEN_TABS.some(([key]) => key === params.get("screen"))) jumpTo(params.get("screen"));
+        if (params.has("onb")) S.onb = clamp(+params.get("onb") || 0, 0, 3);
+        if (params.get("range") === "month") S.range = "month";
+        if (params.get("sub") === "log") S.sub = "log";
+        if (DETAIL[params.get("detail")]) S.detail = params.get("detail");
+        if (params.get("sheet") === "sound") S.sheet = { type: "sound" };
+        G.hour = targetHour();
+        sync();
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>
