@@ -395,6 +395,7 @@ describe("LocalNotifications", () => {
           type: "date",
           channelId: "moss-session-completion.low-bowl",
           date: 1_800_000_000_000,
+          delivery: "alarmClock",
         },
       },
     ]);
