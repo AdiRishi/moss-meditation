@@ -6,6 +6,7 @@
   "build": {
     "development": {
       "node": "26.13.1",
+      "pnpm": "12.23.0",
       "developmentClient": true,
       "distribution": "internal",
       "env": {
@@ -16,6 +17,7 @@
     },
     "preview": {
       "node": "26.13.1",
+      "pnpm": "12.23.0",
       "distribution": "internal",
       "android": {
         "buildType": "apk"
@@ -28,6 +30,7 @@
     },
     "production": {
       "node": "26.13.1",
+      "pnpm": "12.23.0",
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",
