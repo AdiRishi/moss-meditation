@@ -119,11 +119,11 @@ float3 scene(float2 uv) {
   float sx = (uv.x - 0.5 - uLight.x) * asp;
   float width = 0.018 + 0.1 * wy;
   float streak = exp(-sx * sx / (width * width)) * exp(-wy * 1.8);
-  // At night the streak can run straight under the lens, behind its caption, so it fades there.
+  // At night the streak can run straight under the lens, behind Today's caption, so it fades there.
   // In lens radii: the caption's centre sits about 1.4 radii below the lens centre.
   float rx = (uv.x - lc.x) * uRes.x / max(uLens.z, 1.0);
   float ry = ((uv.y - lc.y) * uRes.y / max(uLens.z, 1.0) - 1.4) / 0.3;
-  streak *= 1.0 - 0.6 * uDark * step(1.0, uLens.z) * exp(-rx * rx * 0.8 - ry * ry);
+  streak *= 1.0 - 0.6 * uDark * (1.0 - uOpen) * step(1.0, uLens.z) * exp(-rx * rx * 0.8 - ry * ry);
   float shim = 0.5 + 0.5 * vnoise(float2(uv.x * asp * 30.0, persp * 7.0 - uTime * 0.9));
   col = mix(col, uGlow, clamp(streak * shim * uGlowStr * 0.9, 0.0, 1.0));
   // Long, thin bands of light lying on the surface.

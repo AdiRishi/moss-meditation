@@ -3,6 +3,7 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { AppState, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -182,6 +183,20 @@ export function LivingHorizon({
       reducedMotion ? horizon : withTiming(horizon, { duration: durations.entranceSlow, easing: easings.move }),
     );
   }, [horizon, horizonLine, reducedMotion]);
+
+  // While a lens is drawn it sets the horizon, so the line eases back from the lens when it leaves.
+  useAnimatedReaction(
+    () => controls.lensRadius.get() > 0,
+    (hasLens, hadLens) => {
+      if (hadLens !== true || hasLens) {
+        return;
+      }
+      horizonLine.set(controls.lensY.get() / Math.max(1, height.get()));
+      horizonLine.set(
+        reducedMotion ? horizon : withTiming(horizon, { duration: durations.entranceSlow, easing: easings.move }),
+      );
+    },
+  );
 
   const uniforms = useDerivedValue(() => {
     const scale = RESOLUTION_SCALE;

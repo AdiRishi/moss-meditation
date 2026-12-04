@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, Text, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { cn } from "@/lib/cn";
-import { useAdaptiveLayout } from "@/lib/hinge";
+import { MEDIUM_BREAKPOINT, useAdaptiveLayout } from "@/lib/hinge";
 import { durations, easings, motionUnless } from "@/lib/motion";
 import { useReducedMotionPreference } from "@/providers/meditation-provider";
 
@@ -19,16 +19,19 @@ type MossSheetProps = {
 
 /**
  * A glass sheet over a dimmed screen. On a phone it rises from the bottom
- * edge, floating on iOS and flush with the edge on Android. Wide windows
- * centre it, and tabletop posture keeps it on the flat half.
+ * edge, floating on iOS and flush with the edge on Android. Wide windows,
+ * tall tablets among them, centre it, and tabletop posture keeps it on the
+ * flat half.
  */
 export function MossSheet({ visible, onClose, title, description, children, actions }: MossSheetProps) {
   const layout = useAdaptiveLayout();
+  const { width } = useWindowDimensions();
   const reducedMotion = useReducedMotionPreference();
   const entering = FadeInDown.duration(durations.entranceSlow)
     .easing(easings.enter)
     .reduceMotion(motionUnless(reducedMotion));
-  const isFlush = layout === "stacked" && process.env.EXPO_OS === "android";
+  const placement = layout === "tabletop" ? "tabletop" : width >= MEDIUM_BREAKPOINT ? "centered" : "phone";
+  const isFlush = placement === "phone" && process.env.EXPO_OS === "android";
 
   return (
     <Modal
@@ -50,9 +53,11 @@ export function MossSheet({ visible, onClose, title, description, children, acti
           pointerEvents="box-none"
           className={cn(
             "items-center",
-            layout === "tabletop" ? "absolute inset-x-0 bottom-0 h-1/2 justify-center px-2 pb-safe-offset-2" : "flex-1",
-            layout === "side-by-side" && "justify-center px-safe-offset-6 py-safe-offset-6",
-            layout === "stacked" && (isFlush ? "justify-end" : "justify-end px-2 pb-safe-offset-2"),
+            placement === "tabletop"
+              ? "absolute inset-x-0 bottom-0 h-1/2 justify-center px-2 pb-safe-offset-2"
+              : "flex-1",
+            placement === "centered" && "justify-center px-safe-offset-6 py-safe-offset-6",
+            placement === "phone" && (isFlush ? "justify-end" : "justify-end px-2 pb-safe-offset-2"),
           )}
         >
           <Animated.View

@@ -132,30 +132,50 @@ function LensZone({ layout, scene, onLayout }: { layout: AdaptiveLayout; scene: 
   );
 }
 
+type Edges = { top: number; right: number; bottom: number; left: number };
+
+function edgesBy(value: (edge: keyof Edges) => number): Edges {
+  return { top: value("top"), right: value("right"), bottom: value("bottom"), left: value("left") };
+}
+
+/** The stage's frame in window points, with the window size it was measured in. */
+type FrameRect = { x: number; y: number; width: number; height: number; windowWidth: number; windowHeight: number };
+
 /**
- * Keeps the bottom of the stage where it was while the tab bar showed, so
- * hiding the bar for a sit leaves the lens in place. A changed window drops
- * the remembered edge.
+ * Holds each edge of the stage at the widest the tab bar or sidebar has made
+ * it in this window size, so hiding them for a sit, and their return after
+ * it, leaves the lens in place. A changed window drops the held edges.
  */
-function useSteadyBottomInset(inPractice: boolean, frameHeight: number | null) {
+function useSteadyInsets(inPractice: boolean, frame: FrameRect | null): Edges {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [resting, setResting] = useState<{ width: number; height: number; edge: number } | null>(null);
+  const [resting, setResting] = useState<{ width: number; height: number; edges: Edges } | null>(null);
 
-  if (!inPractice && frameHeight !== null) {
-    const edge = frameHeight - insets.bottom;
-    if (resting?.edge !== edge || resting.width !== window.width || resting.height !== window.height) {
-      setResting({ width: window.width, height: window.height, edge });
+  if (frame === null || frame.windowWidth !== window.width || frame.windowHeight !== window.height) {
+    return insets;
+  }
+  const offsets: Edges = {
+    top: frame.y,
+    right: frame.windowWidth - frame.x - frame.width,
+    bottom: frame.windowHeight - frame.y - frame.height,
+    left: frame.x,
+  };
+  const held = resting?.width === window.width && resting.height === window.height ? resting.edges : null;
+
+  if (!inPractice) {
+    const edges = edgesBy((edge) => Math.max(offsets[edge] + insets[edge], held?.[edge] ?? 0));
+    if (
+      !held ||
+      edges.top !== held.top ||
+      edges.right !== held.right ||
+      edges.bottom !== held.bottom ||
+      edges.left !== held.left
+    ) {
+      setResting({ width: window.width, height: window.height, edges });
     }
   }
 
-  const holdsEdge =
-    inPractice &&
-    frameHeight !== null &&
-    resting !== null &&
-    resting.width === window.width &&
-    resting.height === window.height;
-  return holdsEdge ? Math.max(insets.bottom, frameHeight - resting.edge) : insets.bottom;
+  return held ? edgesBy((edge) => Math.max(insets[edge], held[edge] - offsets[edge])) : insets;
 }
 
 type PracticeStageProps = {
@@ -172,13 +192,12 @@ type PracticeStageProps = {
  */
 export function PracticeStage({ controls, inPractice, scene }: PracticeStageProps) {
   const layout = useAdaptiveLayout();
-  const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const frame = useRef<ComponentRef<typeof View>>(null);
   const measures = useRef(new Set<() => void>());
   const pendingFrame = useRef<number | null>(null);
-  const [frameHeight, setFrameHeight] = useState<number | null>(null);
-  const bottomInset = useSteadyBottomInset(inPractice, frameHeight);
+  const [frameRect, setFrameRect] = useState<FrameRect | null>(null);
+  const steadyInsets = useSteadyInsets(inPractice, frameRect);
 
   // A layout event can arrive before the native views have moved, as when a
   // foldable opens, so the lens reads its position on the next frame.
@@ -202,10 +221,10 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
     [],
   );
   useEffect(remeasure, [
-    insets.top,
-    insets.left,
-    insets.right,
-    bottomInset,
+    steadyInsets.top,
+    steadyInsets.right,
+    steadyInsets.bottom,
+    steadyInsets.left,
     window.width,
     window.height,
     layout,
@@ -225,8 +244,11 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
     </View>
   );
 
-  const onFrameLayout = (event: LayoutChangeEvent) => {
-    setFrameHeight(event.nativeEvent.layout.height);
+  const onFrameLayout = () => {
+    const { width: windowWidth, height: windowHeight } = window;
+    frame.current?.measureInWindow((x, y, width, height) => {
+      setFrameRect({ x, y, width, height, windowWidth, windowHeight });
+    });
     remeasure();
   };
 
@@ -237,10 +259,10 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
         <View
           className="flex-1"
           style={{
-            paddingTop: insets.top,
-            paddingBottom: bottomInset,
-            paddingLeft: insets.left,
-            paddingRight: insets.right,
+            paddingTop: steadyInsets.top,
+            paddingBottom: steadyInsets.bottom,
+            paddingLeft: steadyInsets.left,
+            paddingRight: steadyInsets.right,
           }}
         >
           {layout === "stacked" ? (

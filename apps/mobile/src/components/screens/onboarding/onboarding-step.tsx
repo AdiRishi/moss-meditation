@@ -147,10 +147,12 @@ export function OnboardingStep({
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerClassName="grow px-6 pt-2.5 pb-[34px]">
-        <View className="flex-1 items-center justify-center">{isWelcome ? <WelcomeLens size={196} /> : null}</View>
-        {words}
-        {children ? <View className="mt-[22px]">{children}</View> : null}
-        {foot}
+        <View className="w-full max-w-[560px] flex-1 self-center">
+          <View className="flex-1 items-center justify-center">{isWelcome ? <WelcomeLens size={196} /> : null}</View>
+          {words}
+          {children ? <View className="mt-[22px]">{children}</View> : null}
+          {foot}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

@@ -60,7 +60,7 @@ export function RhythmScreen() {
         nowMs={input.nowMs}
         stripHeight={layout === "stacked" ? 52 : layout === "tabletop" ? 44 : 58}
       />
-      {layout === "side-by-side" ? null : <DayReadout day={buildRhythmDay(selectedDateKey, input)} anchors={anchors} />}
+      {layout === "stacked" ? <DayReadout day={buildRhythmDay(selectedDateKey, input)} anchors={anchors} /> : null}
       {layout === "stacked" ? (
         <MossPressable
           accessibilityRole="button"
