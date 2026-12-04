@@ -52,6 +52,7 @@ export default (): ExpoConfig => ({
   ios: {
     icon: "./assets/expo.icon",
     bundleIdentifier,
+    supportsTablet: true,
     infoPlist: {
       // Without this, App Store Connect asks an export-compliance question
       // before every TestFlight build can be distributed.
