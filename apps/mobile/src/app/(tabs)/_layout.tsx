@@ -1,7 +1,7 @@
 import { Redirect } from "expo-router";
 
 import { AppTabs } from "@/components/app-tabs";
-import { ScreenContainerScopeProvider } from "@/components/ui/screen-containers/screen-container-scope";
+import { SCREEN_WITHOUT_HEADER, ScreenEdgesContext } from "@/components/screen-padding";
 import { useMeditation } from "@/providers/meditation-provider";
 
 export default function TabsLayout() {
@@ -15,8 +15,8 @@ export default function TabsLayout() {
   }
 
   return (
-    <ScreenContainerScopeProvider scope="tabs">
+    <ScreenEdgesContext value={SCREEN_WITHOUT_HEADER}>
       <AppTabs />
-    </ScreenContainerScopeProvider>
+    </ScreenEdgesContext>
   );
 }

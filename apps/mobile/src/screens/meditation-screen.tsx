@@ -1,49 +1,63 @@
 import { useKeepAwake } from "expo-keep-awake";
 import { Redirect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, AppState, BackHandler, useWindowDimensions, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import { AppState, BackHandler, Text, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { MossPrimaryButton, MossSecondaryButton } from "@/components/ui/moss/moss-button";
-import { completionSoundIcon, MossIcon } from "@/components/ui/moss/moss-icon";
-import { MossPressable } from "@/components/ui/moss/moss-pressable";
-import { SessionRing } from "@/components/ui/moss/session-ring";
-import { BreathingField } from "@/components/ui/moss/shaders/breathing-field";
-import { StickyFooterScrollView } from "@/components/ui/screen-containers/sticky-footer-scroll-view";
+import { OpticalLens } from "@/components/screens/practice/optical-lens";
+import { PracticeStage } from "@/components/screens/practice/practice-stage";
+import { MossButton } from "@/components/ui/moss/moss-button";
+import { MossSheet } from "@/components/ui/moss/moss-sheet";
+import { useSkyControls } from "@/components/ui/moss/sky/living-horizon";
 import { Typography } from "@/components/ui/typography";
+import { formatMinuteOfDay } from "@/domain/date-time";
 import { getCompletionSoundLabel } from "@/domain/meditation";
-import { formatRemainingTime, projectSession } from "@/domain/session-timer";
+import { anchorsFromPracticeTimes, minuteOfDay, nearestAnchor } from "@/domain/rhythm";
+import { minutesLabel } from "@/domain/rhythm-language";
+import { SESSION_ENDING_MS, formatRemainingTime, projectSession } from "@/domain/session-timer";
 import { useAsyncAction } from "@/hooks/use-async-action";
-import { useThemeColors } from "@/hooks/use-theme-colors";
 import { announce } from "@/lib/announce";
-import { crossfadeIn, crossfadeOut, durations, easings } from "@/lib/motion";
+import { useAdaptiveLayout } from "@/lib/hinge";
 import { useMeditation } from "@/providers/meditation-provider";
+
+const TICK_MS = 1_000;
+const SITTING_ORB = 1;
+const PAUSED_ORB = 0.55;
+/** Controls fade back after this long without a touch, so the sit stays quiet. */
+const DIM_AFTER_MS = 4_500;
+const DIM_FADE_MS = 1_400;
+const DIMMED_OPACITY = 0.38;
 
 export function MeditationScreen() {
   useKeepAwake("meditation-session");
   const router = useRouter();
-  const colors = useThemeColors();
-  const { width } = useWindowDimensions();
+  const layout = useAdaptiveLayout();
   const {
-    abandonSession,
     activeSession,
     completeSession,
+    endSession,
     notificationPermission,
     pauseSession,
     pendingCompletion,
     preferences,
-    reducedMotion,
     resumeSession,
   } = useMeditation();
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [completionError, setCompletionError] = useState(false);
   const [observedSessionId] = useState(activeSession?.id);
+  const [endedEarly, setEndedEarly] = useState(false);
+  const [endSheetOpen, setEndSheetOpen] = useState(false);
   const [mayHaveCompletedInBackground, setMayHaveCompletedInBackground] = useState(AppState.currentState !== "active");
   const completionStarted = useRef(false);
-  const { error: transitionError, isPending: transitionPending, run: runTransition } = useAsyncAction();
+  const transition = useAsyncAction();
+  const controls = useSkyControls({ open: 1, hold: 1, orb: SITTING_ORB });
+  const { end, orb, rest } = controls;
+  const progress = useSharedValue(0);
+  const controlsOpacity = useSharedValue(1);
+  const dimTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => setNowMs(Date.now()), 1_000);
+    const interval = setInterval(() => setNowMs(Date.now()), TICK_MS);
     return () => clearInterval(interval);
   }, []);
 
@@ -53,7 +67,6 @@ export function MeditationScreen() {
         setMayHaveCompletedInBackground(true);
         return;
       }
-
       if (activeSession && !projectSession(activeSession, Date.now()).isComplete) {
         setMayHaveCompletedInBackground(false);
       }
@@ -62,47 +75,68 @@ export function MeditationScreen() {
   }, [activeSession]);
 
   const projection = activeSession ? projectSession(activeSession, nowMs) : null;
+  const isPaused = activeSession?.status === "paused";
+  const phase = projection?.phase;
   const backgroundCompletionSoundAvailable =
     preferences.backgroundCompletionAlertsEnabled &&
     notificationPermission.status === "granted" &&
     notificationPermission.allowsSound;
   const shouldPlayCompletionSound = !backgroundCompletionSoundAvailable || !mayHaveCompletedInBackground;
 
-  const confirmEnd = useCallback(() => {
-    Alert.alert("End this session?", "An early ending will not be added to your progress.", [
-      { text: "Keep sitting", style: "cancel" },
-      {
-        text: "End session",
-        style: "destructive",
-        onPress: () => {
-          void runTransition(async () => {
-            await abandonSession();
-            router.replace("/(tabs)/today");
-          });
-        },
-      },
-    ]);
-  }, [abandonSession, router, runTransition]);
+  useEffect(() => {
+    if (!activeSession || !projection) {
+      return;
+    }
+    const linear = { duration: TICK_MS, easing: Easing.linear };
+    progress.set(withTiming(projection.elapsedMs / activeSession.plannedDurationMs, linear));
+    end.set(withTiming(projection.phase === "active" ? 0 : 1 - projection.remainingMs / SESSION_ENDING_MS, linear));
+  }, [activeSession, end, progress, projection]);
+
+  useEffect(() => {
+    rest.set(withTiming(isPaused ? 1 : 0, { duration: DIM_FADE_MS }));
+    orb.set(withTiming(isPaused ? PAUSED_ORB : SITTING_ORB, { duration: DIM_FADE_MS }));
+  }, [isPaused, orb, rest]);
+
+  const keepControlsAwake = isPaused || endSheetOpen;
+  const wake = useCallback(() => {
+    if (dimTimer.current) {
+      clearTimeout(dimTimer.current);
+    }
+    controlsOpacity.set(withTiming(1, { duration: 240 }));
+    if (!keepControlsAwake) {
+      dimTimer.current = setTimeout(() => {
+        controlsOpacity.set(withTiming(DIMMED_OPACITY, { duration: DIM_FADE_MS }));
+      }, DIM_AFTER_MS);
+    }
+  }, [controlsOpacity, keepControlsAwake]);
+
+  useEffect(() => {
+    wake();
+    return () => {
+      if (dimTimer.current) {
+        clearTimeout(dimTimer.current);
+      }
+    };
+  }, [wake]);
+
+  const controlsStyle = useAnimatedStyle(() => ({ opacity: controlsOpacity.get() }));
 
   useEffect(() => {
     if (!activeSession) {
       return;
     }
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      confirmEnd();
+      setEndSheetOpen(true);
       return true;
     });
     return () => subscription.remove();
-  }, [activeSession, confirmEnd]);
+  }, [activeSession]);
 
-  // The wind-down and the save are conveyed visually (dim, crossfades); give
-  // screen-reader users the same cues once, politely.
-  const phase = projection?.phase;
   useEffect(() => {
     if (phase === "ending") {
-      announce("Gently returning. Carry this calm into your day.");
+      announce("Gently returning.");
     } else if (phase === "complete") {
-      announce("Saving your session.");
+      announce("Saving your sit.");
     }
   }, [phase]);
 
@@ -128,16 +162,17 @@ export function MeditationScreen() {
     activeSession,
     completeSession,
     completionError,
+    observedSessionId,
     pendingCompletion?.id,
     projection?.isComplete,
     router,
     shouldPlayCompletionSound,
-    observedSessionId,
   ]);
 
   if (!activeSession || !projection) {
     if (pendingCompletion) {
-      const playSound = pendingCompletion.id === observedSessionId && shouldPlayCompletionSound ? "1" : undefined;
+      const playSound =
+        !endedEarly && pendingCompletion.id === observedSessionId && shouldPlayCompletionSound ? "1" : undefined;
       return (
         <Redirect
           href={{
@@ -147,167 +182,129 @@ export function MeditationScreen() {
         />
       );
     }
-    return <Redirect href="/(tabs)/today" />;
+    return <Redirect href={{ pathname: "/(tabs)/today", params: { returning: "1" } }} />;
   }
 
-  const isPaused = activeSession.status === "paused";
+  const wholeMinutes = Math.floor(projection.elapsedMs / 60_000);
   const isEnding = projection.phase !== "active";
-  const ringSize = Math.min(354, width - 48);
-  const sessionProgress = projection.elapsedMs / activeSession.plannedDurationMs;
+  const soundLabel = getCompletionSoundLabel(activeSession.completionSound).toLowerCase();
+  const startMinute = minuteOfDay(activeSession.startedAtMs);
+  const anchor = nearestAnchor(startMinute, anchorsFromPracticeTimes(preferences.practiceTimes));
+
+  const endSit = () => {
+    setEndSheetOpen(false);
+    setEndedEarly(true);
+    void transition.run(async () => {
+      await endSession();
+    });
+  };
+
+  const line = isPaused ? (
+    <Text className="text-center font-sans text-sm leading-[26px] text-muted">Paused</Text>
+  ) : isEnding ? (
+    <Text className="text-center font-serif text-xl leading-[26px] text-foreground italic">Gently returning.</Text>
+  ) : (
+    <Text className="text-center font-sans text-sm leading-[26px] text-muted">Silent until the {soundLabel}</Text>
+  );
+
+  const footer = (
+    <Animated.View style={controlsStyle} className="w-full items-center gap-3">
+      <View className="min-h-[26px]" accessibilityLiveRegion="polite">
+        {line}
+      </View>
+      {completionError || transition.error ? (
+        <Typography variant="small" tone="danger" align="center" accessibilityLiveRegion="polite">
+          Your sit is safe. Please try that again.
+        </Typography>
+      ) : null}
+      {completionError ? (
+        <MossButton compact onPress={() => setCompletionError(false)}>
+          Try again
+        </MossButton>
+      ) : projection.isComplete ? null : isPaused ? (
+        <View className="flex-row gap-2.5">
+          <MossButton variant="quiet" compact onPress={() => setEndSheetOpen(true)}>
+            End
+          </MossButton>
+          <MossButton
+            compact
+            isDisabled={transition.isPending}
+            onPress={() =>
+              void transition.run(async () => {
+                await resumeSession();
+              })
+            }
+          >
+            Resume
+          </MossButton>
+        </View>
+      ) : (
+        <MossButton
+          variant="quiet"
+          compact
+          isDisabled={transition.isPending}
+          onPress={() =>
+            void transition.run(async () => {
+              await pauseSession();
+            })
+          }
+        >
+          Pause
+        </MossButton>
+      )}
+    </Animated.View>
+  );
 
   return (
-    <StickyFooterScrollView.Root>
-      <StickyFooterScrollView.Body contentContainerClassName="items-center justify-center gap-6 py-8">
-        <View className="items-center gap-8">
-          <SessionRing
-            size={ringSize}
-            strokeWidth={2.5}
-            progress={sessionProgress}
-            animated={!reducedMotion}
-            live
-            drawDurationMs={durations.settle}
+    <View className="flex-1" onTouchStart={wake}>
+      <PracticeStage
+        controls={controls}
+        heading={null}
+        aside={
+          layout === "side-by-side" ? (
+            <Text className="font-sans text-[13px] leading-[19px] text-muted">
+              <Text className="font-medium text-foreground">{anchor ? `${anchor.label} sit` : "Sit"}</Text>
+              {`\nBegan at ${formatMinuteOfDay(startMinute)}`}
+            </Text>
+          ) : null
+        }
+        lens={(size) => (
+          <OpticalLens
+            size={size}
+            progress={progress}
+            hold={controls.hold}
+            open={controls.open}
+            accessible
+            accessibilityRole="timer"
+            accessibilityLabel={`${formatRemainingTime(projection.remainingMs)} remaining`}
           >
-            <BreathingField reducedMotion={reducedMotion} ending={isEnding} paused={isPaused} size={ringSize - 44} />
-          </SessionRing>
-          <View className="items-center gap-1">
-            <Typography accessibilityRole="header" variant="timer" align="center" tabularNums selectable>
+            <Typography variant="timer" align="center" selectable>
               {formatRemainingTime(projection.remainingMs)}
             </Typography>
-            {/* Fixed-height slot so caption states crossfade in place instead
-                of nudging the timer when the two-line reflection arrives.
-                self-stretch (not w-full): a percentage width collapses to zero
-                inside this content-sized, items-center parent. */}
-            <View className="h-16 self-stretch">
-              {isEnding ? (
-                <Animated.View
-                  key="ending"
-                  entering={FadeIn.duration(600).delay(250).easing(easings.enter)}
-                  exiting={crossfadeOut}
-                  accessibilityLiveRegion="polite"
-                  className="absolute inset-x-0 top-0 items-center gap-1"
-                >
-                  <Typography variant="reflection" tone="muted" align="center">
-                    Gently returning.
-                  </Typography>
-                  <Typography variant="small" tone="muted" align="center">
-                    Carry this calm into your day.
-                  </Typography>
-                </Animated.View>
-              ) : (
-                <Animated.View
-                  key={isPaused ? "paused" : "counting"}
-                  entering={crossfadeIn}
-                  exiting={crossfadeOut}
-                  className="absolute inset-x-0 top-0 items-center"
-                >
-                  <Typography tone="muted" align="center">
-                    {isPaused ? "Paused" : "Time remaining"}
-                  </Typography>
-                </Animated.View>
-              )}
-            </View>
-          </View>
-        </View>
-      </StickyFooterScrollView.Body>
-
-      <StickyFooterScrollView.Footer className="gap-6 bg-transparent">
-        {!isEnding ? (
-          <Animated.View exiting={crossfadeOut} className="flex-row items-center justify-center gap-2">
-            <MossIcon name={completionSoundIcon(activeSession.completionSound)} size={15} tintColor={colors.muted} />
-            <Typography variant="small" tone="muted">
-              Ends with {getCompletionSoundLabel(activeSession.completionSound)}
-            </Typography>
-          </Animated.View>
-        ) : null}
-
-        {transitionError || completionError ? (
-          <Animated.View entering={crossfadeIn}>
-            <Typography variant="small" tone="danger" accessibilityLiveRegion="polite" align="center">
-              Your session is safe. Please try that action again.
-            </Typography>
-          </Animated.View>
-        ) : null}
-
-        {/* A fixed-height stage sized to the tallest state (two stacked
-            buttons), so controls crossfade in place and nothing below the
-            ring ever jumps mid-session. */}
-        <View className="h-[124px] justify-end">
-          {completionError ? (
-            <Animated.View
-              key="completion-error"
-              entering={crossfadeIn}
-              exiting={crossfadeOut}
-              className="absolute inset-x-0 bottom-0 gap-3"
-            >
-              <MossPrimaryButton onPress={() => setCompletionError(false)}>Try again</MossPrimaryButton>
-              <MossSecondaryButton onPress={confirmEnd}>End session</MossSecondaryButton>
-            </Animated.View>
-          ) : projection.isComplete ? (
-            <Animated.View
-              key="saving"
-              entering={crossfadeIn}
-              exiting={crossfadeOut}
-              className="absolute inset-x-0 bottom-0 min-h-14 justify-center"
-            >
-              <Typography variant="small" tone="muted" align="center" accessibilityLiveRegion="polite">
-                Saving your session…
-              </Typography>
-            </Animated.View>
-          ) : isPaused ? (
-            <Animated.View
-              key="paused"
-              entering={crossfadeIn}
-              exiting={crossfadeOut}
-              className="absolute inset-x-0 bottom-0 gap-3"
-            >
-              <MossPrimaryButton
-                isDisabled={transitionPending}
-                onPress={() =>
-                  void runTransition(async () => {
-                    await resumeSession();
-                  })
-                }
-              >
-                {transitionPending ? "Resuming…" : "Resume"}
-              </MossPrimaryButton>
-              <MossSecondaryButton onPress={confirmEnd}>End session</MossSecondaryButton>
-            </Animated.View>
-          ) : isEnding ? (
-            <Animated.View
-              key="ending"
-              entering={crossfadeIn}
-              exiting={crossfadeOut}
-              className="absolute inset-x-0 bottom-0"
-            >
-              <MossSecondaryButton onPress={confirmEnd}>End session</MossSecondaryButton>
-            </Animated.View>
-          ) : (
-            <Animated.View
-              key="sitting"
-              entering={crossfadeIn}
-              exiting={crossfadeOut}
-              className="absolute inset-x-0 bottom-0 items-center"
-            >
-              <MossPressable
-                accessibilityLabel="Pause session"
-                accessibilityRole="button"
-                accessibilityState={{ disabled: transitionPending }}
-                feedback="scale"
-                pressedScale={0.96}
-                className="size-16 items-center justify-center rounded-full border border-border bg-surface"
-                disabled={transitionPending}
-                onPress={() =>
-                  void runTransition(async () => {
-                    await pauseSession();
-                  })
-                }
-              >
-                <MossIcon name="pause" size={22} tintColor={colors.foreground} />
-              </MossPressable>
-            </Animated.View>
-          )}
-        </View>
-      </StickyFooterScrollView.Footer>
-    </StickyFooterScrollView.Root>
+          </OpticalLens>
+        )}
+        footer={footer}
+      />
+      <MossSheet
+        visible={endSheetOpen}
+        onClose={() => setEndSheetOpen(false)}
+        title="End this sit?"
+        description={
+          wholeMinutes >= 1
+            ? `You have sat for ${minutesLabel(wholeMinutes)}. It will be saved as a ${wholeMinutes} minute sit.`
+            : "Sits under a minute are not saved."
+        }
+        actions={
+          <>
+            <MossButton variant="quiet" className="flex-1 px-4" onPress={endSit}>
+              End sit
+            </MossButton>
+            <MossButton className="flex-1 px-4" onPress={() => setEndSheetOpen(false)}>
+              Keep sitting
+            </MossButton>
+          </>
+        }
+      />
+    </View>
   );
 }

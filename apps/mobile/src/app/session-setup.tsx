@@ -1,10 +1,6 @@
-import { ObservedRoute } from "@/components/observed-route";
-import { SessionSetupScreen } from "@/screens/session-setup-screen";
+import { Redirect } from "expo-router";
 
+/** Sits begin from the lens on Today; older links and notifications land there. */
 export default function SessionSetup() {
-  return (
-    <ObservedRoute>
-      <SessionSetupScreen />
-    </ObservedRoute>
-  );
+  return <Redirect href="/(tabs)/today" />;
 }

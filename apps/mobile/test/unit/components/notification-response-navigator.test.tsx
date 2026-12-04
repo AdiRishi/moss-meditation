@@ -4,11 +4,11 @@ import * as Notifications from "expo-notifications";
 import { NotificationResponseNavigator } from "@/components/notification-response-navigator";
 import { useMeditation } from "@/providers/meditation-provider";
 
-const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
 
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useRouter: () => ({ navigate: mockNavigate, replace: mockReplace }),
 }));
 
 jest.mock("@/providers/meditation-provider", () => ({
@@ -57,7 +57,7 @@ describe("NotificationResponseNavigator", () => {
     mockedUseLastResponse.mockReturnValue(weeklyReminderResponse());
     const screen = await render(<NotificationResponseNavigator />);
 
-    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
 
     mockedUseMeditation.mockReturnValue({
       activeSession: { id: "started-session" },
@@ -69,7 +69,7 @@ describe("NotificationResponseNavigator", () => {
     } as unknown as ReturnType<typeof useMeditation>);
     await screen.rerender(<NotificationResponseNavigator />);
 
-    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -78,15 +78,15 @@ describe("NotificationResponseNavigator", () => {
     mockedUseLastResponse.mockReturnValue(response);
     const screen = await render(<NotificationResponseNavigator />);
 
-    expect(mockPush).toHaveBeenCalledTimes(1);
-    expect(mockPush).toHaveBeenLastCalledWith("/session-setup");
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenLastCalledWith("/(tabs)/today");
 
     mockedUseLastResponse.mockReturnValue(null);
     await screen.rerender(<NotificationResponseNavigator />);
     mockedUseLastResponse.mockReturnValue(response);
     await screen.rerender(<NotificationResponseNavigator />);
 
-    expect(mockPush).toHaveBeenCalledTimes(2);
+    expect(mockNavigate).toHaveBeenCalledTimes(2);
   });
 
   it("keeps local-data recovery visible when storage cannot be read", async () => {
@@ -103,7 +103,7 @@ describe("NotificationResponseNavigator", () => {
     await render(<NotificationResponseNavigator />);
 
     expect(Notifications.clearLastNotificationResponse).toHaveBeenCalled();
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
   });
 

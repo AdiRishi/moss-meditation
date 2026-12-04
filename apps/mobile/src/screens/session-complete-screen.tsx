@@ -1,109 +1,55 @@
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { BackHandler, View } from "react-native";
-import Animated, { FadeInUp, useAnimatedReaction, useSharedValue, withTiming } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { useEffect, useRef } from "react";
+import { BackHandler, Text, View } from "react-native";
+import Animated, { Easing, FadeIn, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { MossPrimaryButton } from "@/components/ui/moss/moss-button";
+import { OpticalLens } from "@/components/screens/practice/optical-lens";
+import { PracticeStage } from "@/components/screens/practice/practice-stage";
+import { MossButton } from "@/components/ui/moss/moss-button";
 import { MossPressable } from "@/components/ui/moss/moss-pressable";
-import { SessionRing } from "@/components/ui/moss/session-ring";
-import { StickyFooterScrollView } from "@/components/ui/screen-containers/sticky-footer-scroll-view";
+import { useSkyControls } from "@/components/ui/moss/sky/living-horizon";
 import { Typography } from "@/components/ui/typography";
-import { formatLocalDateLabel, formatWallClockTime } from "@/domain/date-time";
-import { type Feeling } from "@/domain/meditation";
+import { FEELINGS } from "@/domain/meditation";
+import { anchorsFromPracticeTimes, sessionMinutes } from "@/domain/rhythm";
+import { minutesLabel, timingPhrase } from "@/domain/rhythm-language";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCompletionSounds } from "@/hooks/use-completion-sounds";
-import { useSelectionTransition } from "@/hooks/use-selection-transition";
+import { cn } from "@/lib/cn";
 import { impactHaptic } from "@/lib/haptics";
-import { crossfadeIn, durations, easings, reducedFadeIn } from "@/lib/motion";
+import { durations, easings, motionUnless } from "@/lib/motion";
 import { useMeditation } from "@/providers/meditation-provider";
 
-const FEELINGS: readonly { id: Feeling; label: string }[] = [
-  { id: "calm", label: "Calm" },
-  { id: "clear", label: "Clear" },
-  { id: "grounded", label: "Grounded" },
-  { id: "other", label: "Other" },
-];
-
-function FeelingChip({
-  label,
-  isSelected,
-  disabled,
-  onSelect,
-}: {
-  label: string;
-  isSelected: boolean;
-  disabled: boolean;
-  onSelect: () => void;
-}) {
-  const { fillStyle } = useSelectionTransition(isSelected);
-
-  return (
-    <MossPressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: isSelected, disabled }}
-      feedback="scale"
-      pressedScale={0.96}
-      className="min-h-11 justify-center rounded-full border border-stone px-5"
-      disabled={disabled}
-      onPress={onSelect}
-    >
-      <Animated.View
-        pointerEvents="none"
-        style={fillStyle}
-        className="absolute inset-0 rounded-full border border-accent bg-accent-soft"
-      />
-      <Typography variant="small">{label}</Typography>
-    </MossPressable>
-  );
-}
+const ARRIVED_ORB = 0.75;
+/** The sound and its ripple play out before the words return. */
+const ARRIVAL_PAUSE_MS = 3_200;
+const RIPPLE_SECONDS = 2.6;
 
 export function SessionCompleteScreen() {
   const router = useRouter();
   const { id, playSound } = useLocalSearchParams<{ id?: string; playSound?: string }>();
-  const { acknowledgeSession, completedSessions, pendingCompletion, reducedMotion, setSessionFeeling } =
+  const { acknowledgeSession, completedSessions, pendingCompletion, preferences, reducedMotion, setSessionFeeling } =
     useMeditation();
-  const completionSoundStarted = useRef(false);
   const { play, stop } = useCompletionSounds();
   const action = useAsyncAction();
+  const completionSoundStarted = useRef(false);
+  const controls = useSkyControls({ open: 1, hold: 1, end: 1, orb: ARRIVED_ORB });
+  const progress = useSharedValue(1);
   const session = completedSessions.find((item) => item.id === id) ?? pendingCompletion;
-  const [nowMs] = useState(() => Date.now());
   const sessionId = session?.id;
   const sessionCompletionSound = session?.completionSound;
-  const durationMinutes = session ? Math.round(session.durationMs / 60_000) : 0;
-
-  // The minutes are earned, not printed: count up over the same exhale the
-  // ring draws on, landing together.
-  const [displayMinutes, setDisplayMinutes] = useState(() => (reducedMotion ? durationMinutes : 0));
-  const countedMinutes = useSharedValue(reducedMotion ? durationMinutes : 0);
+  const arriving = playSound === "1";
+  const { pulse } = controls;
 
   useEffect(() => {
-    if (reducedMotion) {
-      // The reaction below carries the final value into displayMinutes.
-      countedMinutes.set(durationMinutes);
-      return;
-    }
-    countedMinutes.set(withTiming(durationMinutes, { duration: durations.halfBreath, easing: easings.draw }));
-  }, [countedMinutes, durationMinutes, reducedMotion]);
-
-  useAnimatedReaction(
-    () => Math.round(countedMinutes.get()),
-    (value, previous) => {
-      if (value !== previous) {
-        scheduleOnRN(setDisplayMinutes, value);
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (!sessionId || !sessionCompletionSound || playSound !== "1" || completionSoundStarted.current) {
+    if (!sessionId || !sessionCompletionSound || !arriving || completionSoundStarted.current) {
       return;
     }
     completionSoundStarted.current = true;
     impactHaptic();
+    pulse.set(0);
+    pulse.set(withTiming(RIPPLE_SECONDS, { duration: RIPPLE_SECONDS * 1000, easing: Easing.linear }));
     void play(sessionCompletionSound).catch(() => undefined);
-  }, [play, playSound, sessionCompletionSound, sessionId]);
+  }, [arriving, play, pulse, sessionCompletionSound, sessionId]);
 
   useEffect(() => {
     if (!sessionId) {
@@ -117,12 +63,11 @@ export function SessionCompleteScreen() {
     return <Redirect href="/(tabs)/today" />;
   }
 
-  const dateLabel = formatLocalDateLabel(session.localDate, nowMs);
-
-  const enter = (delayMs: number) =>
-    reducedMotion
-      ? reducedFadeIn
-      : FadeInUp.duration(durations.completionEntrance).delay(delayMs).easing(easings.enter);
+  const minutes = sessionMinutes(session);
+  const entering = FadeIn.duration(durations.settle)
+    .delay(arriving ? ARRIVAL_PAUSE_MS : 150)
+    .easing(easings.enter)
+    .reduceMotion(motionUnless(reducedMotion));
 
   const done = async () => {
     const completed = await action.run(async () => {
@@ -130,80 +75,91 @@ export function SessionCompleteScreen() {
       await acknowledgeSession(session.id);
     });
     if (completed) {
-      router.replace("/(tabs)/today");
+      router.replace({ pathname: "/(tabs)/today", params: { returning: "1" } });
     }
   };
 
   return (
-    <StickyFooterScrollView.Root>
-      <StickyFooterScrollView.Body contentContainerClassName="pt-16">
-        <View className="items-center gap-12">
-          <Animated.View entering={crossfadeIn}>
-            <SessionRing
-              size={136}
-              strokeWidth={2.5}
-              progress={1}
-              animated={!reducedMotion}
-              drawDurationMs={durations.halfBreath}
-            >
-              <View
-                accessible
-                accessibilityLabel={`You sat for ${durationMinutes} ${durationMinutes === 1 ? "minute" : "minutes"}`}
-                className="items-center"
-              >
-                <Typography variant="h1" align="center" tabularNums>
-                  {displayMinutes}
-                </Typography>
-                <Typography variant="caption" tone="muted" align="center">
-                  min
-                </Typography>
-              </View>
-            </SessionRing>
-          </Animated.View>
-          <Animated.View entering={enter(100)} className="items-center gap-2">
-            <Typography accessibilityRole="header" variant="h2" align="center">
-              Session complete.
+    <PracticeStage
+      controls={controls}
+      heading={
+        <Animated.View entering={entering}>
+          <Typography variant="reflection">Welcome back.</Typography>
+          <Typography accessibilityRole="header" variant="h1" className="mt-1.5">
+            You sat for {minutesLabel(minutes)}.
+          </Typography>
+          <Typography variant="support" className="mt-2.5" selectable>
+            {timingPhrase(session, anchorsFromPracticeTimes(preferences.practiceTimes))}
+          </Typography>
+        </Animated.View>
+      }
+      lens={(size) => (
+        <OpticalLens size={size} progress={progress} hold={controls.hold} open={controls.open}>
+          <Animated.View
+            entering={entering}
+            className="items-center"
+            accessible
+            accessibilityLabel={minutesLabel(minutes)}
+          >
+            <Typography variant="numeral" align="center">
+              {minutes}
             </Typography>
-            <Typography tone="muted" align="center" selectable>
-              {dateLabel}, {formatWallClockTime(session.completedAtMs, session.timezoneOffsetMinutes)}
+            <Typography variant="eyebrow" align="center" className="mt-1.5">
+              {minutes === 1 ? "minute" : "minutes"}
             </Typography>
           </Animated.View>
-
-          <Animated.View entering={enter(180)} className="items-center gap-5">
-            <Typography variant="h3" tone="muted" align="center">
-              How do you feel?
-            </Typography>
-            <View accessibilityRole="radiogroup" className="flex-row flex-wrap justify-center gap-2">
-              {FEELINGS.map((feeling) => (
-                <FeelingChip
+        </OpticalLens>
+      )}
+      footer={
+        <Animated.View entering={entering} className="w-full max-w-[420px] gap-2.5 self-center">
+          <View className="flex-row justify-between">
+            <Text className="font-sans text-[13px] leading-[18px] font-medium text-foreground">How do you feel?</Text>
+            <Text className="font-sans text-[13px] leading-[18px] text-faint">Optional</Text>
+          </View>
+          <View accessibilityRole="radiogroup" accessibilityLabel="How do you feel?" className="flex-row gap-1.5">
+            {FEELINGS.map((feeling) => {
+              const selected = session.feeling === feeling.id;
+              return (
+                <MossPressable
                   key={feeling.id}
-                  label={feeling.label}
-                  isSelected={session.feeling === feeling.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected, disabled: action.isPending }}
                   disabled={action.isPending}
-                  onSelect={() => {
+                  feedback="scale"
+                  pressedScale={0.96}
+                  className={cn(
+                    "h-[42px] flex-1 items-center justify-center rounded-full",
+                    selected ? "bg-action" : "border border-line-soft bg-fill",
+                  )}
+                  onPress={() => {
                     impactHaptic();
                     void action.run(async () => {
                       await setSessionFeeling(session.id, feeling.id);
                     });
                   }}
-                />
-              ))}
-            </View>
-          </Animated.View>
-        </View>
-      </StickyFooterScrollView.Body>
-      <StickyFooterScrollView.Footer>
-        {action.error ? (
-          <Animated.View entering={crossfadeIn} className="pb-3">
-            <Typography variant="small" tone="danger" accessibilityLiveRegion="polite" align="center">
-              That change couldn’t be saved. Please try again.
+                >
+                  <Text
+                    className={cn(
+                      "font-sans text-[13.5px] font-medium",
+                      selected ? "text-action-ink" : "text-foreground",
+                    )}
+                  >
+                    {feeling.label}
+                  </Text>
+                </MossPressable>
+              );
+            })}
+          </View>
+          {action.error ? (
+            <Typography variant="small" tone="danger" align="center" accessibilityLiveRegion="polite">
+              That change could not be saved. Please try again.
             </Typography>
-          </Animated.View>
-        ) : null}
-        <MossPrimaryButton isDisabled={action.isPending} onPress={() => void done()}>
-          {action.isPending ? "Saving…" : "Done"}
-        </MossPrimaryButton>
-      </StickyFooterScrollView.Footer>
-    </StickyFooterScrollView.Root>
+          ) : null}
+          <MossButton className="mt-1.5 w-full" isDisabled={action.isPending} onPress={() => void done()}>
+            Done
+          </MossButton>
+        </Animated.View>
+      }
+    />
   );
 }

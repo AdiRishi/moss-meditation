@@ -57,7 +57,7 @@ export function NotificationResponseNavigator() {
     } else if (activeSession) {
       router.replace("/meditation");
     } else if (preferences.onboardingCompleted) {
-      router.push("/session-setup");
+      router.navigate("/(tabs)/today");
     } else {
       router.replace("/");
     }

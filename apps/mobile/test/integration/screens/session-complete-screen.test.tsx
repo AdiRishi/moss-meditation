@@ -59,7 +59,7 @@ describe("SessionCompleteScreen", () => {
     const store = new InMemoryMeditationStore({ completedSessions: [completedSession()] });
     const { getByText } = await renderMeditationScreen(<SessionCompleteScreen />, { store });
 
-    await waitFor(() => getByText("Session complete."));
+    await waitFor(() => getByText("You sat for 10 minutes."));
     await fireEvent.press(getByText("Calm"));
     await waitFor(async () => {
       await expect(store.listCompletedSessions()).resolves.toEqual([
@@ -68,7 +68,9 @@ describe("SessionCompleteScreen", () => {
     });
 
     await fireEvent.press(getByText("Done"));
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/(tabs)/today"));
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith({ pathname: "/(tabs)/today", params: { returning: "1" } }),
+    );
     await expect(store.listCompletedSessions()).resolves.toEqual([
       expect.objectContaining({ id: "completed-session", acknowledgedAtMs: expect.any(Number) }),
     ]);
@@ -79,7 +81,7 @@ describe("SessionCompleteScreen", () => {
     const store = new InMemoryMeditationStore({ completedSessions: [completedSession()] });
     const { getByText } = await renderMeditationScreen(<SessionCompleteScreen />, { store });
 
-    await waitFor(() => getByText("Session complete."));
+    await waitFor(() => getByText("You sat for 10 minutes."));
     await fireEvent.press(getByText("Calm"));
     await waitFor(async () => {
       await expect(store.listCompletedSessions()).resolves.toEqual([
@@ -95,12 +97,21 @@ describe("SessionCompleteScreen", () => {
     });
   });
 
-  it("shows the completion time in the timezone where the session ended", async () => {
+  it("places the sit against the morning anchor it began near", async () => {
+    const store = new InMemoryMeditationStore({ completedSessions: [completedSession()] });
+    const { getByText } = await renderMeditationScreen(<SessionCompleteScreen />, { store });
+
+    await waitFor(() =>
+      expect(getByText(`Began at ${expectedWallClockTime(7, 0)}, right on your morning anchor.`)).toBeOnTheScreen(),
+    );
+  });
+
+  it("reads the start time in the time zone where the sit happened", async () => {
     const store = new InMemoryMeditationStore({ completedSessions: [travelledSession()] });
     const { getByText } = await renderMeditationScreen(<SessionCompleteScreen />, { store });
-    const completionTime = expectedWallClockTime(10, 10);
-    const completionTimePattern = new RegExp(completionTime.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 
-    await waitFor(() => expect(getByText(completionTimePattern)).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(getByText(`Began at ${expectedWallClockTime(10, 0)}, 3 h after your morning anchor.`)).toBeOnTheScreen(),
+    );
   });
 });
