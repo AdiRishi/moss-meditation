@@ -14,6 +14,7 @@ import type { AppPreferences, PracticeTime } from "@/domain/meditation";
 import { ON_TIME_WINDOW_MINUTES } from "@/domain/rhythm";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCompletionSounds } from "@/hooks/use-completion-sounds";
+import { usePreferenceEdits } from "@/hooks/use-preference-edits";
 import { getAppVersion } from "@/lib/app-version";
 import { confirmDeleteMossData } from "@/lib/confirm-delete-moss-data";
 import { useMeditation, type NotificationPreferencesSaveResult } from "@/providers/meditation-provider";
@@ -48,21 +49,16 @@ function anchorMinute(time: PracticeTime) {
  * completion alert in step with it.
  */
 function useSaveSettings() {
-  const { notificationPermission, saveNotificationPreferences } = useMeditation();
-  const action = useAsyncAction();
-  const [notice, setNotice] = useState<string | null>(null);
+  const { saveNotificationPreferences } = useMeditation();
+  const [message, setMessage] = useState<string | null>(null);
 
-  const save = (preferences: AppPreferences) =>
-    void action.run(async () => {
-      const wantsNotifications = preferences.backgroundCompletionAlertsEnabled || preferences.remindersEnabled;
-      const result = await saveNotificationPreferences(preferences, {
-        requestPermission:
-          wantsNotifications && notificationPermission.status !== "granted" && notificationPermission.canAskAgain,
-      });
-      setNotice(SAVE_NOTICES[result.status] ?? null);
-    });
+  const save = (changes: Partial<AppPreferences>) => {
+    saveNotificationPreferences(changes, { requestPermission: true }).then(
+      (result) => setMessage(SAVE_NOTICES[result.status] ?? null),
+      () => setMessage("That change could not be saved. Please try again."),
+    );
+  };
 
-  const message = action.error ? "That change could not be saved. Please try again." : notice;
   return { save, message };
 }
 
@@ -90,7 +86,6 @@ function SchedulePanel() {
   const { save, message } = useSaveSettings();
   const updateTime = (id: string, update: Partial<PracticeTime>) =>
     save({
-      ...preferences,
       practiceTimes: preferences.practiceTimes.map((time) => (time.id === id ? { ...time, ...update } : time)),
     });
 
@@ -105,7 +100,7 @@ function SchedulePanel() {
       <SettingField label="Days you plan to sit">
         <WeekdayChips
           selected={preferences.selectedWeekdays}
-          onChange={(selectedWeekdays) => save({ ...preferences, selectedWeekdays })}
+          onChange={(selectedWeekdays) => save({ selectedWeekdays })}
         />
       </SettingField>
       <SettingField label="Anchor times">
@@ -172,16 +167,14 @@ function AlertsPanel() {
           <MossSwitch
             accessibilityLabel="Completion sound when locked"
             value={preferences.backgroundCompletionAlertsEnabled}
-            onValueChange={(backgroundCompletionAlertsEnabled) =>
-              save({ ...preferences, backgroundCompletionAlertsEnabled })
-            }
+            onValueChange={(backgroundCompletionAlertsEnabled) => save({ backgroundCompletionAlertsEnabled })}
           />
         </SettingRow>
         <SettingRow label="Reminders" detail="One quiet notification before each anchor." last>
           <MossSwitch
             accessibilityLabel="Reminders"
             value={preferences.remindersEnabled}
-            onValueChange={(remindersEnabled) => save({ ...preferences, remindersEnabled })}
+            onValueChange={(remindersEnabled) => save({ remindersEnabled })}
           />
         </SettingRow>
       </SettingField>
@@ -208,7 +201,6 @@ function AlertsPanel() {
               value={LEAD_OPTIONS.some((option) => option.value === lead) ? lead : 0}
               onChange={(reminderLeadMinutes) =>
                 save({
-                  ...preferences,
                   practiceTimes: preferences.practiceTimes.map((time) => ({ ...time, reminderLeadMinutes })),
                 })
               }
@@ -219,15 +211,13 @@ function AlertsPanel() {
               <TimeButton
                 label="Quiet hours begin"
                 minute={preferences.quietHours.startMinute}
-                onChange={(startMinute) =>
-                  save({ ...preferences, quietHours: { ...preferences.quietHours, startMinute } })
-                }
+                onChange={(startMinute) => save({ quietHours: { ...preferences.quietHours, startMinute } })}
                 testID="quiet-hours.start"
               />
               <TimeButton
                 label="Quiet hours end"
                 minute={preferences.quietHours.endMinute}
-                onChange={(endMinute) => save({ ...preferences, quietHours: { ...preferences.quietHours, endMinute } })}
+                onChange={(endMinute) => save({ quietHours: { ...preferences.quietHours, endMinute } })}
                 testID="quiet-hours.end"
               />
             </SettingRow>
@@ -275,7 +265,7 @@ function SoundPanel() {
           onSelect={(completionSound) => {
             void play(completionSound).catch(() => undefined);
             if (completionSound !== preferences.completionSound) {
-              save({ ...preferences, completionSound });
+              save({ completionSound });
             }
           }}
         />
@@ -286,12 +276,8 @@ function SoundPanel() {
 }
 
 function AppearancePanel() {
-  const { preferences, savePreferences } = useMeditation();
-  const action = useAsyncAction();
-  const save = (next: AppPreferences) =>
-    void action.run(async () => {
-      await savePreferences(next);
-    });
+  const { preferences } = useMeditation();
+  const { edit, failed } = usePreferenceEdits();
 
   return (
     <View>
@@ -305,7 +291,7 @@ function AppearancePanel() {
           accessibilityLabel="Theme"
           options={THEME_OPTIONS}
           value={preferences.appearance}
-          onChange={(appearance) => save({ ...preferences, appearance })}
+          onChange={(appearance) => edit({ appearance })}
         />
       </SettingField>
       <SettingField>
@@ -317,11 +303,11 @@ function AppearancePanel() {
           <MossSwitch
             accessibilityLabel="Reduced motion"
             value={preferences.reducedMotion}
-            onValueChange={(reducedMotion) => save({ ...preferences, reducedMotion })}
+            onValueChange={(reducedMotion) => edit({ reducedMotion })}
           />
         </SettingRow>
       </SettingField>
-      <Notice>{action.error ? "That change could not be saved. Please try again." : null}</Notice>
+      <Notice>{failed ? "That change could not be saved. Please try again." : null}</Notice>
     </View>
   );
 }

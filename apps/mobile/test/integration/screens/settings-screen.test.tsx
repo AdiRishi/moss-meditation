@@ -4,7 +4,11 @@ import { DEFAULT_PREFERENCES } from "@/domain/meditation";
 import { SettingsScreen } from "@/screens/settings-screen";
 
 import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
-import { createNotifications, renderMeditationScreen } from "../../helpers/render-meditation-screen";
+import {
+  createNotifications,
+  notificationPermission,
+  renderMeditationScreen,
+} from "../../helpers/render-meditation-screen";
 import { resetWindowSize, setWindowSize } from "../../helpers/window-size";
 
 const mockPush = jest.fn();
@@ -71,6 +75,29 @@ describe("SettingsScreen", () => {
     await waitFor(() => expect(getByRole("checkbox", { name: "Saturday" })).toBeChecked());
     const saved = await store.loadPreferences();
     expect([...saved.selectedWeekdays].sort((left, right) => left - right)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("keeps a second change made while reminders are still being rescheduled", async () => {
+    await setWindowSize(1024, 768);
+    const notifications = createNotifications();
+    const { getByRole, store } = await renderMeditationScreen(<SettingsScreen />, { notifications });
+    await waitFor(() => expect(getByRole("checkbox", { name: "Saturday" })).toBeOnTheScreen());
+    let finishRescheduling = () => {};
+    notifications.rescheduleWeeklyReminders.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishRescheduling = () => resolve({ permission: notificationPermission("granted"), scheduledCount: 10 });
+        }),
+    );
+
+    await fireEvent.press(getByRole("checkbox", { name: "Saturday" }));
+    await fireEvent.press(getByRole("checkbox", { name: "Sunday" }));
+    finishRescheduling();
+
+    await waitFor(() => expect(getByRole("checkbox", { name: "Sunday" })).toBeChecked());
+    expect(getByRole("checkbox", { name: "Saturday" })).toBeChecked();
+    const saved = await store.loadPreferences();
+    expect([...saved.selectedWeekdays].sort((left, right) => left - right)).toEqual([0, 1, 2, 3, 4, 5, 6]);
   });
 
   it("switches to the chosen section and saves the theme", async () => {

@@ -7,9 +7,10 @@ import { MossIcon } from "@/components/ui/moss/moss-icon";
 import { MossPressable } from "@/components/ui/moss/moss-pressable";
 import { MossSwitch } from "@/components/ui/moss/moss-switch";
 import { SettingRow } from "@/components/ui/moss/setting-row";
-import { COMPLETION_SOUNDS, type AppPreferences } from "@/domain/meditation";
+import { COMPLETION_SOUNDS } from "@/domain/meditation";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCompletionSounds } from "@/hooks/use-completion-sounds";
+import { usePreferenceEdits } from "@/hooks/use-preference-edits";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { cn } from "@/lib/cn";
 import { useMeditation } from "@/providers/meditation-provider";
@@ -17,16 +18,16 @@ import { useMeditation } from "@/providers/meditation-provider";
 export function OnboardingSignalsScreen() {
   const router = useRouter();
   const colors = useThemeColors();
-  const { preferences, savePreferences, saveNotificationPreferences } = useMeditation();
+  const { preferences, saveNotificationPreferences } = useMeditation();
   const { play } = useCompletionSounds();
   const action = useAsyncAction();
   const lead = reminderLeadMinutes(preferences);
-  const update = (next: Partial<AppPreferences>) => void action.run(() => savePreferences({ ...preferences, ...next }));
+  const { edit: update, failed } = usePreferenceEdits();
 
   const finish = async () => {
     const finished = await action.run(async () => {
       await saveNotificationPreferences(
-        { ...preferences, onboardingStep: "complete", onboardingCompleted: true },
+        { onboardingStep: "complete", onboardingCompleted: true },
         { requestPermission: preferences.backgroundCompletionAlertsEnabled || preferences.remindersEnabled },
       );
     });
@@ -44,7 +45,13 @@ export function OnboardingSignalsScreen() {
       onNext={() => void finish()}
       nextLabel="Start practising"
       busy={action.isPending}
-      error={action.error ? "Setup could not finish. Your choices are still here. Please try again." : null}
+      error={
+        action.error
+          ? "Setup could not finish. Your choices are still here. Please try again."
+          : failed
+            ? "That could not be saved. Please try again."
+            : null
+      }
     >
       <View
         accessibilityRole="radiogroup"

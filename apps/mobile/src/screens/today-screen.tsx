@@ -114,7 +114,7 @@ export function TodayScreen() {
 
   const begin = async () => {
     try {
-      await startSession(minutesRef.current, preferences.completionSound);
+      await startSession(minutesRef.current);
     } catch {
       setStartFailed(true);
       setPhase("idle");
@@ -193,7 +193,7 @@ export function TodayScreen() {
   const chooseSound = (sound: CompletionSound) => {
     void play(sound).catch(() => undefined);
     if (sound !== preferences.completionSound) {
-      void savePreferences({ ...preferences, completionSound: sound });
+      void savePreferences({ completionSound: sound });
     }
   };
 

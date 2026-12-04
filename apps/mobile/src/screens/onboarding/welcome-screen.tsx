@@ -6,11 +6,11 @@ import { useMeditation } from "@/providers/meditation-provider";
 
 export function WelcomeScreen() {
   const router = useRouter();
-  const { preferences, savePreferences } = useMeditation();
+  const { savePreferences } = useMeditation();
   const action = useAsyncAction();
 
   const next = async () => {
-    if (await action.run(() => savePreferences({ ...preferences, onboardingStep: "goal" }))) {
+    if (await action.run(() => savePreferences({ onboardingStep: "goal" }))) {
       router.push("/onboarding/goal");
     }
   };
