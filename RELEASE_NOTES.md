@@ -1,5 +1,16 @@
 # Release Notes
 
+## v1.6.2 - 2026-12-04
+
+### Moss 1.6.2
+
+This maintenance release updates how Moss is built and checked across devices.
+
+### Internal Changes
+
+- Pin EAS production builds to the SDK 58 build image.
+- Add device verification guides and scripts for checking core app flows on phones, foldables, and tablets.
+
 ## v1.6.1 - 2026-12-04
 
 ### Moss 1.6.1
