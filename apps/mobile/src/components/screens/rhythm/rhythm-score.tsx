@@ -216,9 +216,10 @@ export function RhythmScoreView({
                   {WEEKDAY_LETTERS[day.weekday]}
                 </Text>
               )}
+              {/* A month's columns are narrower than a two-digit date, so the date overhangs its column. */}
               <Text
                 className={cn(
-                  "font-sans text-[11px] leading-[14px]",
+                  "w-6 text-center font-sans text-[11px] leading-[14px]",
                   day.isToday ? "font-semibold text-foreground" : "text-muted",
                 )}
                 style={{ fontVariant: ["tabular-nums"] }}
