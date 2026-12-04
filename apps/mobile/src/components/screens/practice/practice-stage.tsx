@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { View, useWindowDimensions, type LayoutChangeEvent, type ViewProps } from "react-native";
+import { Dimensions, View, useWindowDimensions, type LayoutChangeEvent, type ViewProps } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,6 +21,7 @@ import { cn } from "@/lib/cn";
 import { LARGE_BREAKPOINT, MEDIUM_BREAKPOINT, useAdaptiveLayout, type AdaptiveLayout } from "@/lib/hinge";
 
 import { OpticalLens } from "./optical-lens";
+import { frameRectIn, steadyInsets, type Edges, type FrameRect, type RestingEdges } from "./steady-insets";
 
 type LensFrame = {
   controls: SkyControls;
@@ -132,50 +133,31 @@ function LensZone({ layout, scene, onLayout }: { layout: AdaptiveLayout; scene: 
   );
 }
 
-type Edges = { top: number; right: number; bottom: number; left: number };
+/** How long the stage holds its resting edges after a sit when the bars come back at a different size. */
+const RETURN_SETTLE_MS = 600;
 
-function edgesBy(value: (edge: keyof Edges) => number): Edges {
-  return { top: value("top"), right: value("right"), bottom: value("bottom"), left: value("left") };
-}
-
-/** The stage's frame in window points, with the window size it was measured in. */
-type FrameRect = { x: number; y: number; width: number; height: number; windowWidth: number; windowHeight: number };
-
-/**
- * Holds each edge of the stage at the widest the tab bar or sidebar has made
- * it in this window size, so hiding them for a sit, and their return after
- * it, leaves the lens in place. A changed window drops the held edges.
- */
 function useSteadyInsets(inPractice: boolean, frame: FrameRect | null): Edges {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const [resting, setResting] = useState<{ width: number; height: number; edges: Edges } | null>(null);
-
-  if (frame === null || frame.windowWidth !== window.width || frame.windowHeight !== window.height) {
-    return insets;
+  const [resting, setResting] = useState<RestingEdges | null>(null);
+  const steady = steadyInsets(resting, { inPractice, frame, insets, window });
+  if (steady.resting !== resting) {
+    setResting(steady.resting);
   }
-  const offsets: Edges = {
-    top: frame.y,
-    right: frame.windowWidth - frame.x - frame.width,
-    bottom: frame.windowHeight - frame.y - frame.height,
-    left: frame.x,
-  };
-  const held = resting?.width === window.width && resting.height === window.height ? resting.edges : null;
 
-  if (!inPractice) {
-    const edges = edgesBy((edge) => Math.max(offsets[edge] + insets[edge], held?.[edge] ?? 0));
-    if (
-      !held ||
-      edges.top !== held.top ||
-      edges.right !== held.right ||
-      edges.bottom !== held.bottom ||
-      edges.left !== held.left
-    ) {
-      setResting({ width: window.width, height: window.height, edges });
+  const returning = !inPractice && steady.resting?.holding === true;
+  useEffect(() => {
+    if (!returning) {
+      return;
     }
-  }
+    const timer = setTimeout(
+      () => setResting((current) => current && { ...current, holding: false }),
+      RETURN_SETTLE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [returning]);
 
-  return held ? edgesBy((edge) => Math.max(insets[edge], held[edge] - offsets[edge])) : insets;
+  return steady.insets;
 }
 
 type PracticeStageProps = {
@@ -200,13 +182,20 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
   const steadyInsets = useSteadyInsets(inPractice, frameRect);
 
   // A layout event can arrive before the native views have moved, as when a
-  // foldable opens, so the lens reads its position on the next frame.
+  // foldable opens, so the stage and lens read their positions on the next
+  // frame, against the window size of that moment.
   const remeasure = useCallback(() => {
     if (pendingFrame.current !== null) {
       return;
     }
     pendingFrame.current = requestAnimationFrame(() => {
       pendingFrame.current = null;
+      frame.current?.measureInWindow((x, y, width, height) => {
+        const rect = frameRectIn(Dimensions.get("window"), { x, y, width, height });
+        if (rect) {
+          setFrameRect(rect);
+        }
+      });
       for (const measure of measures.current) {
         measure();
       }
@@ -244,16 +233,8 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
     </View>
   );
 
-  const onFrameLayout = () => {
-    const { width: windowWidth, height: windowHeight } = window;
-    frame.current?.measureInWindow((x, y, width, height) => {
-      setFrameRect({ x, y, width, height, windowWidth, windowHeight });
-    });
-    remeasure();
-  };
-
   return (
-    <View ref={frame} className="flex-1 bg-background" onLayout={onFrameLayout} onTouchStart={scene.onTouchStart}>
+    <View ref={frame} className="flex-1 bg-background" onLayout={remeasure} onTouchStart={scene.onTouchStart}>
       <LivingHorizon controls={controls} keepLightRight={layout !== "stacked"} />
       <LensFrameContext value={context}>
         <View
