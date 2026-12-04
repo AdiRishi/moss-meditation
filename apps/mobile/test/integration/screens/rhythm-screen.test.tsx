@@ -89,4 +89,19 @@ describe("RhythmScreen", () => {
     expect(getAllByLabelText(/December 2, 2 sits$/)[0]).toBeSelected();
     expect(getByRole("header", { name: /December 2$/ })).toBeOnTheScreen();
   });
+
+  it("lets the calendar reach the month a sit was saved in after a change of time zone", async () => {
+    await setWindowSize(1024, 768);
+    const savedOnNovember30Abroad = completedSit("2026-12-01", { hour: 7, minute: 30 }, 10, {
+      localDate: "2026-11-30",
+    });
+    const store = new InMemoryMeditationStore({
+      preferences: MORNING_AND_EVENING_SIX_DAYS,
+      completedSessions: [savedOnNovember30Abroad, ...THIS_WEEK.filter((sit) => sit.localDate >= "2026-12-01")],
+    });
+    const { getByLabelText } = await renderMeditationScreen(<RhythmScreen />, { store });
+
+    await waitFor(() => expect(getByLabelText("Previous month")).toBeOnTheScreen());
+    expect(getByLabelText("Previous month")).toBeEnabled();
+  });
 });

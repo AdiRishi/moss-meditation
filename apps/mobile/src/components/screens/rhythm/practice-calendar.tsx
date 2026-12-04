@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { DayRing } from "@/components/ui/moss/day-ring";
 import { MossIcon } from "@/components/ui/moss/moss-icon";
 import { MossPressable } from "@/components/ui/moss/moss-pressable";
-import { toLocalDateKey } from "@/domain/date-time";
+import { fromLocalDateKey, toLocalDateKey } from "@/domain/date-time";
 import { buildRhythmDays, type RhythmInput } from "@/domain/rhythm";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { cn } from "@/lib/cn";
@@ -48,7 +48,7 @@ export function PracticeCalendar({ input, month, onMonthChange, selectedDateKey,
   });
   const earliest = Math.min(
     monthIndex(calendarMonthOf(input.nowMs)),
-    ...input.sessions.map((session) => monthIndex(calendarMonthOf(session.startedAtMs))),
+    ...input.sessions.map((session) => monthIndex(calendarMonthOf(fromLocalDateKey(session.localDate).getTime()))),
   );
   const canGoBack = monthIndex(month) > earliest;
   const canGoForward = monthIndex(month) < monthIndex(calendarMonthOf(input.nowMs));
