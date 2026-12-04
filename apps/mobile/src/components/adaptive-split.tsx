@@ -25,7 +25,7 @@ type AdaptiveSplitProps = {
  * columns on wide windows, and a top and a bottom half on a foldable in
  * tabletop posture, with a gap over the hinge. Each pane renders its own body,
  * such as a `ScreenScrollView` or a list padded with
- * `useScreenPaddingClassName()`.
+ * `useScreenPadding()`.
  */
 export function AdaptiveSplit({ primary, secondary, tabletopUpper = "primary" }: AdaptiveSplitProps) {
   const layout = useAdaptiveLayout();

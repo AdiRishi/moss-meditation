@@ -1,6 +1,6 @@
 import { ScrollView, View, type ScrollViewProps } from "react-native";
 
-import { useScreenPaddingClassName } from "./screen-padding";
+import { useScreenPadding } from "./screen-padding";
 
 type ScreenScrollViewProps = Omit<ScrollViewProps, "contentContainerClassName"> & {
   /** Classes for the content column, such as its maximum width. */
@@ -9,16 +9,17 @@ type ScreenScrollViewProps = Omit<ScrollViewProps, "contentContainerClassName"> 
 
 /**
  * The scrolling body of a screen inside native tabs, a native stack, or an
- * `AdaptiveSplit` pane. It pads its content with `useScreenPaddingClassName()`.
+ * `AdaptiveSplit` pane. It pads its content with `useScreenPadding()`.
  * Other `ScrollView` props pass through.
  */
 export function ScreenScrollView({ className = "", contentClassName = "", children, ...props }: ScreenScrollViewProps) {
-  const paddingClassName = useScreenPaddingClassName();
+  const padding = useScreenPadding();
 
   return (
     <ScrollView
       className={`flex-1 ${className}`}
-      contentContainerClassName={`grow ${paddingClassName}`}
+      contentContainerClassName={`grow ${padding.className}`}
+      contentContainerStyle={padding.style}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode={process.env.EXPO_OS === "ios" ? "interactive" : "on-drag"}
       keyboardShouldPersistTaps="handled"
