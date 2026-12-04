@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
+import { cn } from "@/lib/cn";
+import { useAdaptiveLayout } from "@/lib/hinge";
 import { durations, easings, motionUnless } from "@/lib/motion";
 import { useReducedMotionPreference } from "@/providers/meditation-provider";
 
@@ -15,12 +17,18 @@ type MossSheetProps = {
   actions: ReactNode;
 };
 
-/** A glass sheet that rises from the bottom edge over a dimmed screen. */
+/**
+ * A glass sheet over a dimmed screen. On a phone it rises from the bottom
+ * edge, floating on iOS and flush with the edge on Android. Wide windows
+ * centre it, and tabletop posture keeps it on the flat half.
+ */
 export function MossSheet({ visible, onClose, title, description, children, actions }: MossSheetProps) {
+  const layout = useAdaptiveLayout();
   const reducedMotion = useReducedMotionPreference();
   const entering = FadeInDown.duration(durations.entranceSlow)
     .easing(easings.enter)
     .reduceMotion(motionUnless(reducedMotion));
+  const isFlush = layout === "stacked" && process.env.EXPO_OS === "android";
 
   return (
     <Modal
@@ -31,26 +39,40 @@ export function MossSheet({ visible, onClose, title, description, children, acti
       navigationBarTranslucent
       onRequestClose={onClose}
     >
-      <View className="flex-1 items-center justify-end px-2 pb-safe-offset-2">
+      <View className="flex-1">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close"
-          className="absolute inset-0 bg-[rgb(8_10_20/0.28)] dark:bg-[rgb(0_0_0/0.5)]"
+          className="absolute inset-0 bg-backdrop"
           onPress={onClose}
         />
-        <Animated.View
-          entering={entering}
-          accessibilityViewIsModal
-          className="w-full max-w-[420px] rounded-[34px] border border-edge bg-sheet px-[22px] pt-2.5 pb-[22px] shadow-xl"
+        <View
+          pointerEvents="box-none"
+          className={cn(
+            "items-center",
+            layout === "tabletop" ? "absolute inset-x-0 bottom-0 h-1/2 justify-center px-2 pb-safe-offset-2" : "flex-1",
+            layout === "side-by-side" && "justify-center px-safe-offset-6 py-safe-offset-6",
+            layout === "stacked" && (isFlush ? "justify-end" : "justify-end px-2 pb-safe-offset-2"),
+          )}
         >
-          <View className="mx-auto mb-3.5 h-1 w-[38px] rounded-sm bg-foreground opacity-20" />
-          <Text accessibilityRole="header" className="mb-1 font-serif text-[23px] leading-[29px] text-foreground">
-            {title}
-          </Text>
-          {description ? <Text className="mb-2 font-sans text-sm leading-[21px] text-muted">{description}</Text> : null}
-          {children}
-          <View className="mt-4 flex-row gap-2">{actions}</View>
-        </Animated.View>
+          <Animated.View
+            entering={entering}
+            accessibilityViewIsModal
+            className={cn(
+              "max-h-full w-full max-w-[420px] border border-edge bg-sheet px-[22px] pt-[22px] shadow-xl",
+              isFlush ? "max-w-none rounded-t-[28px] border-b-0 pb-safe-offset-[22px]" : "rounded-[34px] pb-[22px]",
+            )}
+          >
+            <Text accessibilityRole="header" className="mb-1 font-serif text-[23px] leading-[29px] text-foreground">
+              {title}
+            </Text>
+            {description ? (
+              <Text className="mb-2 font-sans text-sm leading-[21px] text-muted">{description}</Text>
+            ) : null}
+            {children}
+            <View className="mt-4 flex-row gap-2">{actions}</View>
+          </Animated.View>
+        </View>
       </View>
     </Modal>
   );

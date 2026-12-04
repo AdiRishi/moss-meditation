@@ -19,6 +19,8 @@ const BREATH_CIRCUMFERENCE = 2 * Math.PI * BREATH_RADIUS;
 export const LENS_GLASS_RATIO = RING_RADIUS / VIEWBOX;
 /** Touches beyond this share of the radius land on the rim, which sets the time. */
 export const LENS_RIM_RATIO = 84 / 130;
+/** Below this size the words inside the lens shrink with it. */
+const FULL_TYPE_SIZE = 240;
 
 const TICKS = Array.from({ length: 60 }, (_, index) => {
   const major = index % 5 === 0;
@@ -144,7 +146,9 @@ export function OpticalLens({ size, progress, dial = false, children, ...viewPro
         />
         <AnimatedCircle animatedProps={knobProps} r={7.5} fill={accentForeground} stroke={foreground} strokeWidth={2} />
       </Svg>
-      {children}
+      <View style={size < FULL_TYPE_SIZE ? { transform: [{ scale: size / FULL_TYPE_SIZE }] } : undefined}>
+        {children}
+      </View>
     </View>
   );
 }

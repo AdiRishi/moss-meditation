@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Text, View, type AccessibilityActionEvent } from "react-native";
+import { View, type AccessibilityActionEvent } from "react-native";
 import Animated, {
   Easing,
   ReduceMotion,
@@ -30,6 +30,7 @@ import { buildRhythmDay, buildRhythmScore } from "@/domain/rhythm";
 import { minutesLabel, todayHeadline } from "@/domain/rhythm-language";
 import { useCompletionSounds } from "@/hooks/use-completion-sounds";
 import { useNow } from "@/hooks/use-now";
+import { cn } from "@/lib/cn";
 import { impactHaptic, successHaptic } from "@/lib/haptics";
 import { useAdaptiveLayout } from "@/lib/hinge";
 import { useMeditation } from "@/providers/meditation-provider";
@@ -335,7 +336,7 @@ export function useTodayPhase({
           <Typography variant="numeral" align="center">
             {minutes}
           </Typography>
-          <Typography variant="eyebrow" align="center" className="mt-1.5">
+          <Typography variant="eyebrow" align="center" className="mt-1.5" maxFontSizeMultiplier={1.2}>
             {minutes === 1 ? "minute" : "minutes"}
           </Typography>
         </Animated.View>
@@ -351,16 +352,13 @@ export function useTodayPhase({
       },
     },
     caption: (
-      <Text
-        className={
-          isHolding
-            ? "font-sans text-[13px] leading-5 font-medium text-foreground"
-            : "font-sans text-[13px] leading-5 font-medium text-muted"
-        }
+      <Typography
+        variant="eyebrow"
+        className={cn("leading-5", isHolding ? "text-foreground" : "text-foreground/85")}
         accessibilityLiveRegion="polite"
       >
         {caption}
-      </Text>
+      </Typography>
     ),
     footer:
       layout === "tabletop" ? (

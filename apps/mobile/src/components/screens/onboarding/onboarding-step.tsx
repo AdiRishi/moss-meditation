@@ -3,6 +3,7 @@ import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { MossButton } from "@/components/ui/moss/moss-button";
+import { OverSky } from "@/components/ui/sky-text";
 import { Typography } from "@/components/ui/typography";
 import { cn } from "@/lib/cn";
 import { useAdaptiveLayout } from "@/lib/hinge";
@@ -64,7 +65,7 @@ export function OnboardingStep({
   const isWelcome = step === 0;
 
   const words = (
-    <View>
+    <OverSky>
       {reflection ? <Typography variant="reflection">{reflection}</Typography> : null}
       <Typography accessibilityRole="header" variant="h1" className={reflection ? "mt-2.5" : ""}>
         {title}
@@ -72,7 +73,7 @@ export function OnboardingStep({
       <Typography variant="support" className="mt-2.5">
         {body}
       </Typography>
-    </View>
+    </OverSky>
   );
 
   const foot = (
@@ -82,7 +83,7 @@ export function OnboardingStep({
           {error}
         </Typography>
       ) : null}
-      <View className="flex-row flex-wrap items-center justify-between gap-3">
+      <View className="flex-row flex-wrap items-center justify-between gap-x-3 gap-y-4">
         <StepDots step={step} />
         <View className="ml-auto flex-row items-center gap-1">
           {onBack ? (
@@ -124,14 +125,17 @@ export function OnboardingStep({
   if (layout === "side-by-side") {
     return (
       <SafeAreaView style={{ flex: 1, flexDirection: "row" }}>
-        <View className="flex-1 pt-5 pr-7 pb-11 pl-9 lg:pt-10 lg:pr-12 lg:pb-16 lg:pl-[72px]">
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="grow pt-5 pr-3 pb-11 pl-9 lg:pt-10 lg:pr-8 lg:pb-16 lg:pl-[72px]"
+        >
           <View className="flex-1 items-center justify-center">{isWelcome ? <WelcomeLens size={196} /> : null}</View>
           {words}
-        </View>
+        </ScrollView>
         <View className="w-6" />
         <ScrollView
           className="flex-1"
-          contentContainerClassName="grow justify-end pt-5 pr-9 pb-11 pl-7 lg:pt-10 lg:pr-[72px] lg:pb-16 lg:pl-12"
+          contentContainerClassName="grow justify-end pt-5 pr-9 pb-11 pl-3 lg:pt-10 lg:pr-[72px] lg:pb-16 lg:pl-8"
         >
           {children}
           {foot}

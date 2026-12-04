@@ -8,11 +8,14 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { useSkyTextShadow } from "@/components/ui/sky-text";
+import { TABULAR_NUMERALS } from "@/components/ui/typography";
 import { formatMinuteOfDay } from "@/domain/date-time";
 import type { PracticeTime } from "@/domain/meditation";
 import {
   ON_TIME_WINDOW_MINUTES,
   alignSession,
+  anchorTone,
   anchorsFromPracticeTimes,
   dayLinePosition,
   minuteOfDay,
@@ -79,6 +82,7 @@ type DayLineProps = {
  * taken, and a dot for now.
  */
 export function DayLine({ day, practiceTimes, nowMs }: DayLineProps) {
+  const skyShadow = useSkyTextShadow();
   const anchors = anchorsFromPracticeTimes(practiceTimes);
   const next = nextOpenSlot(day, nowMs);
 
@@ -93,6 +97,7 @@ export function DayLine({ day, practiceTimes, nowMs }: DayLineProps) {
                 "min-w-0 font-sans text-[13px] leading-[18px] text-muted",
                 index > 0 && index === day.slots.length - 1 && "text-right",
               )}
+              style={[TABULAR_NUMERALS, skyShadow]}
             >
               <Text className="font-medium text-foreground">{slot.anchor.label}</Text>
               {`  ${formatMinuteOfDay(slot.anchor.minute)}\n`}
@@ -100,7 +105,7 @@ export function DayLine({ day, practiceTimes, nowMs }: DayLineProps) {
             </Text>
           ))
         ) : (
-          <Text className="font-sans text-[13px] leading-[18px] text-muted">
+          <Text className="font-sans text-[13px] leading-[18px] text-muted" style={skyShadow}>
             <Text className="font-medium text-foreground">No anchors today</Text>
             {"\nAny sit still shows here"}
           </Text>
@@ -133,7 +138,8 @@ export function DayLine({ day, practiceTimes, nowMs }: DayLineProps) {
           );
         })}
         {day.sessions.map((session) => {
-          const tone = TONE_CLASSES[alignSession(session, anchors)?.anchor.tone ?? "dawn"];
+          const tone =
+            TONE_CLASSES[alignSession(session, anchors)?.anchor.tone ?? anchorTone(sessionStartMinute(session))];
           return (
             <View
               key={session.id}
@@ -158,7 +164,7 @@ export function DayLine({ day, practiceTimes, nowMs }: DayLineProps) {
           <Text
             key={mark.minute}
             className="absolute -ml-6 w-12 text-center font-sans text-[10.5px] leading-[14px] text-muted"
-            style={{ left: percent(mark.minute) }}
+            style={[TABULAR_NUMERALS, skyShadow, { left: percent(mark.minute) }]}
           >
             {mark.label}
           </Text>
@@ -170,9 +176,14 @@ export function DayLine({ day, practiceTimes, nowMs }: DayLineProps) {
 
 /** Today's anchors as short lines, for the upright half in tabletop posture. */
 export function AnchorRows({ day, nowMs }: { day: RhythmDay; nowMs: number }) {
+  const skyShadow = useSkyTextShadow();
   const next = nextOpenSlot(day, nowMs);
   if (day.slots.length === 0) {
-    return <Text className="font-sans text-sm leading-[21px] text-muted">No anchors today.</Text>;
+    return (
+      <Text className="font-sans text-sm leading-[21px] text-muted" style={skyShadow}>
+        No anchors today.
+      </Text>
+    );
   }
   return (
     <View className="gap-3.5">
@@ -187,7 +198,10 @@ export function AnchorRows({ day, nowMs }: { day: RhythmDay; nowMs: number }) {
                 slot.session && tone.solid,
               )}
             />
-            <Text className="flex-1 font-sans text-[13px] leading-[18px] text-muted">
+            <Text
+              className="flex-1 font-sans text-[13px] leading-[18px] text-muted"
+              style={[TABULAR_NUMERALS, skyShadow]}
+            >
               <Text className="font-medium text-foreground">{slot.anchor.label}</Text>
               {` ${formatMinuteOfDay(slot.anchor.minute)}\n`}
               {slotStatus(slot, slot === next, nowMs)}

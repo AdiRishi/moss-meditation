@@ -1,16 +1,16 @@
 import { useFocusEffect } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
 import {
   createContext,
   use,
   useCallback,
   useMemo,
   useRef,
-  useState,
   type ComponentRef,
   type ReactNode,
   type RefObject,
 } from "react";
-import { View, type LayoutChangeEvent } from "react-native";
+import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { LivingHorizon, useSkyControls, type SkyControls } from "@/components/ui/moss/sky/living-horizon";
@@ -26,33 +26,28 @@ const LENS_GLASS_RATIO = 0.46;
 type OnboardingSky = {
   controls: SkyControls;
   frame: RefObject<ComponentRef<typeof View> | null>;
-  frameHeight: number;
-  setLensHorizon: (fraction: number | null) => void;
 };
 
 const OnboardingSkyContext = createContext<OnboardingSky | null>(null);
 
-/** One sky behind every onboarding step, so it stays put while the steps slide past. */
+/**
+ * One sky behind every onboarding step, so it stays put while the steps slide
+ * past. While the welcome lens shows, the horizon runs through its centre.
+ */
 export function OnboardingSkyProvider({ children }: { children: ReactNode }) {
   const layout = useAdaptiveLayout();
   const controls = useSkyControls();
   const frame = useRef<ComponentRef<typeof View>>(null);
-  const [frameHeight, setFrameHeight] = useState(1);
-  const [lensHorizon, setLensHorizon] = useState<number | null>(null);
   const restingHorizon = layout === "tabletop" ? 0.42 : layout === "stacked" ? 0.36 : 0.5;
-  const value = useMemo(() => ({ controls, frame, frameHeight, setLensHorizon }), [controls, frameHeight]);
+  const value = useMemo(() => ({ controls, frame }), [controls]);
 
   return (
-    <View
-      ref={frame}
-      className="flex-1 bg-background"
-      onLayout={(event: LayoutChangeEvent) => setFrameHeight(Math.max(1, event.nativeEvent.layout.height))}
-    >
+    <View ref={frame} className="flex-1 bg-background">
       <LivingHorizon
         controls={controls}
         veil={ONBOARDING_VEIL}
         hour={ONBOARDING_HOUR}
-        horizon={lensHorizon ?? restingHorizon}
+        horizon={restingHorizon}
         keepLightRight={layout !== "stacked"}
       />
       <OnboardingSkyContext value={value}>{children}</OnboardingSkyContext>
@@ -71,31 +66,28 @@ function useOnboardingSky() {
 /** A ring the sky refracts through, which sets the welcome step's horizon. */
 export function WelcomeLens({ size }: { size: number }) {
   const { foreground } = useThemeColors();
-  const { controls, frame, frameHeight, setLensHorizon } = useOnboardingSky();
+  const { controls, frame } = useOnboardingSky();
+  const isFocused = useIsFocused();
   const lens = useRef<ComponentRef<typeof View>>(null);
 
+  // A step that has slid away under the next one still lays out, and must not move the shared sky's lens.
   const measure = useCallback(() => {
     const target = frame.current;
-    if (!target) {
+    if (!target || !isFocused) {
       return;
     }
     lens.current?.measureLayout(target, (left, top, width, height) => {
-      const centreY = top + height / 2;
       controls.lensX.set(left + width / 2);
-      controls.lensY.set(centreY);
+      controls.lensY.set(top + height / 2);
       controls.lensRadius.set(width * LENS_GLASS_RATIO);
-      setLensHorizon(centreY / frameHeight);
     });
-  }, [controls, frame, frameHeight, setLensHorizon]);
+  }, [controls, frame, isFocused]);
 
   useFocusEffect(
     useCallback(() => {
       measure();
-      return () => {
-        controls.lensRadius.set(0);
-        setLensHorizon(null);
-      };
-    }, [controls, measure, setLensHorizon]),
+      return () => controls.lensRadius.set(0);
+    }, [controls, measure]),
   );
 
   return (

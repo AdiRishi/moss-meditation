@@ -1,6 +1,7 @@
-import { formatMinuteOfDay, formatMinuteOfDayShort } from "./date-time";
+import { formatMinuteOfDay } from "./date-time";
 import type { CompletedSession, Weekday } from "./meditation";
 import {
+  DAY_LINE_START_MINUTE,
   ON_TIME_WINDOW_MINUTES,
   alignSession,
   minuteOfDay,
@@ -15,6 +16,8 @@ import {
 
 const RIGHT_ON_MINUTES = 2;
 const LANDS_CLOSE_MINUTES = 5;
+/** From here until the day line starts, Today speaks to the night rather than nudging toward a sit. */
+const NIGHT_START_MINUTE = 22 * 60;
 
 export function minutesLabel(minutes: number) {
   return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
@@ -37,14 +40,24 @@ function lowerFirst(text: string) {
 }
 
 export function todayHeadline(day: RhythmDay, nowMs: number) {
+  const nowMinute = minuteOfDay(nowMs);
+  const isNight = nowMinute < DAY_LINE_START_MINUTE || nowMinute >= NIGHT_START_MINUTE;
   const next = nextOpenSlot(day, nowMs);
   if (next) {
-    const minutesAway = next.anchor.minute - minuteOfDay(nowMs);
+    const minutesAway = next.anchor.minute - nowMinute;
+    if (isNight) {
+      return `${next.anchor.label} sit at ${formatMinuteOfDay(next.anchor.minute)}. Rest until then`;
+    }
     return `${next.anchor.label} sit ${minutesAway < 1 ? "now" : `in ${spanLabel(minutesAway)}`}`;
   }
-  const open = day.slots.find((slot) => !slot.session);
+  // A later anchor already kept leaves an earlier open one behind; Today does not point back to it.
+  const lastKept = day.slots.findLast((slot) => slot.session);
+  const open = day.slots.find((slot) => !slot.session && (!lastKept || slot.anchor.minute > lastKept.anchor.minute));
   if (open) {
-    return `Your ${open.anchor.label.toLowerCase()} sit is still open`;
+    return isNight ? "Late now. Rest, or sit if you like" : `Your ${open.anchor.label.toLowerCase()} sit is still open`;
+  }
+  if (lastKept && day.slots.some((slot) => !slot.session)) {
+    return `${lastKept.anchor.label} sit kept today`;
   }
   if (!day.planned) {
     return "A rest day. Sit if you like";
@@ -60,7 +73,7 @@ export function todayHeadline(day: RhythmDay, nowMs: number) {
 
 export function slotStatus(slot: AnchorSlot, isNext: boolean, nowMs: number) {
   if (slot.session) {
-    const start = formatMinuteOfDayShort(sessionStartMinute(slot.session));
+    const start = formatMinuteOfDay(sessionStartMinute(slot.session));
     return `Sat at ${start}, ${slot.onTime ? "on time" : `${sessionMinutes(slot.session)} min`}`;
   }
   const nowMinute = minuteOfDay(nowMs);

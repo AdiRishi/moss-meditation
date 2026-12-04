@@ -37,6 +37,7 @@ export function SoundRow({ sound, expanded, onPick, onPreview }: SoundRowProps) 
         accessibilityLabel={`Preview ${label.toLowerCase()}`}
         feedback="scale"
         pressedScale={0.92}
+        hitSlop={4}
         className="size-9 items-center justify-center rounded-full bg-fill-strong"
         onPress={onPreview}
       >

@@ -22,7 +22,7 @@ export function SettingsSectionScreen() {
   return (
     <View className="flex-1 bg-background">
       <PageSky />
-      <ScreenScrollView contentClassName="gap-0">
+      <ScreenScrollView contentClassName="max-w-[560px] gap-0">
         <MossPressable
           accessibilityRole="button"
           accessibilityLabel="Back to Settings"

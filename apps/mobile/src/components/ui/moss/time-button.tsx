@@ -2,6 +2,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Text } from "react-native";
 
+import { TABULAR_NUMERALS } from "@/components/ui/typography";
 import { formatMinuteOfDay } from "@/domain/date-time";
 import { useThemeColors } from "@/hooks/use-theme-colors";
 import { cn } from "@/lib/cn";
@@ -52,6 +53,7 @@ export function TimeButton({ label, minute, onChange, disabled = false, testID }
         accessibilityState={{ disabled }}
         feedback="dim"
         disabled={disabled}
+        hitSlop={{ top: 3, bottom: 3 }}
         className={cn(
           "h-[38px] shrink-0 items-center justify-center rounded-xl border border-line-soft bg-fill px-3.5",
           disabled && "opacity-45",
@@ -59,7 +61,7 @@ export function TimeButton({ label, minute, onChange, disabled = false, testID }
         onPress={open}
         testID={testID}
       >
-        <Text className="font-sans text-[15px] font-medium text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
+        <Text className="font-sans text-[15px] font-medium text-foreground" style={TABULAR_NUMERALS}>
           {formatMinuteOfDay(minute)}
         </Text>
       </MossPressable>

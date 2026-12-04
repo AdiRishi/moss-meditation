@@ -1,4 +1,4 @@
-import { Activity, use, type ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { View } from "react-native";
 
 import { useAdaptiveLayout } from "@/lib/hinge";
@@ -10,7 +10,7 @@ type AdaptiveSplitProps = {
   primary: ReactNode;
   /**
    * The pane that joins `primary` on wide windows and in tabletop posture. On
-   * phones it stays mounted but hidden, with its effects and queries paused.
+   * phones it stays mounted but hidden.
    */
   secondary: ReactNode;
   /**
@@ -50,7 +50,9 @@ export function AdaptiveSplit({ primary, secondary, tabletopUpper = "primary" }:
   // Every layout renders the same tree and only hides `secondary` on phones,
   // so folding or unfolding a device keeps each pane's scroll position and
   // state. A scroll view that mounts after its screen appears would also miss
-  // the iOS header inset.
+  // the iOS header inset. A hidden `Activity` would hold back the pane's mount,
+  // so Reanimated would re-run every animated style's first frame on each
+  // render while it stays hidden.
   return (
     <View className={`flex-1 ${direction}`}>
       <View className={`flex-1 ${isTabletop && !isPrimaryUpper ? deck : ""}`}>
@@ -61,10 +63,12 @@ export function AdaptiveSplit({ primary, secondary, tabletopUpper = "primary" }:
         importantForAccessibility="no-hide-descendants"
         className={isStacked ? "hidden" : isTabletop ? "h-6" : "w-6"}
       />
-      <View className={isStacked ? "hidden" : `flex-1 ${isTabletop && isPrimaryUpper ? deck : ""}`}>
-        <Activity mode={isStacked ? "hidden" : "visible"}>
-          <ScreenEdgesContext value={secondaryEdges}>{secondary}</ScreenEdgesContext>
-        </Activity>
+      <View
+        accessibilityElementsHidden={isStacked}
+        importantForAccessibility={isStacked ? "no-hide-descendants" : "auto"}
+        className={isStacked ? "hidden" : `flex-1 ${isTabletop && isPrimaryUpper ? deck : ""}`}
+      >
+        <ScreenEdgesContext value={secondaryEdges}>{secondary}</ScreenEdgesContext>
       </View>
     </View>
   );

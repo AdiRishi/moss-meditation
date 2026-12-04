@@ -16,8 +16,9 @@ import type { SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LivingHorizon, type SkyControls } from "@/components/ui/moss/sky/living-horizon";
+import { OverSky } from "@/components/ui/sky-text";
 import { cn } from "@/lib/cn";
-import { LARGE_BREAKPOINT, useAdaptiveLayout, type AdaptiveLayout } from "@/lib/hinge";
+import { LARGE_BREAKPOINT, MEDIUM_BREAKPOINT, useAdaptiveLayout, type AdaptiveLayout } from "@/lib/hinge";
 
 import { OpticalLens } from "./optical-lens";
 
@@ -80,7 +81,7 @@ function lensDesignSize(layout: AdaptiveLayout, width: number) {
   if (layout === "side-by-side") {
     return width >= LARGE_BREAKPOINT ? 292 : 244;
   }
-  return 250;
+  return width >= MEDIUM_BREAKPOINT ? 320 : 250;
 }
 
 function LensZone({ layout, scene, onLayout }: { layout: AdaptiveLayout; scene: PracticeScene; onLayout: () => void }) {
@@ -122,7 +123,11 @@ function LensZone({ layout, scene, onLayout }: { layout: AdaptiveLayout; scene: 
           {scene.lens.content}
         </OpticalLens>
       </GestureDetector>
-      {layout === "tabletop" ? null : <View className="min-h-5">{scene.caption}</View>}
+      {layout === "tabletop" ? null : (
+        <View className="min-h-5">
+          <OverSky>{scene.caption}</OverSky>
+        </View>
+      )}
     </View>
   );
 }
@@ -214,7 +219,11 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
   }, []);
   const context = useMemo(() => ({ controls, frame, remeasure, register }), [controls, register, remeasure]);
   const zone = <LensZone layout={layout} scene={scene} onLayout={remeasure} />;
-  const heading = <View onLayout={remeasure}>{scene.heading}</View>;
+  const heading = (
+    <View onLayout={remeasure}>
+      <OverSky>{scene.heading}</OverSky>
+    </View>
+  );
 
   const onFrameLayout = (event: LayoutChangeEvent) => {
     setFrameHeight(event.nativeEvent.layout.height);
@@ -235,7 +244,7 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
           }}
         >
           {layout === "stacked" ? (
-            <View className="flex-1 px-6 pt-2.5 pb-4">
+            <View className="w-full max-w-[560px] flex-1 self-center px-6 pt-2.5 pb-4">
               <View className="min-h-[214px]">{heading}</View>
               {zone}
               <View className="min-h-[150px] justify-end" onLayout={remeasure}>

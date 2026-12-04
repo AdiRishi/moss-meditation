@@ -41,7 +41,7 @@ export function RhythmScreen() {
   };
 
   const summary = (
-    <ScreenScrollView contentClassName="gap-0">
+    <ScreenScrollView contentClassName="max-w-[640px] gap-0">
       <View className="mb-3.5 min-h-11 flex-row items-center justify-between gap-3">
         <Typography accessibilityRole="header" variant="title">
           Rhythm
@@ -60,7 +60,7 @@ export function RhythmScreen() {
         nowMs={input.nowMs}
         stripHeight={layout === "stacked" ? 52 : layout === "tabletop" ? 44 : 58}
       />
-      <DayReadout day={buildRhythmDay(selectedDateKey, input)} anchors={anchors} />
+      {layout === "side-by-side" ? null : <DayReadout day={buildRhythmDay(selectedDateKey, input)} anchors={anchors} />}
       {layout === "stacked" ? (
         <MossPressable
           accessibilityRole="button"
@@ -83,7 +83,7 @@ export function RhythmScreen() {
       <AdaptiveSplit
         primary={summary}
         secondary={
-          <ScreenScrollView contentClassName="gap-0">
+          <ScreenScrollView contentClassName="max-w-[640px] gap-0">
             <PracticeCalendar
               input={input}
               month={month}

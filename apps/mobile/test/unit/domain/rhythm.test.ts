@@ -112,7 +112,9 @@ describe("today", () => {
     const [morning, evening] = day.slots;
 
     expect(todayHeadline(day, FRIDAY_EVENING)).toBe("Evening sit in 8 minutes");
-    expect(morning && slotStatus(morning, false, FRIDAY_EVENING)).toBe("Sat at 7:04, on time");
+    expect(morning && slotStatus(morning, false, FRIDAY_EVENING)).toBe(
+      `Sat at ${expectedWallClockTime(7, 4)}, on time`,
+    );
     expect(evening && slotStatus(evening, true, FRIDAY_EVENING)).toBe("Up next, in 8 minutes");
     expect(evening?.due).toBe(false);
   });
@@ -123,6 +125,30 @@ describe("today", () => {
 
     expect(todayHeadline(day, lateEvening)).toBe("Your evening sit is still open");
     expect(day.slots[1] && slotStatus(day.slots[1], false, lateEvening)).toBe("Still open");
+  });
+
+  it("lets an open anchor rest once it is late at night", () => {
+    const lateNight = new Date(2026, 11, 4, 22, 30).getTime();
+    const day = buildRhythmDay("2026-12-04", rhythmInput({ sessions: THIS_WEEK, nowMs: lateNight }));
+
+    expect(todayHeadline(day, lateNight)).toBe("Late now. Rest, or sit if you like");
+  });
+
+  it("names the time of the first anchor in the small hours instead of counting down to it", () => {
+    const smallHours = new Date(2026, 11, 4, 1, 15).getTime();
+    const day = buildRhythmDay("2026-12-04", rhythmInput({ nowMs: smallHours }));
+
+    expect(todayHeadline(day, smallHours)).toBe(`Morning sit at ${expectedWallClockTime(7, 0)}. Rest until then`);
+  });
+
+  it("does not point back to an open morning once the evening is kept", () => {
+    const night = new Date(2026, 11, 3, 22, 30).getTime();
+    const day = buildRhythmDay(
+      "2026-12-03",
+      rhythmInput({ sessions: [completedSit("2026-12-03", { hour: 19, minute: 32 }, 10)], nowMs: night }),
+    );
+
+    expect(todayHeadline(day, night)).toBe("Evening sit kept today");
   });
 
   it("says both sits are kept once each anchor has a sit", () => {

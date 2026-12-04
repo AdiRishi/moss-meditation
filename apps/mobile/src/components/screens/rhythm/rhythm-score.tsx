@@ -2,6 +2,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { TONE_CLASSES } from "@/components/screens/practice/day-line";
 import { DayRing } from "@/components/ui/moss/day-ring";
+import { TABULAR_NUMERALS } from "@/components/ui/typography";
 import { formatMinuteOfDay, formatMinuteOfDayShort, fromLocalDateKey } from "@/domain/date-time";
 import type { CompletedSession } from "@/domain/meditation";
 import {
@@ -41,6 +42,24 @@ function Columns({ children, className }: { children: React.ReactNode; className
       {children}
       <View style={{ width: AXIS_WIDTH }} />
     </View>
+  );
+}
+
+/**
+ * The selected day's column behind one band of the score, inside a parent
+ * that spans the days. Each band draws its own, so the highlight stops short
+ * of the labels between bands.
+ */
+function DayHighlight({ index, count, className }: { index: number; count: number; className?: string }) {
+  if (index < 0) {
+    return null;
+  }
+  return (
+    <View
+      pointerEvents="none"
+      className={cn("absolute inset-y-0 rounded-xl bg-fill", className)}
+      style={{ left: `${(index * 100) / count}%`, width: `${100 / count}%` }}
+    />
   );
 }
 
@@ -86,9 +105,11 @@ function AnchorStrip({
   height,
   nowMs,
   anchors,
+  selectedIndex,
 }: {
   anchor: Anchor;
   days: readonly RhythmDay[];
+  selectedIndex: number;
   month: boolean;
   height: number;
   nowMs: number;
@@ -108,6 +129,7 @@ function AnchorStrip({
         <View className="absolute inset-0 overflow-hidden rounded-[10px] bg-fill">
           <View className={cn("absolute inset-x-0 top-1/4 bottom-1/4", tone.soft)} />
           <View className={cn("absolute inset-x-0 top-1/2 h-px opacity-55", tone.solid)} />
+          <DayHighlight index={selectedIndex} count={days.length} className="rounded-none bg-fill-strong" />
         </View>
         {days.map((day) => {
           const sits = day.sessions.flatMap((session) => {
@@ -153,7 +175,7 @@ function AnchorStrip({
           <Text
             key={mark.top}
             className="absolute right-0 -translate-y-1/2 font-sans text-[10px] leading-3 text-faint"
-            style={{ top: mark.top, fontVariant: ["tabular-nums"] }}
+            style={[TABULAR_NUMERALS, { top: mark.top }]}
           >
             {formatMinuteOfDayShort(((mark.minute % 1440) + 1440) % 1440)}
           </Text>
@@ -192,52 +214,48 @@ export function RhythmScoreView({
 
   return (
     <View className="mt-[22px]">
-      <View className="absolute -top-1.5 -bottom-1.5 left-0" style={{ right: AXIS_WIDTH }}>
-        {selectedIndex >= 0 ? (
-          <View
-            className="absolute inset-y-0 rounded-xl border border-line-soft bg-fill"
-            style={{ left: `${(selectedIndex * 100) / count}%`, width: `${100 / count}%` }}
-          />
-        ) : null}
-      </View>
-
-      <Columns className={month ? "h-5" : "h-[34px]"}>
-        {score.days.map((day) => {
-          const date = fromLocalDateKey(day.dateKey);
-          return (
-            <View key={day.dateKey} className="flex-1 items-center">
-              {month ? null : (
+      <View>
+        <View className="absolute -top-1.5 bottom-0 left-0" style={{ right: AXIS_WIDTH }}>
+          <DayHighlight index={selectedIndex} count={count} />
+        </View>
+        <Columns className={month ? "h-5" : "h-[34px]"}>
+          {score.days.map((day) => {
+            const date = fromLocalDateKey(day.dateKey);
+            return (
+              <View key={day.dateKey} className="flex-1 items-center">
+                {month ? null : (
+                  <Text
+                    className={cn(
+                      "font-sans text-[11px] leading-[14px]",
+                      day.isToday ? "font-semibold text-foreground" : "font-medium text-faint",
+                    )}
+                  >
+                    {WEEKDAY_LETTERS[day.weekday]}
+                  </Text>
+                )}
+                {/* A month's columns are narrower than a two-digit date, so the date overhangs its column. */}
                 <Text
                   className={cn(
-                    "font-sans text-[11px] leading-[14px]",
-                    day.isToday ? "font-semibold text-foreground" : "font-medium text-faint",
+                    "w-6 text-center font-sans text-[11px] leading-[14px]",
+                    day.isToday ? "font-semibold text-foreground" : "text-muted",
                   )}
+                  style={TABULAR_NUMERALS}
                 >
-                  {WEEKDAY_LETTERS[day.weekday]}
+                  {month && day.weekday !== 1 ? "" : date.getDate()}
                 </Text>
-              )}
-              {/* A month's columns are narrower than a two-digit date, so the date overhangs its column. */}
-              <Text
-                className={cn(
-                  "w-6 text-center font-sans text-[11px] leading-[14px]",
-                  day.isToday ? "font-semibold text-foreground" : "text-muted",
-                )}
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {month && day.weekday !== 1 ? "" : date.getDate()}
-              </Text>
-            </View>
-          );
-        })}
-      </Columns>
+              </View>
+            );
+          })}
+        </Columns>
 
-      <Columns className={cn("items-center", month ? "h-4" : "h-[30px]")}>
-        {score.days.map((day) => (
-          <View key={day.dateKey} className="flex-1 items-center">
-            {month ? <MonthDot day={day} /> : <DayRing day={day} size={24} />}
-          </View>
-        ))}
-      </Columns>
+        <Columns className={cn("items-center", month ? "h-4" : "h-[30px]")}>
+          {score.days.map((day) => (
+            <View key={day.dateKey} className="flex-1 items-center">
+              {month ? <MonthDot day={day} /> : <DayRing day={day} size={24} />}
+            </View>
+          ))}
+        </Columns>
+      </View>
 
       {anchors.map((anchor) => (
         <View key={anchor.id}>
@@ -252,32 +270,38 @@ export function RhythmScoreView({
             month={month}
             height={stripHeight}
             nowMs={nowMs}
+            selectedIndex={selectedIndex}
           />
         </View>
       ))}
 
       <StripLabel title="Minutes" note={minutesPerSitDay(score)} />
-      <Columns className="mt-1.5 h-[46px] items-end border-b border-line-soft">
-        {score.days.map((day) => (
-          <View key={day.dateKey} className="h-full flex-1 items-center justify-end">
-            <View className="overflow-hidden rounded-t-[3px]" style={{ width: month ? 5 : 14 }}>
-              {anchors.length === 0 && day.minutes > 0 ? (
-                <View className="bg-muted" style={{ height: (day.minutes / maxMinutes) * 46 }} />
-              ) : null}
-              {[...anchors].reverse().map((anchor) => {
-                const minutes = day.minutesByAnchor[anchor.id];
-                return minutes ? (
-                  <View
-                    key={anchor.id}
-                    className={TONE_CLASSES[anchor.tone].solid}
-                    style={{ height: (minutes / maxMinutes) * 46 }}
-                  />
-                ) : null;
-              })}
+      <View className="mt-1.5">
+        <View className="absolute inset-y-0 left-0" style={{ right: AXIS_WIDTH }}>
+          <DayHighlight index={selectedIndex} count={count} className="rounded-b-none" />
+        </View>
+        <Columns className="h-[46px] items-end border-b border-line-soft">
+          {score.days.map((day) => (
+            <View key={day.dateKey} className="h-full flex-1 items-center justify-end">
+              <View className="overflow-hidden rounded-t-[3px]" style={{ width: month ? 5 : 14 }}>
+                {anchors.length === 0 && day.minutes > 0 ? (
+                  <View className="bg-muted" style={{ height: (day.minutes / maxMinutes) * 46 }} />
+                ) : null}
+                {[...anchors].reverse().map((anchor) => {
+                  const minutes = day.minutesByAnchor[anchor.id];
+                  return minutes ? (
+                    <View
+                      key={anchor.id}
+                      className={TONE_CLASSES[anchor.tone].solid}
+                      style={{ height: (minutes / maxMinutes) * 46 }}
+                    />
+                  ) : null;
+                })}
+              </View>
             </View>
-          </View>
-        ))}
-      </Columns>
+          ))}
+        </Columns>
+      </View>
 
       <View className="absolute -top-1.5 -bottom-1.5 left-0 flex-row" style={{ right: AXIS_WIDTH }}>
         {score.days.map((day) => (
@@ -304,7 +328,7 @@ export function DayReadout({ day, anchors }: { day: RhythmDay; anchors: readonly
       </Text>
       {day.sessions.length > 0 ? (
         day.sessions.map((session) => (
-          <Text key={session.id} className="font-sans text-[13.5px] leading-5 text-muted">
+          <Text key={session.id} className="font-sans text-[13.5px] leading-5 text-muted" style={TABULAR_NUMERALS}>
             {sessionLine(session, anchors)}
           </Text>
         ))

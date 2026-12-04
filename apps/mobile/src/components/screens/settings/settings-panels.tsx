@@ -219,20 +219,33 @@ function AlertsPanel() {
             />
           </SettingField>
           <SettingField label="Quiet hours">
-            <SettingRow label="Hold reminders between" detail="Reminders that fall inside are skipped." last>
-              <TimeButton
-                label="Quiet hours begin"
-                minute={preferences.quietHours.startMinute}
-                onChange={(startMinute) => save((current) => ({ quietHours: { ...current.quietHours, startMinute } }))}
-                testID="quiet-hours.start"
-              />
-              <TimeButton
-                label="Quiet hours end"
-                minute={preferences.quietHours.endMinute}
-                onChange={(endMinute) => save((current) => ({ quietHours: { ...current.quietHours, endMinute } }))}
-                testID="quiet-hours.end"
-              />
-            </SettingRow>
+            <View className="gap-2.5 py-2">
+              <View>
+                <Text className="font-sans text-[15px] leading-[21px] font-medium text-foreground">
+                  Hold reminders between
+                </Text>
+                <Text className="font-sans text-[13px] leading-[18px] text-muted">
+                  Reminders that fall inside are skipped.
+                </Text>
+              </View>
+              <View className="flex-row flex-wrap items-center gap-2.5">
+                <TimeButton
+                  label="Quiet hours begin"
+                  minute={preferences.quietHours.startMinute}
+                  onChange={(startMinute) =>
+                    save((current) => ({ quietHours: { ...current.quietHours, startMinute } }))
+                  }
+                  testID="quiet-hours.start"
+                />
+                <Text className="font-sans text-[15px] text-muted">and</Text>
+                <TimeButton
+                  label="Quiet hours end"
+                  minute={preferences.quietHours.endMinute}
+                  onChange={(endMinute) => save((current) => ({ quietHours: { ...current.quietHours, endMinute } }))}
+                  testID="quiet-hours.end"
+                />
+              </View>
+            </View>
             <Notice>{quietRemindersNotice(anchorsWithQuietReminders(preferences))}</Notice>
           </SettingField>
           <SettingField>

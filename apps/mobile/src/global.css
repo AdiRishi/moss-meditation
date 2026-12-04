@@ -96,7 +96,7 @@
             --color-fill: rgb(26 31 46 / 5.5%);
             --color-fill-strong: rgb(26 31 46 / 10%);
             --color-glass: rgb(252 251 253 / 80%);
-            --color-sheet: rgb(249 248 251);
+            --color-sheet: rgb(249 248 251 / 96%);
             --color-edge: rgb(255 255 255 / 78%);
             --color-deck: rgb(244 243 247 / 58%);
             --color-dawn: #c26f2a;
@@ -166,7 +166,7 @@
             --color-fill: rgb(236 232 224 / 7%);
             --color-fill-strong: rgb(236 232 224 / 13%);
             --color-glass: rgb(19 23 36 / 82%);
-            --color-sheet: rgb(21 25 39);
+            --color-sheet: rgb(21 25 39 / 96%);
             --color-edge: rgb(255 255 255 / 10%);
             --color-deck: rgb(9 11 19 / 60%);
             --color-dawn: #f0b074;

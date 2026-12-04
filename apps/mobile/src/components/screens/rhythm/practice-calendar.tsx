@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { DayRing } from "@/components/ui/moss/day-ring";
 import { MossIcon } from "@/components/ui/moss/moss-icon";
 import { MossPressable } from "@/components/ui/moss/moss-pressable";
+import { TABULAR_NUMERALS } from "@/components/ui/typography";
 import { fromLocalDateKey, toLocalDateKey } from "@/domain/date-time";
 import { buildRhythmDays, type RhythmInput } from "@/domain/rhythm";
 import { useThemeColors } from "@/hooks/use-theme-colors";
@@ -70,6 +71,7 @@ export function PracticeCalendar({ input, month, onMonthChange, selectedDateKey,
             accessibilityState={{ disabled: !canGoBack }}
             disabled={!canGoBack}
             feedback="dim"
+            hitSlop={2}
             className={cn("size-10 items-center justify-center rounded-full", !canGoBack && "opacity-25")}
             onPress={() => step(-1)}
           >
@@ -81,6 +83,7 @@ export function PracticeCalendar({ input, month, onMonthChange, selectedDateKey,
             accessibilityState={{ disabled: !canGoForward }}
             disabled={!canGoForward}
             feedback="dim"
+            hitSlop={2}
             className={cn("size-10 items-center justify-center rounded-full", !canGoForward && "opacity-25")}
             onPress={() => step(1)}
           >
@@ -124,7 +127,7 @@ export function PracticeCalendar({ input, month, onMonthChange, selectedDateKey,
                     "font-sans text-[13px]",
                     day.isToday ? "font-semibold text-foreground" : day.isFuture ? "text-faint" : "text-muted",
                   )}
-                  style={{ fontVariant: ["tabular-nums"] }}
+                  style={TABULAR_NUMERALS}
                 >
                   {dayOfMonth}
                 </Text>

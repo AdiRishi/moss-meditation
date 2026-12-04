@@ -35,7 +35,7 @@ export function SettingsScreen() {
   const appVersion = getAppVersion();
 
   const list = (
-    <ScreenScrollView contentClassName="gap-0">
+    <ScreenScrollView contentClassName={isStacked ? "max-w-[640px] gap-0" : "max-w-[360px] gap-0"}>
       <View className="mb-3.5 min-h-11 justify-center">
         <Typography accessibilityRole="header" variant="title">
           Settings
@@ -66,7 +66,7 @@ export function SettingsScreen() {
                   {settingsSummary(section, preferences, appVersion)}
                 </Text>
               </View>
-              <MossIcon name="forward" size={13} tintColor={colors.muted} />
+              {isStacked ? <MossIcon name="forward" size={13} tintColor={colors.muted} /> : null}
             </MossPressable>
           );
         })}
@@ -80,7 +80,7 @@ export function SettingsScreen() {
       <AdaptiveSplit
         primary={list}
         secondary={
-          <ScreenScrollView contentClassName="gap-0">
+          <ScreenScrollView contentClassName="max-w-[560px] gap-0">
             <SettingsPanel key={selected} section={selected} />
           </ScreenScrollView>
         }

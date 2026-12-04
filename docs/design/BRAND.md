@@ -95,8 +95,8 @@ Every text style uses lining, tabular numerals, so times and counts never shift 
 
 | Style      | Size / line height      | Face               | Use                                  |
 | ---------- | ----------------------- | ------------------ | ------------------------------------ |
-| Numeral    | 88 / 80, 104 / 94 at md | Newsreader Light   | The length of a sit inside the lens  |
-| Timer      | 62 / 62, 74 / 74 at md  | Newsreader Light   | Remaining time during a sit          |
+| Numeral    | 88 / 80, 104 / 94 at lg | Newsreader Light   | The length of a sit inside the lens  |
+| Timer      | 62 / 62, 74 / 74 at lg  | Newsreader Light   | Remaining time during a sit          |
 | H1         | 33 / 37                 | Newsreader Regular | The statement at the top of a screen |
 | Title      | 30 / 36                 | Newsreader Regular | A tab's title, such as Rhythm        |
 | H2         | 25 / 30                 | Newsreader Regular | Section and panel headings           |
@@ -119,8 +119,8 @@ Every text style uses lining, tabular numerals, so times and counts never shift 
 
 Every screen works in three layouts, chosen by `useAdaptiveLayout()`:
 
-- **Stacked**, for phones and closed foldables: one column.
-- **Side by side**, for windows at least 600 points wide: two columns. At 840 points the columns gain more room and the lens grows.
+- **Stacked**, for phones, closed foldables, and tablets held tall: one column. On a window 600 points or wider the column is centred and capped, 560 points on Today and 640 on Rhythm and Settings, and the lens grows to 320.
+- **Side by side**, for windows at least 600 points wide and no more than 1.25 times as tall as wide: two columns. At 840 points the columns gain more room and the lens grows.
 - **Tabletop**, for a half-open foldable whose hinge runs across the window: the words and the lens on the upright half, and the controls on the flat half, the deck.
 
 ### Shape and depth
@@ -174,7 +174,7 @@ Motion should feel like breath, never spectacle.
 
 - Meet WCAG AA contrast for text and essential controls.
 - Keep body text at 16 points by default.
-- Support Dynamic Type without clipping or overlapping.
+- Support Dynamic Type without clipping or overlapping. The lens numeral and timer stay on one line and grow at most 1.2 times, and the words in a lens smaller than 240 points shrink with it.
 - Give every control a clear accessibility label and state.
 - Do not communicate progress or completion through colour alone.
 - Provide reduced-motion behaviour and a fully usable silent experience.

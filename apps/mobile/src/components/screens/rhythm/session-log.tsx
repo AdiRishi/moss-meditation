@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 
+import { TABULAR_NUMERALS } from "@/components/ui/typography";
 import { formatMinuteOfDay, fromLocalDateKey } from "@/domain/date-time";
 import { FEELINGS, type CompletedSession } from "@/domain/meditation";
 import { buildRhythmDay, sessionMinutes, sessionStartMinute, type Anchor, type RhythmInput } from "@/domain/rhythm";
@@ -14,10 +15,7 @@ function LogItem({ session, anchors, last }: { session: CompletedSession; anchor
   const feeling = FEELINGS.find((item) => item.id === session.feeling)?.label ?? "";
   return (
     <View className={cn("flex-row items-baseline gap-2.5 py-2.5", !last && "border-b border-line-soft")}>
-      <Text
-        className="w-[70px] font-sans text-[13.5px] leading-[19px] text-muted"
-        style={{ fontVariant: ["tabular-nums"] }}
-      >
+      <Text className="w-[70px] font-sans text-[13.5px] leading-[19px] text-muted" style={TABULAR_NUMERALS}>
         {formatMinuteOfDay(sessionStartMinute(session))}
       </Text>
       <View className="flex-1">

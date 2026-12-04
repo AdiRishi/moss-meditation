@@ -115,7 +115,7 @@ export function useArrivalPhase(
           <Typography variant="numeral" align="center">
             {minutes}
           </Typography>
-          <Typography variant="eyebrow" align="center" className="mt-1.5">
+          <Typography variant="eyebrow" align="center" className="mt-1.5" maxFontSizeMultiplier={1.2}>
             {minutes === 1 ? "minute" : "minutes"}
           </Typography>
         </Animated.View>

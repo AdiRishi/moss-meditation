@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 
 import { MossPressable } from "@/components/ui/moss/moss-pressable";
+import { TABULAR_NUMERALS } from "@/components/ui/typography";
 import {
   MAX_SESSION_MINUTES,
   MIN_SESSION_MINUTES,
@@ -52,7 +53,7 @@ export function DurationPresets({ minutes, onChange }: DurationPresetsProps) {
           >
             <Text
               className={cn("font-sans text-[15px] font-medium", selected ? "text-action-ink" : "text-foreground")}
-              style={{ fontVariant: ["tabular-nums"] }}
+              style={TABULAR_NUMERALS}
             >
               {preset}
             </Text>
