@@ -1,5 +1,29 @@
 # Release Notes
 
+## v1.6.3 - 2026-12-04
+
+### More reliable end bells and tab navigation
+
+On Android, Moss schedules the end bell to reduce delays. If a tab encounters an error, you can retry it or switch to another tab.
+
+### Fixes
+
+- Reduced delays in playing the end bell on Android.
+- Kept other tabs usable when one tab encounters an error.
+
+### Internal Changes
+
+- Set all mobile release workflow jobs to use the sdk-58 build image and pnpm 12.23.0.
+
+### Testing Notes
+
+- Updated the unit test to check that completion notifications request alarm-clock delivery.
+- Updated Android end-to-end test setup to handle development launcher prompts and match the onboarding switch when its label includes the current state.
+
+### Risk Notes
+
+- Android can still delay the end bell when Moss lacks exact alarm permission.
+
 ## v1.6.2 - 2026-12-04
 
 ### Moss 1.6.2
