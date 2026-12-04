@@ -55,7 +55,7 @@ export function SessionLog({ input, anchors, selectedDateKey }: SessionLogProps)
   const selected = buildRhythmDay(selectedDateKey, input);
   const earlier = input.sessions
     .filter((session) => session.localDate < selectedDateKey)
-    .toSorted((left, right) =>
+    .sort((left, right) =>
       left.localDate === right.localDate
         ? left.startedAtMs - right.startedAtMs
         : right.localDate.localeCompare(left.localDate),

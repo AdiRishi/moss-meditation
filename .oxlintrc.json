@@ -45,6 +45,14 @@
         "expo/no-dynamic-env-var": "error",
         "expo/no-env-var-destructuring": "error",
         "expo/use-dom-exports": "error",
+        // Hermes lacks the ES2023 copying array methods, and Jest runs on
+        // Node, which has them, so tests pass while the app crashes.
+        "eslint/no-restricted-properties": [
+          "error",
+          { "property": "toSorted", "message": "Hermes lacks toSorted. Copy, then sort." },
+          { "property": "toReversed", "message": "Hermes lacks toReversed. Copy, then reverse." },
+          { "property": "toSpliced", "message": "Hermes lacks toSpliced." }
+        ],
         // React Hooks and React Compiler rules, as eslint-plugin-react-hooks
         // enables them in its recommended config.
         "react/rules-of-hooks": "error",

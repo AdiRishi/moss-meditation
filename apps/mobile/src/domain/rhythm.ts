@@ -211,7 +211,7 @@ export function buildRhythmDay(dateKey: string, input: RhythmInput): RhythmDay {
   const sessions = input.sessions.filter((session) => session.localDate === dateKey);
   return buildDay(
     dateKey,
-    sessions.toSorted((left, right) => left.startedAtMs - right.startedAtMs),
+    sessions.sort((left, right) => left.startedAtMs - right.startedAtMs),
     anchorsFromPracticeTimes(input.practiceTimes),
     new Set<number>(input.weekdays),
     input.nowMs,
@@ -233,7 +233,7 @@ function median(values: number[]) {
   if (values.length === 0) {
     return null;
   }
-  const sorted = values.toSorted((left, right) => left - right);
+  const sorted = [...values].sort((left, right) => left - right);
   return sorted[Math.floor(sorted.length / 2)] ?? null;
 }
 
