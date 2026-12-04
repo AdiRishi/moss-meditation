@@ -63,7 +63,7 @@ const CAPTION_SPACE = 26;
 const SHORT_WINDOW_HEIGHT = 520;
 const SHORT_WINDOW_LENS_SHARE = 0.36;
 
-export function isShortWindow({ height }: WindowSize) {
+function isShortWindow({ height }: WindowSize) {
   return height < SHORT_WINDOW_HEIGHT;
 }
 

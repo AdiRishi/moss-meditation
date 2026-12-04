@@ -1,5 +1,5 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
-import { View, useWindowDimensions, type AccessibilityActionEvent } from "react-native";
+import { View, type AccessibilityActionEvent } from "react-native";
 import Animated, {
   Easing,
   ReduceMotion,
@@ -16,7 +16,7 @@ import { DurationPresets } from "@/components/screens/practice/duration-presets"
 import { HoldPad } from "@/components/screens/practice/hold-pad";
 import { dialMinutes } from "@/components/screens/practice/lens-dial";
 import { LENS_RIM_RATIO } from "@/components/screens/practice/optical-lens";
-import { isShortWindow, type LensTouch, type PracticeScene } from "@/components/screens/practice/practice-stage";
+import type { LensTouch, PracticeScene } from "@/components/screens/practice/practice-stage";
 import { SoundRow } from "@/components/screens/practice/sound-row";
 import { WeekMini } from "@/components/screens/practice/week-mini";
 import { CompletionSoundOptions } from "@/components/ui/moss/completion-sound-options";
@@ -72,7 +72,6 @@ export function useTodayPhase({
   sitProgress: SharedValue<number>;
 }): PracticeScene {
   const layout = useAdaptiveLayout();
-  const window = useWindowDimensions();
   const { completedSessions, preferences, reducedMotion, savePreferences, startSession } = useMeditation();
   const nowMs = useNow();
   const { play } = useCompletionSounds();
@@ -300,7 +299,6 @@ export function useTodayPhase({
           ? "Touch and hold to begin"
           : "";
   const interactive = stage === "idle";
-  const soundInSheet = layout === "stacked" || (layout === "side-by-side" && isShortWindow(window));
 
   const heading = (
     <Animated.View key="today" style={recedeStyle} pointerEvents={interactive ? "auto" : "none"}>
@@ -332,15 +330,9 @@ export function useTodayPhase({
       <DurationPresets minutes={minutes} onChange={setDuration} />
       <SoundRow
         sound={preferences.completionSound}
-        expanded={soundInSheet ? undefined : soundOpen}
-        onPick={() => setSoundOpen((value) => !value)}
+        onPick={() => setSoundOpen(true)}
         onPreview={() => void play(preferences.completionSound).catch(() => undefined)}
       />
-      {!soundInSheet && soundOpen ? (
-        <View className="w-full max-w-[420px] self-center">
-          <CompletionSoundOptions value={preferences.completionSound} onSelect={chooseSound} />
-        </View>
-      ) : null}
       {startFailed ? (
         <Typography variant="small" tone="danger" align="center" accessibilityLiveRegion="polite">
           The sit could not start. Please try again.
@@ -404,7 +396,7 @@ export function useTodayPhase({
       ) : (
         setup
       ),
-    sheet: soundInSheet ? (
+    sheet: (
       <MossSheet
         visible={soundOpen}
         onClose={() => setSoundOpen(false)}
@@ -418,6 +410,6 @@ export function useTodayPhase({
       >
         <CompletionSoundOptions value={preferences.completionSound} onSelect={chooseSound} />
       </MossSheet>
-    ) : null,
+    ),
   };
 }

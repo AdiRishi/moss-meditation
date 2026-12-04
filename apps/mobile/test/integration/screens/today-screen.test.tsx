@@ -190,8 +190,14 @@ describe("TodayScreen", () => {
     await expect(plannedMinutes(store)).resolves.toBe(10);
   });
 
-  it("opens the completion sounds in a sheet on a phone held in landscape", async () => {
-    await setWindowSize(915, 412);
+  it.each([
+    { window: "a phone held in landscape", width: 915, height: 412, hinge: null },
+    { window: "a wide window just taller than a phone in landscape", width: 900, height: 530, hinge: null },
+    { window: "a landscape tablet", width: 1280, height: 800, hinge: null },
+    { window: "a foldable in tabletop posture", width: 750, height: 1334, hinge: "partiallyOpen" },
+  ] as const)("opens the completion sounds in a sheet on $window", async ({ width, height, hinge }) => {
+    await setWindowSize(width, height);
+    resetMockHinge(hinge && { angle: 100, status: hinge });
     const { getByRole, queryByRole } = await renderToday();
 
     await fireEvent.press(getByRole("button", { name: "Completion sound, Soft chime" }));

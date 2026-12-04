@@ -7,13 +7,12 @@ import { useThemeColors } from "@/hooks/use-theme-colors";
 
 type SoundRowProps = {
   sound: CompletionSound;
-  expanded?: boolean | undefined;
   onPick: () => void;
   onPreview: () => void;
 };
 
 /** "Ends with Soft chime": the sound that closes the next sit, with a preview. */
-export function SoundRow({ sound, expanded, onPick, onPreview }: SoundRowProps) {
+export function SoundRow({ sound, onPick, onPreview }: SoundRowProps) {
   const colors = useThemeColors();
   const label = getCompletionSoundLabel(sound);
 
@@ -23,14 +22,13 @@ export function SoundRow({ sound, expanded, onPick, onPreview }: SoundRowProps) 
         accessibilityRole="button"
         accessibilityLabel={`Completion sound, ${label}`}
         accessibilityHint="Choose the sound that ends your sit"
-        accessibilityState={expanded === undefined ? undefined : { expanded }}
         feedback="dim"
         className="h-full flex-1 flex-row items-center gap-2"
         onPress={onPick}
       >
         <Text className="font-sans text-sm text-muted">Ends with</Text>
         <Text className="font-sans text-sm font-medium text-foreground">{label}</Text>
-        <MossIcon name={expanded ? "chevron-up" : "chevron-down"} size={12} tintColor={colors.muted} />
+        <MossIcon name="chevron-down" size={12} tintColor={colors.muted} />
       </MossPressable>
       <MossPressable
         accessibilityRole="button"
