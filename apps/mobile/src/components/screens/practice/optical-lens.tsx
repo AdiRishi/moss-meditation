@@ -5,7 +5,7 @@ import Svg, { Circle, G, Line } from "react-native-svg";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
 
-import { useLensFrame } from "./practice-stage";
+import { useLensFrame } from "./lens-frame";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedG = Animated.createAnimatedComponent(G);

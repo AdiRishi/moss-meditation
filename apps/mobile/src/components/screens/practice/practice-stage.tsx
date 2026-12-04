@@ -1,15 +1,4 @@
-import {
-  createContext,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentRef,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Dimensions, View, useWindowDimensions, type LayoutChangeEvent, type ViewProps } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import type { SharedValue } from "react-native-reanimated";
@@ -26,26 +15,9 @@ import {
   type WindowSize,
 } from "@/lib/hinge";
 
+import { LensFrameContext } from "./lens-frame";
 import { OpticalLens } from "./optical-lens";
 import { frameRectIn, steadyInsets, type Edges, type FrameRect, type RestingEdges } from "./steady-insets";
-
-type LensFrame = {
-  controls: SkyControls;
-  frame: RefObject<ComponentRef<typeof View> | null>;
-  /** Re-reads the lens position after anything around it moves. */
-  remeasure: () => void;
-  register: (measure: () => void) => () => void;
-};
-
-const LensFrameContext = createContext<LensFrame | null>(null);
-
-export function useLensFrame() {
-  const frame = use(LensFrameContext);
-  if (!frame) {
-    throw new Error("The lens must render inside a PracticeStage.");
-  }
-  return frame;
-}
 
 /** A touch on the lens, in points from the lens's top-left corner. */
 export type LensTouch = {
