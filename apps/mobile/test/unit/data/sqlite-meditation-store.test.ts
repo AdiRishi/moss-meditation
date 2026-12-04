@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { ZodError } from "zod";
 
 import { initializeDatabase } from "@/data/database";
 import { SQLiteMeditationStore } from "@/data/sqlite-meditation-store";
@@ -134,7 +135,7 @@ describe("SQLiteMeditationStore", () => {
 
     await store.savePreferences({ ...DEFAULT_PREFERENCES, lastDurationMinutes: 47 });
     await expect(store.loadPreferences()).resolves.toMatchObject({ lastDurationMinutes: 47 });
-    await expect(store.savePreferences({ ...DEFAULT_PREFERENCES, lastDurationMinutes: 61 })).rejects.toThrow();
+    await expect(store.savePreferences({ ...DEFAULT_PREFERENCES, lastDurationMinutes: 61 })).rejects.toThrow(ZodError);
   });
 
   it("keeps the whole minutes of a sit ended early and discards one shorter than a minute", async () => {
