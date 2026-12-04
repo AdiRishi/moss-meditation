@@ -23,13 +23,17 @@ export function DayRing({ day, size = 26, inCalendar = false }: DayRingProps) {
     return null;
   }
   if (count === 0) {
-    if (day.sessions.length === 0 && inCalendar) {
+    const sat = day.sessions.length > 0;
+    const due = day.planned && !day.isFuture;
+    if (!sat && !due && inCalendar) {
       return null;
     }
     return (
       <Svg width={size} height={size} viewBox="-12 -12 24 24">
-        {day.sessions.length > 0 ? (
+        {sat ? (
           <Circle r={RADIUS} fill="none" stroke={foreground} strokeWidth={2.2} />
+        ) : due ? (
+          <Circle r={RADIUS} fill="none" stroke={foreground} strokeOpacity={0.2} strokeWidth={1.2} />
         ) : (
           <Circle r={1.4} fill={foreground} fillOpacity={0.22} />
         )}

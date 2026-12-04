@@ -260,6 +260,9 @@ export function RhythmScoreView({
         {score.days.map((day) => (
           <View key={day.dateKey} className="h-full flex-1 items-center justify-end">
             <View className="overflow-hidden rounded-t-[3px]" style={{ width: month ? 5 : 14 }}>
+              {anchors.length === 0 && day.minutes > 0 ? (
+                <View className="bg-muted" style={{ height: (day.minutes / maxMinutes) * 46 }} />
+              ) : null}
               {[...anchors].reverse().map((anchor) => {
                 const minutes = day.minutesByAnchor[anchor.id];
                 return minutes ? (
