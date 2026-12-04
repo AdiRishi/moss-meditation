@@ -6,14 +6,15 @@ This directory translates the product intent in [`VISION.md`](../VISION.md) and 
 
 ## Source of truth
 
-| Artifact                       | Purpose                                                                                   | Status                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------- | -------------------------- |
-| [`BRAND.md`](./BRAND.md)       | Identity, colour, typography, layout, components, motion, sound, voice, and accessibility | Current specification      |
-| [`SCREENS.md`](./SCREENS.md)   | Product surfaces and interaction intent                                                   | Current specification      |
-| [`tokens.json`](./tokens.json) | Machine-readable brand values                                                             | Current specification      |
-| `assets/`                      | Transparent ensō master, light/dark presentations, and app icon                           | Production assets          |
-| `brand/`                       | Brand foundation, visual identity, motion/sound, and product architecture                 | Canonical visual reference |
-| `screens/`                     | Product screens, components, and system states                                            | Canonical visual reference |
+| Artifact                               | Purpose                                                                                          | Status                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| [`BRAND.md`](./BRAND.md)               | Identity, colour, typography, layout, components, motion, sound, voice, and accessibility        | Current specification                                                         |
+| [`SCREENS.md`](./SCREENS.md)           | Product surfaces and interaction intent                                                          | Current specification                                                         |
+| [`tokens.json`](./tokens.json)         | Machine-readable brand values                                                                    | Current specification                                                         |
+| [`prototype/`](./prototype/index.html) | The approved visual overhaul: palette, type, the living horizon, and every screen in each layout | Canonical visual reference                                                    |
+| `assets/`                              | Transparent ensō master, light/dark presentations, and app icon                                  | Production assets                                                             |
+| `brand/`                               | Brand foundation, visual identity, motion/sound, and product architecture                        | Foundation and voice still hold. Palette, type, and components are superseded |
+| `screens/`                             | Product screens, components, and system states before the overhaul                               | Superseded by `prototype/`                                                    |
 
 ## Board coverage
 

@@ -5,5 +5,5 @@
 - The state path is `Expo screen -> MeditationProvider -> MeditationStore (SQLite) -> on-device database`. Schema changes go through `src/data/database.ts` migrations, and users' existing databases must keep opening.
 - Keep route files in `src/app/` thin. Follow `src/screens/AGENTS.md` for screens and `src/components/AGENTS.md` for components, styling, and safe areas.
 - Style with Uniwind `className` props and HeroUI Native. This overrides the `expo-native-ui` skill, which says Tailwind is unsupported.
-- Respect the in-app reduced motion preference. Use the builders in `src/lib/motion.ts`, which turn an animation off with `ReduceMotion.Always` instead of passing `undefined`.
+- Respect the in-app reduced motion preference. Pass `motionUnless(reducedMotion)` from `src/lib/motion.ts` to an animation's `reduceMotion()`. It turns the animation off with `ReduceMotion.Always` instead of passing `undefined`.
 - The app runs in `expo-dev-client`, not Expo Go. `app.config.ts` installs the development, preview, and production variants side by side. Rebuild with `pnpm ios` or `pnpm android` after adding a native library or changing `app.config.ts`.
