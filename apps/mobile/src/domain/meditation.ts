@@ -121,7 +121,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
       hour: 19,
       minute: 30,
       enabled: true,
-      reminderLeadMinutes: 0,
+      reminderLeadMinutes: 10,
     },
   ],
   backgroundCompletionAlertsEnabled: true,

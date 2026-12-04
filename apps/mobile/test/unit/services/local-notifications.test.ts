@@ -306,6 +306,26 @@ describe("LocalNotifications", () => {
     ]);
   });
 
+  it("reminds ten minutes before each default anchor", async () => {
+    const nativeApi = new FakeNotificationsApi(permission("granted"));
+    const notifications = createLocalNotifications(nativeApi);
+
+    await notifications.rescheduleWeeklyReminders(
+      preferences({
+        remindersEnabled: true,
+        selectedWeekdays: [1],
+        quietHours: { startMinute: 22 * 60, endMinute: 6 * 60 },
+      }),
+    );
+
+    expect(
+      nativeApi.requests.map(({ trigger }) => trigger && "hour" in trigger && [trigger.hour, trigger.minute]),
+    ).toEqual([
+      [6, 50],
+      [19, 20],
+    ]);
+  });
+
   it("removes stale reminders without throwing when device permission is denied", async () => {
     const nativeApi = new FakeNotificationsApi(permission("denied"), [
       {
