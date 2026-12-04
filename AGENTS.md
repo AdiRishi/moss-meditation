@@ -7,7 +7,7 @@ Moss is a local-first meditation app. The pnpm and Turborepo workspace holds the
 - `package.json` scripts are the source of truth. Run `pnpm ios` / `pnpm android` (CNG `expo run:*`) or `pnpm dev` (`expo start`) for the app, `pnpm prebuild` for `expo prebuild --clean`, and `pnpm docs:dev` for the site. In a new git worktree, run `pnpm bootstrap` first.
 - Put tests in `apps/mobile/test/unit/`, `test/integration/`, or `test/e2e/`, never colocated in `src/`. Read `docs/adr/0005-layered-test-organization.md` and `docs/adr/0002-use-scenario-explicit-test-builders.md` before adding or changing tests.
 - Run `pnpm check` and `pnpm test` from the root before finishing a task, and fix every failure. Use `pnpm test:e2e:ios` or `pnpm test:e2e:android` for device E2E tests.
-- When validating the app on a simulator, follow `docs/agents/local-validation.md`.
+- To prove an app change on a simulator or emulator, use the `verify-moss` skill.
 
 ## Read before changing
 

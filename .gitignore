@@ -46,3 +46,6 @@ npm-debug.*
 # Agents
 .claude/settings.local.json
 .claude/worktrees/
+
+# Device verification evidence
+apps/mobile/.verify/

@@ -1,0 +1,35 @@
+# Rhythm
+
+Rhythm shows the person's practice over time: a week or month summary on the main screen, and a calendar with a session log one level down. It counts completed sits and never scores missed days.
+
+## Sub-features
+
+- `rhythm-range` switches the summary between `Week` and `Month`.
+- `rhythm-calendar` opens the calendar and steps between months.
+- `rhythm-day` names each day with its number of sits.
+- `rhythm-empty` presents a first run with no sits without errors or pressure.
+
+## How to get to it (user POV)
+
+- The `Rhythm` tab.
+- From Rhythm, `Calendar and session log`.
+
+## Driving it with agent-device
+
+Preconditions:
+
+- Onboarding is complete.
+- For populated views, at least one completed sit exists today. Create one with the `sit` journey, because history cannot be seeded through the UI.
+
+- **Open.** Tap the `Rhythm` tab. Run `agent-device press 'label="Rhythm"' --settle`. The Rhythm title and the `Range` control appear.
+- **Range.** Tap `Month`, then `Week`, in the `Range` control. The summary changes period each time.
+- **Calendar.** Tap `Calendar and session log`. The calendar shows the current month, and today is named `<long date>, 1 sit` after one sit.
+- **Months.** Tap `Previous month`, then `Next month`. The month heading changes and returns.
+- **Back.** Tap `Back to Rhythm`. The Rhythm screen returns.
+- **Proof.** Screenshot the populated calendar and the empty state from a first run. Relaunch, and confirm the counts are unchanged.
+
+## Gotchas
+
+- Sits are grouped by the local date when they completed. A sit finished near midnight can land on the next day.
+- The empty state is a feature too. Check it after `Delete all Moss data` when a change touches Rhythm's layout or copy.
+- On a wide window (an iPad, or an unfolded foldable) the layout differs from the phone. Check both when the layout changes.
