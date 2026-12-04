@@ -18,7 +18,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LivingHorizon, type SkyControls } from "@/components/ui/moss/sky/living-horizon";
 import { OverSky } from "@/components/ui/sky-text";
 import { cn } from "@/lib/cn";
-import { LARGE_BREAKPOINT, MEDIUM_BREAKPOINT, useAdaptiveLayout, type AdaptiveLayout } from "@/lib/hinge";
+import {
+  LARGE_BREAKPOINT,
+  MEDIUM_BREAKPOINT,
+  useAdaptiveLayout,
+  type AdaptiveLayout,
+  type WindowSize,
+} from "@/lib/hinge";
 
 import { OpticalLens } from "./optical-lens";
 import { frameRectIn, steadyInsets, type Edges, type FrameRect, type RestingEdges } from "./steady-insets";
@@ -74,21 +80,31 @@ export type PracticeScene = {
 };
 
 const CAPTION_SPACE = 26;
+/**
+ * Side by side, a window shorter than this, such as a phone turned to
+ * landscape, packs the lens column tightly and sizes the lens by its height.
+ * An open iPhone Duo or a landscape iPad stays taller.
+ */
+const SHORT_WINDOW_HEIGHT = 520;
+const SHORT_WINDOW_LENS_SHARE = 0.36;
 
-function lensDesignSize(layout: AdaptiveLayout, width: number) {
+function lensDesignSize(layout: AdaptiveLayout, { width, height }: WindowSize) {
   if (layout === "tabletop") {
     return 226;
   }
   if (layout === "side-by-side") {
-    return width >= LARGE_BREAKPOINT ? 292 : 244;
+    const size = width >= LARGE_BREAKPOINT ? 292 : 244;
+    return height < SHORT_WINDOW_HEIGHT
+      ? Math.min(size, Math.max(120, Math.round(height * SHORT_WINDOW_LENS_SHARE)))
+      : size;
   }
   return width >= MEDIUM_BREAKPOINT ? 320 : 250;
 }
 
 function LensZone({ layout, scene, onLayout }: { layout: AdaptiveLayout; scene: PracticeScene; onLayout: () => void }) {
-  const { width } = useWindowDimensions();
+  const window = useWindowDimensions();
   const [space, setSpace] = useState<{ width: number; height: number } | null>(null);
-  const designSize = lensDesignSize(layout, width);
+  const designSize = lensDesignSize(layout, window);
   const captionSpace = layout === "tabletop" ? 0 : CAPTION_SPACE;
   const size = space ? Math.max(120, Math.min(designSize, space.width, space.height - captionSpace)) : designSize;
   const { touch } = scene.lens;
@@ -179,7 +195,8 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
   const measures = useRef(new Set<() => void>());
   const pendingFrame = useRef<number | null>(null);
   const [frameRect, setFrameRect] = useState<FrameRect | null>(null);
-  const steadyInsets = useSteadyInsets(inPractice, frameRect);
+  const insets = useSteadyInsets(inPractice, frameRect);
+  const short = window.height < SHORT_WINDOW_HEIGHT;
 
   // A layout event can arrive before the native views have moved, as when a
   // foldable opens, so the stage and lens read their positions on the next
@@ -210,10 +227,10 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
     [],
   );
   useEffect(remeasure, [
-    steadyInsets.top,
-    steadyInsets.right,
-    steadyInsets.bottom,
-    steadyInsets.left,
+    insets.top,
+    insets.right,
+    insets.bottom,
+    insets.left,
     window.width,
     window.height,
     layout,
@@ -240,10 +257,10 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
         <View
           className="flex-1"
           style={{
-            paddingTop: steadyInsets.top,
-            paddingBottom: steadyInsets.bottom,
-            paddingLeft: steadyInsets.left,
-            paddingRight: steadyInsets.right,
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
           }}
         >
           {layout === "stacked" ? (
@@ -279,9 +296,12 @@ export function PracticeStage({ controls, inPractice, scene }: PracticeStageProp
                 {scene.aside}
               </View>
               <View className="w-6" />
-              <View onLayout={remeasure} className="flex-1 pt-3 pr-6 pb-[30px] lg:px-14 lg:pt-5 lg:pb-11">
+              <View
+                onLayout={remeasure}
+                className={cn("flex-1 pr-6 lg:px-14", short ? "py-2" : "pt-3 pb-[30px] lg:pt-5 lg:pb-11")}
+              >
                 {zone}
-                <View className="min-h-[150px] justify-end" onLayout={remeasure}>
+                <View className={cn("justify-end", !short && "min-h-[150px]")} onLayout={remeasure}>
                   {scene.footer}
                 </View>
               </View>

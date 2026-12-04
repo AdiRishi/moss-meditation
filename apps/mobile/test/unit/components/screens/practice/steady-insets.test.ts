@@ -67,7 +67,7 @@ describe("steady insets", () => {
     expect(render(false, frame(PORTRAIT, { x: 0, y: 0, width: 820, height: 1180 }), PORTRAIT)).toEqual(INSETS);
   });
 
-  it("keeps holding through a frame measured in a window that has since changed", () => {
+  it("ignores a frame measured in an earlier window size and keeps the held edges for the next", () => {
     const render = stage();
     render(false, UNDER_TOP_BAR);
     render(true, UNDER_TOP_BAR);

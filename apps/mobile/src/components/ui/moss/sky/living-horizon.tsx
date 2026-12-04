@@ -1,10 +1,9 @@
 import { Canvas, Fill, Shader, useCanvasRef } from "@shopify/react-native-skia";
 import { useIsFocused } from "expo-router/react-navigation";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AppState, StyleSheet, View, type LayoutChangeEvent } from "react-native";
-import Animated, {
+import {
   useAnimatedReaction,
-  useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withTiming,
@@ -154,6 +153,10 @@ export function LivingHorizon({
   });
   const width = useSharedValue(1);
   const height = useSharedValue(1);
+  // Android lays out the canvas only on a React size change, not a Reanimated style update.
+  const [size, setSize] = useState({ width: 1, height: 1 });
+  const canvasWidth = Math.max(1, Math.round(size.width * RESOLUTION_SCALE));
+  const canvasHeight = Math.max(1, Math.round(size.height * RESOLUTION_SCALE));
   const isDark = theme === "dark";
   const dark = useSharedValue(isDark ? 1 : 0);
   const horizonLine = useSharedValue(horizon);
@@ -171,12 +174,13 @@ export function LivingHorizon({
   }, [dark, isDark, reducedMotion]);
 
   // A hidden tab's canvas drops the frames drawn while it is off screen, such
-  // as after a rotation or a theme change, and a still sky draws no others.
+  // as after a rotation or a theme change, and a still sky draws no others,
+  // so the sky redraws when it regains focus or its canvas changes size.
   useEffect(() => {
     if (isFocused) {
       canvas.current?.redraw();
     }
-  }, [canvas, isFocused]);
+  }, [canvas, isFocused, canvasWidth, canvasHeight]);
 
   useEffect(() => {
     horizonLine.set(
@@ -256,19 +260,14 @@ export function LivingHorizon({
     };
   });
 
-  const canvasStyle = useAnimatedStyle(() => ({
-    position: "absolute",
-    top: 0,
-    left: 0,
-    width: Math.max(1, Math.round(width.get() * RESOLUTION_SCALE)),
-    height: Math.max(1, Math.round(height.get() * RESOLUTION_SCALE)),
-    transform: [{ scale: 1 / RESOLUTION_SCALE }],
-    transformOrigin: "left top",
-  }));
-
   const onLayout = (event: LayoutChangeEvent) => {
-    width.set(Math.max(1, event.nativeEvent.layout.width));
-    height.set(Math.max(1, event.nativeEvent.layout.height));
+    const next = {
+      width: Math.max(1, event.nativeEvent.layout.width),
+      height: Math.max(1, event.nativeEvent.layout.height),
+    };
+    width.set(next.width);
+    height.set(next.height);
+    setSize(next);
   };
 
   return (
@@ -281,13 +280,23 @@ export function LivingHorizon({
       importantForAccessibility="no-hide-descendants"
       accessibilityIgnoresInvertColors
     >
-      <Animated.View style={canvasStyle}>
+      <View
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: canvasWidth,
+          height: canvasHeight,
+          transform: [{ scale: 1 / RESOLUTION_SCALE }],
+          transformOrigin: "left top",
+        }}
+      >
         <Canvas ref={canvas} style={StyleSheet.absoluteFill}>
           <Fill>
             <Shader source={SKY_EFFECT} uniforms={uniforms} />
           </Fill>
         </Canvas>
-      </Animated.View>
+      </View>
     </View>
   );
 }
