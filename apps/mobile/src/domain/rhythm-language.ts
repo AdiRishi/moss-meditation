@@ -172,5 +172,8 @@ export function daysSummary(weekdays: readonly Weekday[]) {
 }
 
 export function scheduleSummary(weekdays: readonly Weekday[], anchors: readonly Anchor[]) {
+  if (anchors.length === 0) {
+    return `${daysSummary(weekdays)}, no anchor times`;
+  }
   return `${daysSummary(weekdays)}, ${sitsLabel(anchors.length)} a day`;
 }
