@@ -90,6 +90,7 @@ export function TimeButton({ label, minute, onChange, disabled = false, testID }
             display="spinner"
             minuteInterval={5}
             mode="time"
+            style={{ alignSelf: "center" }}
             textColor={colors.foreground}
             value={dateAtMinute(draft)}
             onValueChange={(_, date) => setDraft(minuteOfDate(date))}
