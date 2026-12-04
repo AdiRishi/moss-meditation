@@ -1,3 +1,5 @@
+import { mockHinge } from "./test/helpers/mock-hinge";
+
 // This file is intentionally limited to platform-level test doubles: native modules,
 // animation runtimes, and design-system primitives that cannot run inside Jest.
 // Feature-specific behavior, such as Expo Router navigation or native tabs, belongs
@@ -18,6 +20,14 @@ jest.mock("expo-router/react-navigation", () => {
     useIsFocused: jest.fn(() => true),
   };
 });
+
+// Tests default to a device with no hinge (`null`). `setMockHinge` simulates
+// any hinge state and fold.
+jest.mock("expo-hinge", () => ({
+  isAvailable: () => mockHinge.get() !== null,
+  getHinge: mockHinge.get,
+  addHingeListener: (listener: () => void) => ({ remove: mockHinge.subscribe(listener) }),
+}));
 
 jest.mock("expo-symbols", () => {
   const React = require("react");

@@ -31,6 +31,7 @@
     "expo-dev-client": "catalog:",
     "expo-font": "catalog:",
     "expo-haptics": "catalog:",
+    "expo-hinge": "catalog:",
     "expo-image": "catalog:",
     "expo-keep-awake": "catalog:",
     "expo-linking": "catalog:",
