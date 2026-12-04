@@ -2,9 +2,10 @@ import { act, fireEvent, waitFor } from "@testing-library/react-native";
 import { createGestureController, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 
 import type { MeditationStore } from "@/data/meditation-store";
+import { DEFAULT_PREFERENCES } from "@/domain/meditation";
 import { TodayScreen } from "@/screens/today-screen";
 
-import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
+import { InMemoryMeditationStore, SlowFirstSaveStore } from "../../helpers/in-memory-meditation-store";
 import { resetMockHinge, setMockHinge } from "../../helpers/mock-hinge";
 import { renderMeditationScreen } from "../../helpers/render-meditation-screen";
 
@@ -31,8 +32,7 @@ const LENS_RIM = { x: LENS_SIZE / 2, y: 4 };
 const FULL_BREATH_MS = 2_600;
 const CROSSING_MS = 2_800;
 
-async function renderToday() {
-  const store = new InMemoryMeditationStore();
+async function renderToday(store: MeditationStore = new InMemoryMeditationStore()) {
   const screen = await renderMeditationScreen(<TodayScreen />, { store });
   await waitFor(() => expect(screen.getByLabelText("Touch and hold to sit for 10 minutes")).toBeOnTheScreen());
   return screen;
@@ -173,5 +173,18 @@ describe("TodayScreen", () => {
     await wait(CROSSING_MS);
 
     await expect(plannedMinutes(store)).resolves.toBe(10);
+  });
+
+  it("keeps the last sound chosen while an earlier choice is still saving", async () => {
+    const store = new SlowFirstSaveStore({ preferences: { ...DEFAULT_PREFERENCES, completionSound: "soft-chime" } });
+    const { getByRole } = await renderToday(store);
+
+    await fireEvent.press(getByRole("button", { name: "Completion sound, Soft chime" }));
+    await fireEvent.press(getByRole("radio", { name: /^Low bowl/ }));
+    await fireEvent.press(getByRole("radio", { name: /^Soft chime/ }));
+    store.finishFirstSave();
+
+    await waitFor(() => expect(getByRole("radio", { name: /^Soft chime/ })).toBeChecked());
+    await expect(store.loadPreferences()).resolves.toMatchObject({ completionSound: "soft-chime" });
   });
 });

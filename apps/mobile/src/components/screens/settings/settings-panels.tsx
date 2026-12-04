@@ -290,9 +290,7 @@ function SoundPanel() {
           value={preferences.completionSound}
           onSelect={(completionSound) => {
             void play(completionSound).catch(() => undefined);
-            if (completionSound !== preferences.completionSound) {
-              save({ completionSound });
-            }
+            save({ completionSound });
           }}
         />
       </SettingField>

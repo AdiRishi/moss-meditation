@@ -121,6 +121,24 @@ describe("SettingsScreen", () => {
     });
   });
 
+  it("keeps the last sound chosen while an earlier choice is still saving", async () => {
+    await setWindowSize(1024, 768);
+    const store = new SlowFirstSaveStore({ preferences: { ...DEFAULT_PREFERENCES, completionSound: "soft-chime" } });
+    const { getByRole, getByText } = await renderMeditationScreen(<SettingsScreen />, {
+      store,
+      notifications: createNotifications(),
+    });
+    await waitFor(() => expect(getByText("Completion sound")).toBeOnTheScreen());
+    await fireEvent.press(getByText("Completion sound"));
+
+    await fireEvent.press(getByRole("radio", { name: /^Low bowl/ }));
+    await fireEvent.press(getByRole("radio", { name: /^Soft chime/ }));
+    store.finishFirstSave();
+
+    await waitFor(() => expect(getByRole("radio", { name: /^Soft chime/ })).toBeChecked());
+    await expect(store.loadPreferences()).resolves.toMatchObject({ completionSound: "soft-chime" });
+  });
+
   it("says which reminders quiet hours hold back", async () => {
     await setWindowSize(1024, 768);
     const store = new InMemoryMeditationStore({

@@ -272,9 +272,7 @@ export function useTodayPhase({
 
   const chooseSound = (sound: CompletionSound) => {
     void play(sound).catch(() => undefined);
-    if (sound !== preferences.completionSound) {
-      void savePreferences({ completionSound: sound });
-    }
+    void savePreferences({ completionSound: sound });
   };
 
   const rhythmInput = {
