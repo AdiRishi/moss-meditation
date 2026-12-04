@@ -7,16 +7,15 @@ import { useMeditation } from "@/providers/meditation-provider";
 export default function TabsLayout() {
   const { activeSession, pendingCompletion } = useMeditation();
 
-  if (pendingCompletion) {
-    return <Redirect href={{ pathname: "/session-complete", params: { id: pendingCompletion.id } }} />;
-  }
-  if (activeSession) {
-    return <Redirect href="/meditation" />;
-  }
-
+  // The tabs stay drawn while a sit or its arrival fades in over them.
   return (
     <ScreenEdgesContext value={SCREEN_WITHOUT_HEADER}>
       <AppTabs />
+      {pendingCompletion ? (
+        <Redirect href={{ pathname: "/session-complete", params: { id: pendingCompletion.id } }} />
+      ) : activeSession ? (
+        <Redirect href="/meditation" />
+      ) : null}
     </ScreenEdgesContext>
   );
 }

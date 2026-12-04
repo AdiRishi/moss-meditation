@@ -170,19 +170,27 @@ export function MeditationScreen() {
   ]);
 
   if (!activeSession || !projection) {
-    if (pendingCompletion) {
-      const playSound =
-        !endedEarly && pendingCompletion.id === observedSessionId && shouldPlayCompletionSound ? "1" : undefined;
-      return (
+    const playSound =
+      pendingCompletion && !endedEarly && pendingCompletion.id === observedSessionId && shouldPlayCompletionSound
+        ? "1"
+        : undefined;
+    // The stage keeps its place in the tree, so the sky stays drawn while the
+    // next screen fades in over it.
+    return (
+      <View className="flex-1">
+        <PracticeStage controls={controls} heading={null} lens={() => null} footer={null} />
         <Redirect
-          href={{
-            pathname: "/session-complete",
-            params: { id: pendingCompletion.id, ...(playSound ? { playSound } : {}) },
-          }}
+          href={
+            pendingCompletion
+              ? {
+                  pathname: "/session-complete",
+                  params: { id: pendingCompletion.id, ...(playSound ? { playSound } : {}) },
+                }
+              : { pathname: "/(tabs)/today", params: { returning: "1" } }
+          }
         />
-      );
-    }
-    return <Redirect href={{ pathname: "/(tabs)/today", params: { returning: "1" } }} />;
+      </View>
+    );
   }
 
   const wholeMinutes = Math.floor(projection.elapsedMs / 60_000);
