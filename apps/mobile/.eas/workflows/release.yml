@@ -1,8 +1,10 @@
 name: Build and Submit to Stores
 
 defaults:
+  image: sdk-58
   tools:
     node: 26.13.1
+    pnpm: 12.23.0
 
 on:
   push:
