@@ -1,4 +1,4 @@
-import { Canvas, Fill, Shader } from "@shopify/react-native-skia";
+import { Canvas, Fill, Shader, useCanvasRef } from "@shopify/react-native-skia";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
@@ -132,6 +132,7 @@ export function LivingHorizon({
   const { theme } = useUniwind();
   const reducedMotion = useReducedMotionPreference();
   const isFocused = useIsFocused();
+  const canvas = useCanvasRef();
   const time = useShaderClock({
     fps: CLOCK_FPS,
     enabled: drifting && !reducedMotion && isFocused,
@@ -154,6 +155,14 @@ export function LivingHorizon({
         : withTiming(isDark ? 1 : 0, { duration: durations.settle, easing: easings.ambient }),
     );
   }, [dark, isDark, reducedMotion]);
+
+  // A hidden tab's canvas drops the frames drawn while it is off screen, such
+  // as after a rotation or a theme change, and a still sky draws no others.
+  useEffect(() => {
+    if (isFocused) {
+      canvas.current?.redraw();
+    }
+  }, [canvas, isFocused]);
 
   useEffect(() => {
     horizonLine.set(
@@ -245,7 +254,7 @@ export function LivingHorizon({
       accessibilityIgnoresInvertColors
     >
       <Animated.View style={canvasStyle}>
-        <Canvas style={StyleSheet.absoluteFill}>
+        <Canvas ref={canvas} style={StyleSheet.absoluteFill}>
           <Fill>
             <Shader source={SKY_EFFECT} uniforms={uniforms} />
           </Fill>

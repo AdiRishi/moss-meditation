@@ -182,3 +182,21 @@ jest.mock("react-native-reanimated", () => ({
   ...jest.requireActual("react-native-reanimated"),
   useFrameCallback: () => ({ setActive: () => undefined, isActive: false, callbackId: -1 }),
 }));
+
+// Skia's own mock renders `Canvas` as a plain View and `useCanvasRef` as
+// `{ current: 0 }`, so a canvas ref has no `redraw()`.
+jest.mock("@shopify/react-native-skia/lib/module/mock", () => {
+  const React = require("react");
+  const { Mock } = jest.requireActual("@shopify/react-native-skia/lib/module/mock");
+
+  return {
+    Mock: (canvasKit: unknown) => ({
+      ...Mock(canvasKit),
+      Canvas: ({ ref, ...props }: { ref?: React.Ref<{ redraw: () => void }> }) => {
+        React.useImperativeHandle(ref, () => ({ redraw: () => undefined }));
+        return React.createElement(require("react-native").View, props);
+      },
+      useCanvasRef: () => React.useRef(null),
+    }),
+  };
+});
