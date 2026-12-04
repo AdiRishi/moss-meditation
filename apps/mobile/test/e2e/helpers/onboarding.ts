@@ -13,7 +13,7 @@ export async function completeOnboarding(screen: TestFixtures["screen"]) {
   await tapThrough(screen, "Continue", "When in the day?");
   await tapThrough(screen, "Continue", "How should Moss reach you?");
 
-  const lockedSound = "Play the completion sound when the phone is locked";
+  const lockedSound = "Play the completion sound when the screen is locked";
   await screen.getByRole("switch", lockedSound).tap();
   await expect(screen.getByRole("switch", lockedSound, { checked: false })).toBeVisible();
   await tapThrough(screen, "Start practising", "Touch and hold to begin");

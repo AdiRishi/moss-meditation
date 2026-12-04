@@ -82,9 +82,9 @@ export function OnboardingSignalsScreen() {
         })}
       </View>
       <View className="mt-3">
-        <SettingRow label="Play it when the phone is locked">
+        <SettingRow label="Play it when the screen is locked">
           <MossSwitch
-            accessibilityLabel="Play the completion sound when the phone is locked"
+            accessibilityLabel="Play the completion sound when the screen is locked"
             value={preferences.backgroundCompletionAlertsEnabled}
             onValueChange={(backgroundCompletionAlertsEnabled) => update({ backgroundCompletionAlertsEnabled })}
           />

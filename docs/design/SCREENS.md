@@ -26,7 +26,7 @@ Four steps share one sky. The horizon eases to a new height on each step instead
 
 ### 4. Signals
 
-"How should Moss reach you?" Three completion sounds as chips that each play a preview, a switch for the sound when the phone is locked, and a switch for reminders before each anchor. **Start practising** asks for notification permission only when one of the switches is on, then opens Today.
+"How should Moss reach you?" Three completion sounds as chips that each play a preview, a switch for the sound when the screen is locked, and a switch for reminders before each anchor. **Start practising** asks for notification permission only when one of the switches is on, then opens Today.
 
 ## Today
 
@@ -66,7 +66,7 @@ The sound plays once and a ripple spreads from the light. After a pause, "Welcom
 A list of six sections, each with a one-line summary of its current value:
 
 - **Schedule and anchor times:** planned days and both anchors.
-- **Alerts and reminders:** the completion sound when the phone is locked, reminders, the lead time, quiet hours, and a preview of the reminder. Permission and sound limits show as plain banners.
+- **Alerts and reminders:** the completion sound when the screen is locked, reminders, the lead time, quiet hours, and a preview of the reminder. Permission and sound limits show as plain banners.
 - **Completion sound:** the three sounds, each with a preview.
 - **Appearance:** System, Light, or Dark, and reduced motion.
 - **Privacy:** what stays on the device, and **Delete all Moss data**.

@@ -167,7 +167,7 @@ function AlertsPanel() {
       <SettingField>
         <SettingRow
           label="Completion sound when locked"
-          detail="Plays the closing sound if the phone locks during a sit."
+          detail="Plays the closing sound if the screen locks during a sit."
         >
           <MossSwitch
             accessibilityLabel="Completion sound when locked"
