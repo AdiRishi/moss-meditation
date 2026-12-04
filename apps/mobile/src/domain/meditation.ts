@@ -128,7 +128,7 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   remindersEnabled: false,
   quietHours: {
     startMinute: 21 * 60,
-    endMinute: 7 * 60,
+    endMinute: 6 * 60 + 30,
   },
   completionSound: "soft-chime",
   lastDurationMinutes: 10,
@@ -142,4 +142,20 @@ export function getCompletionSoundLabel(sound: CompletionSound) {
 
 export function clampSessionMinutes(minutes: number) {
   return Math.min(MAX_SESSION_MINUTES, Math.max(MIN_SESSION_MINUTES, Math.round(minutes)));
+}
+
+/** Toggles a planned day. The last selected day stays selected. */
+export function toggleWeekday(selected: readonly Weekday[], day: Weekday): Weekday[] {
+  if (!selected.includes(day)) {
+    return [...selected, day];
+  }
+  return selected.length > 1 ? selected.filter((item) => item !== day) : [...selected];
+}
+
+export function updatePracticeTime(
+  practiceTimes: readonly PracticeTime[],
+  id: string,
+  update: Partial<PracticeTime>,
+): PracticeTime[] {
+  return practiceTimes.map((time) => (time.id === id ? { ...time, ...update } : time));
 }

@@ -87,7 +87,11 @@ export function minuteOfDay(timeMs: number) {
   return date.getHours() * 60 + date.getMinutes();
 }
 
-/** The wall-clock minute a sit began, in the time zone it was recorded in. */
+/**
+ * The wall-clock minute a sit began. It reads the clock in the time zone
+ * offset saved when the sit completed, so a sit that crosses a daylight
+ * saving change can land an hour from the clock it began on.
+ */
 export function sessionStartMinute(session: CompletedSession) {
   const wallClock = new Date(session.startedAtMs - session.timezoneOffsetMinutes * 60_000);
   return wallClock.getUTCHours() * 60 + wallClock.getUTCMinutes();

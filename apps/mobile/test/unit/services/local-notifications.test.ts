@@ -306,17 +306,11 @@ describe("LocalNotifications", () => {
     ]);
   });
 
-  it("reminds ten minutes before each default anchor", async () => {
+  it("reminds before both default anchors under the default quiet hours", async () => {
     const nativeApi = new FakeNotificationsApi(permission("granted"));
     const notifications = createLocalNotifications(nativeApi);
 
-    await notifications.rescheduleWeeklyReminders(
-      preferences({
-        remindersEnabled: true,
-        selectedWeekdays: [1],
-        quietHours: { startMinute: 22 * 60, endMinute: 6 * 60 },
-      }),
-    );
+    await notifications.rescheduleWeeklyReminders(preferences({ remindersEnabled: true, selectedWeekdays: [1] }));
 
     expect(
       nativeApi.requests.map(({ trigger }) => trigger && "hour" in trigger && [trigger.hour, trigger.minute]),

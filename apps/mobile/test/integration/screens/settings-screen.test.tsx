@@ -1,6 +1,6 @@
 import { fireEvent, waitFor } from "@testing-library/react-native";
 
-import { DEFAULT_PREFERENCES } from "@/domain/meditation";
+import { DEFAULT_PREFERENCES, type AppPreferences } from "@/domain/meditation";
 import { SettingsScreen } from "@/screens/settings-screen";
 
 import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
@@ -24,6 +24,22 @@ jest.mock("@/hooks/use-completion-sounds", () => ({
     stop: jest.fn(async () => undefined),
   }),
 }));
+
+/** A store whose first preference save waits until the test lets it finish. */
+class SlowFirstSaveStore extends InMemoryMeditationStore {
+  finishFirstSave = () => {};
+  private saves = 0;
+
+  override async savePreferences(preferences: AppPreferences) {
+    this.saves += 1;
+    if (this.saves === 1) {
+      await new Promise<void>((resolve) => {
+        this.finishFirstSave = resolve;
+      });
+    }
+    await super.savePreferences(preferences);
+  }
+}
 
 async function renderSettings() {
   const screen = await renderMeditationScreen(<SettingsScreen />, { notifications: createNotifications() });
@@ -98,6 +114,49 @@ describe("SettingsScreen", () => {
     expect(getByRole("checkbox", { name: "Saturday" })).toBeChecked();
     const saved = await store.loadPreferences();
     expect([...saved.selectedWeekdays].sort((left, right) => left - right)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it("keeps both anchor changes made while the first is still saving", async () => {
+    await setWindowSize(1024, 768);
+    const store = new SlowFirstSaveStore();
+    const { getByRole } = await renderMeditationScreen(<SettingsScreen />, {
+      store,
+      notifications: createNotifications(),
+    });
+    await waitFor(() => expect(getByRole("switch", { name: "Morning anchor" })).toBeOnTheScreen());
+
+    await fireEvent.press(getByRole("switch", { name: "Morning anchor" }));
+    await fireEvent.press(getByRole("switch", { name: "Evening anchor" }));
+    store.finishFirstSave();
+
+    await waitFor(async () => {
+      const saved = await store.loadPreferences();
+      expect(saved.practiceTimes.map(({ id, enabled }) => [id, enabled])).toEqual([
+        ["morning", false],
+        ["evening", false],
+      ]);
+    });
+  });
+
+  it("says which reminders quiet hours hold back", async () => {
+    await setWindowSize(1024, 768);
+    const store = new InMemoryMeditationStore({
+      preferences: {
+        ...DEFAULT_PREFERENCES,
+        remindersEnabled: true,
+        practiceTimes: DEFAULT_PREFERENCES.practiceTimes.map((time) =>
+          time.id === "morning" ? { ...time, hour: 6, minute: 0 } : time,
+        ),
+      },
+    });
+    const { findByText, getByText } = await renderMeditationScreen(<SettingsScreen />, {
+      store,
+      notifications: createNotifications(),
+    });
+
+    await fireEvent.press(getByText("Alerts and reminders"));
+
+    expect(await findByText("The morning reminder falls within quiet hours, so Moss skips it.")).toBeOnTheScreen();
   });
 
   it("switches to the chosen section and saves the theme", async () => {

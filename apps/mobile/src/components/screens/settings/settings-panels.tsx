@@ -10,15 +10,19 @@ import { SettingField, SettingRow } from "@/components/ui/moss/setting-row";
 import { TimeButton } from "@/components/ui/moss/time-button";
 import { WeekdayChips } from "@/components/ui/moss/weekday-chips";
 import { Typography } from "@/components/ui/typography";
-import type { AppPreferences, PracticeTime } from "@/domain/meditation";
+import { toggleWeekday, updatePracticeTime, type PracticeTime } from "@/domain/meditation";
 import { ON_TIME_WINDOW_MINUTES } from "@/domain/rhythm";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { useCompletionSounds } from "@/hooks/use-completion-sounds";
 import { usePreferenceEdits } from "@/hooks/use-preference-edits";
 import { getAppVersion } from "@/lib/app-version";
 import { confirmDeleteMossData } from "@/lib/confirm-delete-moss-data";
-import { useMeditation, type NotificationPreferencesSaveResult } from "@/providers/meditation-provider";
-import { PRACTICE_REMINDER_BODY } from "@/services/local-notifications";
+import {
+  useMeditation,
+  type NotificationPreferencesSaveResult,
+  type PreferenceChanges,
+} from "@/providers/meditation-provider";
+import { PRACTICE_REMINDER_BODY, anchorsWithQuietReminders } from "@/services/local-notifications";
 
 import { SETTINGS_TITLES, reminderLeadMinutes, type SettingsSection } from "./settings-sections";
 
@@ -37,8 +41,18 @@ const THEME_OPTIONS = [
 
 const SAVE_NOTICES: Partial<Record<NotificationPreferencesSaveResult["status"], string>> = {
   "sync-failed": "Your choice is saved, but notifications could not be updated. Try again.",
-  "no-scheduled-times": "Every reminder falls within quiet hours right now, so none are scheduled.",
 };
+
+function quietRemindersNotice(anchors: readonly PracticeTime[]) {
+  const names = anchors.map((time) => time.label.toLowerCase());
+  const last = names.pop();
+  if (!last) {
+    return null;
+  }
+  return names.length === 0
+    ? `The ${last} reminder falls within quiet hours, so Moss skips it.`
+    : `The ${names.join(", ")} and ${last} reminders fall within quiet hours, so Moss skips them.`;
+}
 
 function anchorMinute(time: PracticeTime) {
   return time.hour * 60 + time.minute;
@@ -52,7 +66,7 @@ function useSaveSettings() {
   const { saveNotificationPreferences } = useMeditation();
   const [message, setMessage] = useState<string | null>(null);
 
-  const save = (changes: Partial<AppPreferences>) => {
+  const save = (changes: PreferenceChanges) => {
     saveNotificationPreferences(changes, { requestPermission: true }).then(
       (result) => setMessage(SAVE_NOTICES[result.status] ?? null),
       () => setMessage("That change could not be saved. Please try again."),
@@ -85,9 +99,7 @@ function SchedulePanel() {
   const { preferences } = useMeditation();
   const { save, message } = useSaveSettings();
   const updateTime = (id: string, update: Partial<PracticeTime>) =>
-    save({
-      practiceTimes: preferences.practiceTimes.map((time) => (time.id === id ? { ...time, ...update } : time)),
-    });
+    save((current) => ({ practiceTimes: updatePracticeTime(current.practiceTimes, id, update) }));
 
   return (
     <View>
@@ -100,7 +112,7 @@ function SchedulePanel() {
       <SettingField label="Days you plan to sit">
         <WeekdayChips
           selected={preferences.selectedWeekdays}
-          onChange={(selectedWeekdays) => save({ selectedWeekdays })}
+          onToggle={(day) => save((current) => ({ selectedWeekdays: toggleWeekday(current.selectedWeekdays, day) }))}
         />
       </SettingField>
       <SettingField label="Anchor times">
@@ -200,9 +212,9 @@ function AlertsPanel() {
               options={LEAD_OPTIONS}
               value={LEAD_OPTIONS.some((option) => option.value === lead) ? lead : 0}
               onChange={(reminderLeadMinutes) =>
-                save({
-                  practiceTimes: preferences.practiceTimes.map((time) => ({ ...time, reminderLeadMinutes })),
-                })
+                save((current) => ({
+                  practiceTimes: current.practiceTimes.map((time) => ({ ...time, reminderLeadMinutes })),
+                }))
               }
             />
           </SettingField>
@@ -211,16 +223,17 @@ function AlertsPanel() {
               <TimeButton
                 label="Quiet hours begin"
                 minute={preferences.quietHours.startMinute}
-                onChange={(startMinute) => save({ quietHours: { ...preferences.quietHours, startMinute } })}
+                onChange={(startMinute) => save((current) => ({ quietHours: { ...current.quietHours, startMinute } }))}
                 testID="quiet-hours.start"
               />
               <TimeButton
                 label="Quiet hours end"
                 minute={preferences.quietHours.endMinute}
-                onChange={(endMinute) => save({ quietHours: { ...preferences.quietHours, endMinute } })}
+                onChange={(endMinute) => save((current) => ({ quietHours: { ...current.quietHours, endMinute } }))}
                 testID="quiet-hours.end"
               />
             </SettingRow>
+            <Notice>{quietRemindersNotice(anchorsWithQuietReminders(preferences))}</Notice>
           </SettingField>
           <SettingField>
             <MossButton variant="quiet" onPress={() => setPreviewing((value) => !value)}>

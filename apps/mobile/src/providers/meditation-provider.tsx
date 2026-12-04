@@ -45,10 +45,17 @@ type MeditationState = {
 
 type ProviderState = Omit<MeditationState, "reducedMotion">;
 
+/** Preference changes, or a function that derives them from the latest saved preferences. */
+export type PreferenceChanges = Partial<AppPreferences> | ((current: AppPreferences) => Partial<AppPreferences>);
+
 type MeditationContextValue = MeditationState & {
   refresh: () => Promise<boolean>;
-  /** Merges `changes` into the latest saved preferences. Saves run one at a time, in call order. */
-  savePreferences: (changes: Partial<AppPreferences>) => Promise<void>;
+  /**
+   * Merges `changes` into the latest saved preferences. Saves run one at a
+   * time, in call order, so derive nested changes, such as one anchor or one
+   * weekday, with a function of the saved preferences.
+   */
+  savePreferences: (changes: PreferenceChanges) => Promise<void>;
   startSession: (durationMinutes: SessionDuration) => Promise<ActiveSession>;
   pauseSession: () => Promise<ActiveSession>;
   resumeSession: () => Promise<ActiveSession>;
@@ -58,7 +65,7 @@ type MeditationContextValue = MeditationState & {
   acknowledgeSession: (id: string) => Promise<void>;
   /** `savePreferences`, then reschedules reminders and the completion alert to match. */
   saveNotificationPreferences: (
-    changes: Partial<AppPreferences>,
+    changes: PreferenceChanges,
     options?: { requestPermission?: boolean },
   ) => Promise<NotificationPreferencesSaveResult>;
   resetAllData: () => Promise<void>;
@@ -145,6 +152,8 @@ async function loadMeditationSnapshot(
 
 export function MeditationProvider({ children, store, clock = systemClock, notifications }: MeditationProviderProps) {
   const stateRevision = useRef(0);
+  // Queued writes read the permission when they run, not when they were queued.
+  const latestPermission = useRef(UNDETERMINED_NOTIFICATION_PERMISSION);
   const [preferenceWrites] = useState(() => new SerialTaskQueue());
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
   const [state, setState] = useState<ProviderState>({
@@ -164,6 +173,9 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
   const commitState = useCallback(
     (changes: Partial<ProviderState>) => {
       invalidatePendingRefresh();
+      if (changes.notificationPermission) {
+        latestPermission.current = changes.notificationPermission;
+      }
       setState((current) => ({ ...current, ...changes }));
     },
     [invalidatePendingRefresh],
@@ -185,6 +197,9 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
             await loadMeditationSnapshot(store, clock, notifications);
           if (refreshRevision !== stateRevision.current) {
             continue;
+          }
+          if (notificationPermission) {
+            latestPermission.current = notificationPermission;
           }
           setState((current) => ({
             isReady: true,
@@ -240,10 +255,10 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
   }, [state.isReady, state.preferences.appearance]);
 
   const loadMergedPreferences = useCallback(
-    async (changes: Partial<AppPreferences>): Promise<AppPreferences> => ({
-      ...(await store.loadPreferences()),
-      ...changes,
-    }),
+    async (changes: PreferenceChanges): Promise<AppPreferences> => {
+      const current = await store.loadPreferences();
+      return { ...current, ...(typeof changes === "function" ? changes(current) : changes) };
+    },
     [store],
   );
 
@@ -256,20 +271,20 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
   );
 
   const savePreferences = useCallback(
-    (changes: Partial<AppPreferences>) =>
+    (changes: PreferenceChanges) =>
       preferenceWrites.run(async () => writePreferences(await loadMergedPreferences(changes))),
     [loadMergedPreferences, preferenceWrites, writePreferences],
   );
 
   const saveNotificationPreferences = useCallback(
     (
-      changes: Partial<AppPreferences>,
+      changes: PreferenceChanges,
       { requestPermission = false }: { requestPermission?: boolean } = {},
     ): Promise<NotificationPreferencesSaveResult> =>
       preferenceWrites.run(async () => {
         const preferences = await loadMergedPreferences(changes);
         const notificationsRequested = preferences.backgroundCompletionAlertsEnabled || preferences.remindersEnabled;
-        let permission = state.notificationPermission;
+        let permission = latestPermission.current;
         if (notificationsRequested && permission.status !== "granted" && permission.canAskAgain && requestPermission) {
           permission = notifications
             ? await notifications.requestPermission({
@@ -292,7 +307,7 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
           permission = schedulingResult.permission;
           await notifications?.syncSessionCompletion(
             sessionCompletionNotification(
-              state.activeSession,
+              await store.loadActiveSession(),
               preferences.backgroundCompletionAlertsEnabled,
               clock.now(),
             ),
@@ -320,16 +335,7 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
           status,
         };
       }),
-    [
-      clock,
-      commitState,
-      loadMergedPreferences,
-      notifications,
-      preferenceWrites,
-      state.activeSession,
-      state.notificationPermission,
-      writePreferences,
-    ],
+    [clock, commitState, loadMergedPreferences, notifications, preferenceWrites, store, writePreferences],
   );
 
   const startSession = useCallback(

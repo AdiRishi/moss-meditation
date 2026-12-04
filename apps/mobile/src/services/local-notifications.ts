@@ -1,6 +1,6 @@
 import * as Notifications from "expo-notifications";
 
-import type { AppPreferences, CompletionSound } from "@/domain/meditation";
+import type { AppPreferences, CompletionSound, PracticeTime } from "@/domain/meditation";
 import { SerialTaskQueue } from "@/lib/serial-task-queue";
 
 export const PRACTICE_REMINDER_BODY = "Time for a quiet pause.";
@@ -135,6 +135,22 @@ function isMinuteInsideQuietHours(minute: number, preferences: AppPreferences) {
   return minute >= startMinute || minute < endMinute;
 }
 
+/** The reminder's minute before an anchor, which can fall on the day before it. */
+function unwrappedReminderMinute(practiceTime: PracticeTime) {
+  return practiceTime.hour * 60 + practiceTime.minute - practiceTime.reminderLeadMinutes;
+}
+
+function wrapMinuteOfDay(minute: number) {
+  return ((minute % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+}
+
+/** The enabled anchors whose reminders quiet hours hold back. */
+export function anchorsWithQuietReminders(preferences: AppPreferences) {
+  return preferences.practiceTimes.filter(
+    (time) => time.enabled && isMinuteInsideQuietHours(wrapMinuteOfDay(unwrappedReminderMinute(time)), preferences),
+  );
+}
+
 function buildReminderPlans(preferences: AppPreferences): ReminderPlan[] {
   const selectedWeekdays = [...new Set(preferences.selectedWeekdays)].sort((left, right) => left - right);
   const enabledTimes = preferences.practiceTimes
@@ -144,9 +160,9 @@ function buildReminderPlans(preferences: AppPreferences): ReminderPlan[] {
 
   for (const practiceWeekday of selectedWeekdays) {
     for (const practiceTime of enabledTimes) {
-      const unwrappedMinute = practiceTime.hour * 60 + practiceTime.minute - practiceTime.reminderLeadMinutes;
+      const unwrappedMinute = unwrappedReminderMinute(practiceTime);
       const dayOffset = Math.floor(unwrappedMinute / MINUTES_PER_DAY);
-      const reminderMinute = ((unwrappedMinute % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+      const reminderMinute = wrapMinuteOfDay(unwrappedMinute);
 
       if (isMinuteInsideQuietHours(reminderMinute, preferences)) {
         continue;

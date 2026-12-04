@@ -1,14 +1,13 @@
 import { useState } from "react";
 
-import type { AppPreferences } from "@/domain/meditation";
-import { useMeditation } from "@/providers/meditation-provider";
+import { useMeditation, type PreferenceChanges } from "@/providers/meditation-provider";
 
 /** Saves each edit as it happens. Edits never wait on or block one another. */
 export function usePreferenceEdits() {
   const { savePreferences } = useMeditation();
   const [failed, setFailed] = useState(false);
 
-  const edit = (changes: Partial<AppPreferences>) => {
+  const edit = (changes: PreferenceChanges) => {
     setFailed(false);
     savePreferences(changes).catch(() => setFailed(true));
   };

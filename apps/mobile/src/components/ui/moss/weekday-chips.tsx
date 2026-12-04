@@ -21,19 +21,12 @@ const CHIP_GAP = 4;
 
 type WeekdayChipsProps = {
   selected: readonly Weekday[];
-  onChange: (selected: Weekday[]) => void;
+  /** Apply with `toggleWeekday` to the latest saved days, which can be ahead of `selected`. */
+  onToggle: (day: Weekday) => void;
 };
 
-/** The days a person plans to sit. At least one day stays selected. */
-export function WeekdayChips({ selected, onChange }: WeekdayChipsProps) {
-  const toggle = (day: Weekday) => {
-    if (!selected.includes(day)) {
-      onChange([...selected, day]);
-    } else if (selected.length > 1) {
-      onChange(selected.filter((item) => item !== day));
-    }
-  };
-
+/** The days a person plans to sit. */
+export function WeekdayChips({ selected, onToggle }: WeekdayChipsProps) {
   // Seven full chips overflow a narrow column, such as half an iPad mini, and
   // Yoga collapses flex items with an aspect ratio, so the row measures itself.
   const [rowWidth, setRowWidth] = useState<number | null>(null);
@@ -63,7 +56,7 @@ export function WeekdayChips({ selected, onChange }: WeekdayChipsProps) {
               isOn ? "bg-action" : "border border-line-soft bg-fill",
             )}
             style={{ width: size, height: size }}
-            onPress={() => toggle(day)}
+            onPress={() => onToggle(day)}
           >
             <Text className={cn("font-sans text-[13px] font-medium", isOn ? "text-action-ink" : "text-muted")}>
               {label}

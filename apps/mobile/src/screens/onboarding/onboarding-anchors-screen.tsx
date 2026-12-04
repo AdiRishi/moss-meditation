@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 
 import { OnboardingStep } from "@/components/screens/onboarding/onboarding-step";
 import { AnchorTimeRows } from "@/components/screens/settings/settings-panels";
+import { updatePracticeTime } from "@/domain/meditation";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { usePreferenceEdits } from "@/hooks/use-preference-edits";
 import { useMeditation } from "@/providers/meditation-provider";
@@ -31,9 +32,7 @@ export function OnboardingAnchorsScreen() {
       <AnchorTimeRows
         practiceTimes={preferences.practiceTimes}
         onChange={(id, update) =>
-          edit({
-            practiceTimes: preferences.practiceTimes.map((time) => (time.id === id ? { ...time, ...update } : time)),
-          })
+          edit((current) => ({ practiceTimes: updatePracticeTime(current.practiceTimes, id, update) }))
         }
       />
     </OnboardingStep>

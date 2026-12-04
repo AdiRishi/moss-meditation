@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { OnboardingStep } from "@/components/screens/onboarding/onboarding-step";
 import { WeekdayChips } from "@/components/ui/moss/weekday-chips";
 import { Typography } from "@/components/ui/typography";
+import { toggleWeekday } from "@/domain/meditation";
 import { daysSummary } from "@/domain/rhythm-language";
 import { useAsyncAction } from "@/hooks/use-async-action";
 import { usePreferenceEdits } from "@/hooks/use-preference-edits";
@@ -32,7 +33,7 @@ export function OnboardingDaysScreen() {
     >
       <WeekdayChips
         selected={preferences.selectedWeekdays}
-        onChange={(selectedWeekdays) => edit({ selectedWeekdays })}
+        onToggle={(day) => edit((current) => ({ selectedWeekdays: toggleWeekday(current.selectedWeekdays, day) }))}
       />
       <Typography variant="support" className="mt-2.5">
         {daysSummary(preferences.selectedWeekdays)}
