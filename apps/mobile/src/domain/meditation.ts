@@ -4,8 +4,10 @@ export const completionSoundSchema = z.enum(["soft-chime", "low-bowl", "wood-ton
 export const feelingSchema = z.enum(["calm", "clear", "grounded", "other"]);
 export const appearanceSchema = z.enum(["system", "light", "dark"]);
 export const onboardingStepSchema = z.enum(["welcome", "goal", "schedule", "reminders", "complete"]);
-export const SESSION_DURATIONS = [5, 10, 15, 20, 30] as const;
-export const sessionDurationSchema = z.literal(SESSION_DURATIONS);
+export const SESSION_DURATION_PRESETS = [5, 10, 15, 20, 30] as const;
+export const MIN_SESSION_MINUTES = 1;
+export const MAX_SESSION_MINUTES = 60;
+export const sessionDurationSchema = z.number().int().min(MIN_SESSION_MINUTES).max(MAX_SESSION_MINUTES);
 export const MAX_PRACTICE_TIMES = 4;
 export const weekdaySchema = z.union([
   z.literal(0),
@@ -30,7 +32,6 @@ export const appPreferencesSchema = z.object({
   onboardingStep: onboardingStepSchema,
   onboardingCompleted: z.boolean(),
   selectedWeekdays: z.array(weekdaySchema).min(1),
-  sessionsPerDay: z.number().int().min(1).max(3),
   practiceTimes: z.array(practiceTimeSchema).max(MAX_PRACTICE_TIMES),
   backgroundCompletionAlertsEnabled: z.boolean().default(true),
   remindersEnabled: z.boolean(),
@@ -89,16 +90,22 @@ export type ActiveSession = z.infer<typeof activeSessionSchema>;
 export type CompletedSession = z.infer<typeof completedSessionSchema>;
 
 export const COMPLETION_SOUNDS = [
-  { id: "soft-chime", label: "Soft chime" },
-  { id: "low-bowl", label: "Low bowl" },
-  { id: "wood-tone", label: "Wood tone" },
-] as const satisfies readonly { id: CompletionSound; label: string }[];
+  { id: "soft-chime", label: "Soft chime", note: "Two light notes that fade quickly" },
+  { id: "low-bowl", label: "Low bowl", note: "A deep tone with a long tail" },
+  { id: "wood-tone", label: "Wood tone", note: "Two dry taps, almost no ring" },
+] as const satisfies readonly { id: CompletionSound; label: string; note: string }[];
+
+export const FEELINGS = [
+  { id: "calm", label: "Calm" },
+  { id: "clear", label: "Clear" },
+  { id: "grounded", label: "Grounded" },
+  { id: "other", label: "Other" },
+] as const satisfies readonly { id: Feeling; label: string }[];
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
   onboardingStep: "welcome",
   onboardingCompleted: false,
   selectedWeekdays: [1, 2, 3, 4, 5],
-  sessionsPerDay: 1,
   practiceTimes: [
     {
       id: "morning",
@@ -131,4 +138,8 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
 
 export function getCompletionSoundLabel(sound: CompletionSound) {
   return COMPLETION_SOUNDS.find((item) => item.id === sound)?.label ?? COMPLETION_SOUNDS[0].label;
+}
+
+export function clampSessionMinutes(minutes: number) {
+  return Math.min(MAX_SESSION_MINUTES, Math.max(MIN_SESSION_MINUTES, Math.round(minutes)));
 }

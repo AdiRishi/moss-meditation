@@ -52,7 +52,7 @@ type MeditationContextValue = MeditationState & {
   pauseSession: () => Promise<ActiveSession>;
   resumeSession: () => Promise<ActiveSession>;
   completeSession: () => Promise<CompletedSession | null>;
-  abandonSession: () => Promise<void>;
+  endSession: () => Promise<CompletedSession | null>;
   setSessionFeeling: (id: string, feeling: Feeling | null) => Promise<void>;
   acknowledgeSession: (id: string) => Promise<void>;
   saveNotificationPreferences: (
@@ -357,11 +357,16 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     return completed ?? completedSessions.find((session) => session.id === activeSessionId) ?? null;
   }, [clock, commitState, state.activeSession?.id, store, syncCompletionNotification]);
 
-  const abandonActiveSession = useCallback(async () => {
-    await store.abandonActiveSession();
+  const endActiveSession = useCallback(async () => {
+    const ended = await store.endActiveSession(clock.now());
     await syncCompletionNotification(null, false);
-    commitState({ activeSession: null });
-  }, [commitState, store, syncCompletionNotification]);
+    const completedSessions = await store.listCompletedSessions();
+    commitState({
+      activeSession: null,
+      ...completedSessionState(completedSessions),
+    });
+    return ended;
+  }, [clock, commitState, store, syncCompletionNotification]);
 
   const setSessionFeeling = useCallback(
     async (id: string, feeling: Feeling | null) => {
@@ -399,7 +404,7 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     pauseSession: pauseActiveSession,
     resumeSession: resumeActiveSession,
     completeSession: completeActiveSession,
-    abandonSession: abandonActiveSession,
+    endSession: endActiveSession,
     setSessionFeeling,
     acknowledgeSession,
     saveNotificationPreferences,

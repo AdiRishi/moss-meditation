@@ -113,9 +113,32 @@ describe("MeditationProvider", () => {
     await expect(store.loadActiveSession()).resolves.toMatchObject({ status: "running" });
 
     await act(async () => {
-      await result.current.abandonSession();
+      await result.current.endSession();
     });
     await expect(store.loadActiveSession()).resolves.toBeNull();
+    await expect(store.listCompletedSessions()).resolves.toEqual([]);
+  });
+
+  it("keeps the whole minutes of a sit ended early and waits for it to be acknowledged", async () => {
+    let nowMs = STARTED_AT_MS;
+    const store = new InMemoryMeditationStore();
+    const wrapper = createWrapper({ store, clock: { now: () => nowMs }, notifications: createNotifications() });
+    const { result } = await renderHook(useMeditation, { wrapper });
+
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    await act(async () => {
+      await result.current.startSession(20);
+    });
+    nowMs = STARTED_AT_MS + 7 * 60_000 + 40_000;
+
+    let ended: Awaited<ReturnType<typeof result.current.endSession>> = null;
+    await act(async () => {
+      ended = await result.current.endSession();
+    });
+
+    expect(ended).toMatchObject({ durationMs: 7 * 60_000, completedAtMs: nowMs });
+    expect(result.current.activeSession).toBeNull();
+    expect(result.current.pendingCompletion?.durationMs).toBe(7 * 60_000);
   });
 
   it("keeps background completion alerts independent from practice reminders", async () => {

@@ -121,6 +121,49 @@ describe("SQLiteMeditationStore", () => {
     await expect(store.loadPreferences()).resolves.toEqual(DEFAULT_PREFERENCES);
   });
 
+  it("opens preferences written by earlier versions and stores any duration from 1 to 60 minutes", async () => {
+    const database = new NodeSQLiteTestDatabase();
+    await initializeDatabase(database.asExpoDatabase());
+    await database.runAsync(
+      "UPDATE preferences SET value = ? WHERE singleton_id = 1",
+      JSON.stringify({ ...DEFAULT_PREFERENCES, sessionsPerDay: 2, lastDurationMinutes: 15 }),
+    );
+    const store = new SQLiteMeditationStore(database.asExpoDatabase());
+
+    await expect(store.loadPreferences()).resolves.toEqual({ ...DEFAULT_PREFERENCES, lastDurationMinutes: 15 });
+
+    await store.savePreferences({ ...DEFAULT_PREFERENCES, lastDurationMinutes: 47 });
+    await expect(store.loadPreferences()).resolves.toMatchObject({ lastDurationMinutes: 47 });
+    await expect(store.savePreferences({ ...DEFAULT_PREFERENCES, lastDurationMinutes: 61 })).rejects.toThrow();
+  });
+
+  it("keeps the whole minutes of a sit ended early and discards one shorter than a minute", async () => {
+    const database = new NodeSQLiteTestDatabase();
+    await initializeDatabase(database.asExpoDatabase());
+    const store = new SQLiteMeditationStore(database.asExpoDatabase());
+    const start = (id: string, startedAtMs: number) =>
+      store.startSession({
+        id,
+        durationMinutes: 25,
+        startedAtMs,
+        completionSound: "soft-chime",
+        preferences: DEFAULT_PREFERENCES,
+      });
+
+    await start("brief-session", STARTED_AT);
+    await expect(store.endActiveSession(STARTED_AT + 45_000)).resolves.toBeNull();
+    await expect(store.loadActiveSession()).resolves.toBeNull();
+
+    await start("ended-session", STARTED_AT + 60 * 60_000);
+    const ended = await store.endActiveSession(STARTED_AT + 72 * 60_000 + 30_000);
+
+    expect(ended).toMatchObject({ id: "ended-session", durationMs: 12 * 60_000 });
+    await expect(store.loadActiveSession()).resolves.toBeNull();
+    await expect(store.listCompletedSessions()).resolves.toEqual([
+      expect.objectContaining({ id: "ended-session", acknowledgedAtMs: null }),
+    ]);
+  });
+
   it("does not restore an active session when pausing races automatic completion", async () => {
     const database = new NodeSQLiteTestDatabase();
     await initializeDatabase(database.asExpoDatabase());

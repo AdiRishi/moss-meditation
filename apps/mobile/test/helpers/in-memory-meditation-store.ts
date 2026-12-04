@@ -12,6 +12,7 @@ import {
 import {
   completeSession,
   createActiveSession,
+  endSessionEarly,
   pauseSession,
   projectSession,
   resumeSession,
@@ -83,17 +84,14 @@ export class InMemoryMeditationStore implements MeditationStore {
     if (!projectSession(this.activeSession, nowMs).isComplete) {
       throw new Error("A session cannot be completed while time remains.");
     }
-
-    const completed = completeSession(this.activeSession, nowMs);
-    if (!this.completedSessions.some((session) => session.id === completed.id)) {
-      this.completedSessions.push(completed);
-    }
-    this.activeSession = null;
-    return clone(completed);
+    return this.finish(completeSession(this.activeSession, nowMs));
   }
 
-  async abandonActiveSession() {
-    this.activeSession = null;
+  async endActiveSession(nowMs: number) {
+    if (!this.activeSession) {
+      return null;
+    }
+    return this.finish(endSessionEarly(this.activeSession, nowMs));
   }
 
   async updateSessionFeeling(id: string, feeling: Feeling | null) {
@@ -114,6 +112,14 @@ export class InMemoryMeditationStore implements MeditationStore {
     this.preferences = clone(DEFAULT_PREFERENCES);
     this.activeSession = null;
     this.completedSessions = [];
+  }
+
+  private finish(completed: CompletedSession | null) {
+    if (completed && !this.completedSessions.some((session) => session.id === completed.id)) {
+      this.completedSessions.push(completed);
+    }
+    this.activeSession = null;
+    return clone(completed);
   }
 
   private requireActiveSession() {

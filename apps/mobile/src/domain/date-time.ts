@@ -79,6 +79,26 @@ export function formatPracticeTime(time: Pick<PracticeTime, "hour" | "minute">) 
   return shortTimeFormatter.format(dateForPracticeTime(time));
 }
 
+function minuteOfDayDate(minute: number) {
+  const wrapped = ((Math.round(minute) % 1440) + 1440) % 1440;
+  return dateForPracticeTime({ hour: Math.floor(wrapped / 60), minute: wrapped % 60 });
+}
+
+/** "7:04 AM" for a minute of the day. */
+export function formatMinuteOfDay(minute: number) {
+  return shortTimeFormatter.format(minuteOfDayDate(minute));
+}
+
+/** "7:04" for a minute of the day, without the day period. */
+export function formatMinuteOfDayShort(minute: number) {
+  return shortTimeFormatter
+    .formatToParts(minuteOfDayDate(minute))
+    .filter((part) => part.type !== "dayPeriod")
+    .map((part) => part.value)
+    .join("")
+    .trim();
+}
+
 function fixedOffsetDate(timeMs: number, timezoneOffsetMinutes: number) {
   return new Date(timeMs - timezoneOffsetMinutes * 60_000);
 }

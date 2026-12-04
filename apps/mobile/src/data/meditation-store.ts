@@ -24,7 +24,8 @@ export interface MeditationStore {
   pauseActiveSession(nowMs: number): Promise<ActiveSession>;
   resumeActiveSession(nowMs: number): Promise<ActiveSession>;
   completeActiveSession(nowMs: number): Promise<CompletedSession | null>;
-  abandonActiveSession(): Promise<void>;
+  /** Ends the active sit early, keeping it as a completed sit when at least one whole minute was sat. */
+  endActiveSession(nowMs: number): Promise<CompletedSession | null>;
   updateSessionFeeling(id: string, feeling: Feeling | null): Promise<void>;
   acknowledgeSession(id: string, acknowledgedAtMs: number): Promise<void>;
   resetAllData(): Promise<void>;
