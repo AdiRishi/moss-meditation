@@ -23,8 +23,8 @@ Preconditions:
 
 - **Open.** Tap the `Rhythm` tab. Run `agent-device press 'label="Rhythm"' --settle`. The Rhythm title and the `Range` control appear.
 - **Range.** Tap `Month`, then `Week`, in the `Range` control. The summary changes period each time.
-- **Calendar on a phone.** Tap `Calendar and session log`. The calendar shows the current month, and today's day button ends with `, 1 sit` after one sit. Tap `Previous month`, then `Next month`, and the month heading changes and returns. Tap `Back to Rhythm` to return.
-- **Calendar on a wide or tabletop layout.** On an iPad, an unfolded foldable, or a half-open foldable, the calendar and session log sit beside the summary, and the `Calendar and session log` and `Back to Rhythm` buttons do not exist. Check today's day button and the month buttons in place.
+- **Calendar behind a button.** When the snapshot has a `Calendar and session log` button, tap it. The calendar shows the current month, and today's day button ends with `, 1 sit` after one sit. Tap `Previous month`, then `Next month`, and the month heading changes and returns. Tap `Back to Rhythm` to return.
+- **Calendar in place.** When the snapshot has no `Calendar and session log` button, the calendar and session log already sit beside or below the summary, and `Back to Rhythm` does not exist. This happens on wide windows and on a half-open foldable. Check today's day button and the month buttons in place.
 - **Proof.** Screenshot the populated calendar and the empty state from a first run. Relaunch, and confirm the counts are unchanged.
 
 ## Gotchas

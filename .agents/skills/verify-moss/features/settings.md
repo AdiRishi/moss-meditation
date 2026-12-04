@@ -14,7 +14,7 @@ Settings lists six sections, each with a one-line summary of the current choice:
 ## How to get to it (user POV)
 
 - The `Settings` tab, then a section row.
-- On Today, the `Completion sound, <sound>` button opens a `Completion sound` sheet with the same radios, and `Preview <sound>` plays the current sound.
+- On Today, the `Completion sound, <sound>` button opens a `Completion sound` sheet with the same radios, and `Preview <sound in lowercase>`, such as `Preview soft chime`, plays the current sound.
 
 ## Driving it with agent-device
 

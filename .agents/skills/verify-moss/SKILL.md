@@ -141,7 +141,7 @@ A proof includes:
 - A screenshot before the action and after it (`agent-device screenshot "$RUN/<name>.png"`), on every device you chose.
 - For a flow with motion or several steps, a recording: `agent-device record start "$RUN/<name>.mp4"`, then `agent-device record stop`.
 - For anything that writes data, the same state shown again in the UI after `--relaunch`. This is the primary proof that the data persisted.
-- A database snapshot as supporting evidence of the stored rows: `.agents/skills/verify-moss/scripts/db-snapshot.sh <ios|android> <udid|serial> "$RUN/<device>-db-<step>"`. Take it after the UI proof, while the app sits idle on a screen. It copies `moss.db` with its WAL files into a new directory and prints the preferences, the active session, and the latest completed sits.
+- A database snapshot as supporting evidence of the stored rows: `.agents/skills/verify-moss/scripts/db-snapshot.sh <ios|android> <udid|serial> "$RUN/<device>-db-<step>"`. Take it after the UI proof, while the app sits idle on a screen. Pause a running sit first, so it cannot complete between the database and WAL copies. It copies `moss.db` with its WAL files into a new directory and prints the preferences, the active session, and the latest completed sits.
 - `$RUN/report.md` listing the devices and why, each feature and step driven, the evidence files, and anything you could not reach.
 
 Drive the path a person takes. Seeding SQLite, editing preferences in the database, or calling app code from a debugger proves nothing about that path. A journey that fails because its precondition is missing is reported as a failure, with the reason added to that feature's `Gotchas`. Change the journey only when the app's intended behavior changed.
