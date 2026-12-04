@@ -1,10 +1,10 @@
 import { ObservedRoute } from "@/components/observed-route";
-import { PracticeGoalScreen } from "@/screens/onboarding/practice-goal-screen";
+import { OnboardingDaysScreen } from "@/screens/onboarding/onboarding-days-screen";
 
-export default function PracticeGoal() {
+export default function OnboardingDays() {
   return (
     <ObservedRoute>
-      <PracticeGoalScreen />
+      <OnboardingDaysScreen />
     </ObservedRoute>
   );
 }

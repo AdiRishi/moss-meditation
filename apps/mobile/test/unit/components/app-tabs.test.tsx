@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { AppTabs } from "@/components/app-tabs";
 
-jest.mock("expo-router/unstable-native-tabs", () => {
+jest.mock("expo-router/native-tabs", () => {
   const React = require("react") as typeof import("react");
   const { Text, View } = require("react-native") as typeof import("react-native");
 
@@ -27,11 +27,11 @@ jest.mock("expo-router/unstable-native-tabs", () => {
 });
 
 describe("<AppTabs />", () => {
-  test("renders the app tab workspaces", async () => {
-    const { getByText } = await render(<AppTabs />);
+  test("offers Today, Rhythm, and Settings, with Rhythm over the progress routes", async () => {
+    const { getByTestId } = await render(<AppTabs />);
 
-    expect(getByText("Today")).toBeOnTheScreen();
-    expect(getByText("Progress")).toBeOnTheScreen();
-    expect(getByText("Settings")).toBeOnTheScreen();
+    expect(getByTestId("tab.today")).toHaveTextContent("Today");
+    expect(getByTestId("tab.progress")).toHaveTextContent("Rhythm");
+    expect(getByTestId("tab.settings")).toHaveTextContent("Settings");
   });
 });

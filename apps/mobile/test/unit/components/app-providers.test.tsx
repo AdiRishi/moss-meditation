@@ -63,9 +63,9 @@ describe("<AppProviders />", () => {
       </AppProviders>,
     );
 
-    await fireEvent.press(await findByText("Delete All Moss Data"));
+    await fireEvent.press(await findByText("Delete all Moss data"));
     const buttons = alert.mock.calls[0]?.[2];
-    const deleteButton = buttons?.find((button) => button.text === "Delete All Moss Data");
+    const deleteButton = buttons?.find((button) => button.text === "Delete all Moss data");
     await act(async () => {
       deleteButton?.onPress?.();
     });

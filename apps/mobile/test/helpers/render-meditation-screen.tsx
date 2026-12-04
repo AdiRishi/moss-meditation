@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { type Metrics, SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { MeditationStore } from "@/data/meditation-store";
@@ -21,7 +22,11 @@ const SAFE_AREA_METRICS: Metrics = {
 
 export function renderWithSafeArea(ui: ReactElement) {
   return render(ui, {
-    wrapper: ({ children }) => <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>{children}</SafeAreaProvider>,
+    wrapper: ({ children }) => (
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>{children}</SafeAreaProvider>
+      </GestureHandlerRootView>
+    ),
   });
 }
 

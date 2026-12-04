@@ -2,9 +2,9 @@
 
 ## Organization
 
-- `src/components/ui/` — generic reusable UI primitives such as typography and screen containers.
-- `src/components/screens/<screen-name>/` — components specific to a single screen.
-- `src/components/` top level — app-shell and shared app components such as providers, tabs, links, and brand elements.
+- `src/components/ui/` holds generic UI primitives, such as typography, the Moss controls in `ui/moss/`, and the living horizon in `ui/moss/sky/`.
+- `src/components/screens/<screen-name>/` holds components for one screen or one group of screens.
+- The top level of `src/components/` holds app-shell components, such as providers, tabs, `AdaptiveSplit`, and `ScreenScrollView`.
 
 Prefer extracting components into files over co-locating them in screen files. Screen files in `src/screens/` should focus on data fetching, state, and composition.
 
@@ -16,15 +16,13 @@ Use `tailwind-variants` (`tv()`) for reusable variant-based styling. Small one-o
 
 HeroUI Native: `Card` extends `Surface`, which applies base padding. To remove default card padding, set `className="p-0"` on `<Card>` itself, not on `<Card.Body>`.
 
-## Safe Areas
+## Safe areas and layout
 
-`StandardView`, `StandardScrollView`, and `FormScrollView` own screen safe-area handling through `useScreenContainerInsets`. Keep scroll-view and safe-area mechanics centralized in `ScreenScrollViewBase`.
+- `ScreenScrollView` is the scrolling body of a screen or of an `AdaptiveSplit` pane. It pads its content through `useScreenPadding()`, which reads the edges from `ScreenEdgesContext` in `screen-padding.ts` and the horizontal insets from the nearest `SafeAreaProvider`. A screen without a header above it provides `SCREEN_WITHOUT_HEADER`.
+- `AdaptiveSplit` places two panes by `useAdaptiveLayout()` from `src/lib/hinge.ts`: one pane on a phone, two columns on a wide window, and two halves in tabletop posture.
+- Today, a sit, and the arrival render inside `PracticeStage` (`src/components/screens/practice/`). It owns the living horizon and the full-screen frame that the lens measures itself against, and it pads its content by the safe-area insets itself. Keep the lens, the horizon, and the stage mounted across phases: each phase hook returns a `PracticeScene` for the same stage.
 
-Do not wrap these containers in `SafeAreaView` or apply Uniwind safe-area utilities (`py-safe`, `pt-safe-*`, `pb-safe-*`). Use `edgeToEdge` only for intentional full-bleed screens, and put content spacing in `contentContainerClassName`.
-
-Full-window screen scroll containers guarantee that content is at least as tall as the visible viewport, so `justify-between` and `justify-center` compositions lay out against what the person actually sees. Native-tab and contained surfaces make no viewport-height promise. Never size scroll content yourself with `min-h-full`, `h-full`, or `grow` — percentage heights and `flexGrow` resolve against the scroll frame, which on iOS includes the safe areas, and they override the container's guarantee with an overflowing one.
-
-For a primary action pinned to the bottom of a screen, use `StickyFooterScrollView` (`Root` + `Body`/`FormBody` + `Footer`): the footer lives outside the scroll view, owns its safe-area clearance, and stays visible however tall the body grows.
+Do not wrap `ScreenScrollView` in `SafeAreaView` or add Uniwind safe-area utilities (`py-safe`, `pt-safe-*`, `pb-safe-*`) to its content. Do not size its content with `min-h-full`, `h-full`, or `grow`. Percentage heights and `flexGrow` resolve against the scroll frame, which on iOS includes the safe areas that `contentInsetAdjustmentBehavior` insets.
 
 ## Comments
 

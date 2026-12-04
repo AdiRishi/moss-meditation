@@ -2,6 +2,9 @@ import { toLocalDateKey } from "./date-time";
 import type { ActiveSession, CompletedSession, CompletionSound, SessionDuration } from "./meditation";
 import { activeSessionSchema, completedSessionSchema } from "./meditation";
 
+/** The final stretch of a sit, when the light begins to return. */
+export const SESSION_ENDING_MS = 8_000;
+
 export type SessionProjection = {
   elapsedMs: number;
   remainingMs: number;
@@ -40,7 +43,7 @@ export function projectSession(session: ActiveSession, nowMs: number): SessionPr
     elapsedMs,
     remainingMs,
     isComplete: remainingMs === 0,
-    phase: remainingMs === 0 ? "complete" : remainingMs <= 30_000 ? "ending" : "active",
+    phase: remainingMs === 0 ? "complete" : remainingMs <= SESSION_ENDING_MS ? "ending" : "active",
   };
 }
 
@@ -92,6 +95,30 @@ export function completeSession(session: ActiveSession, nowMs: number): Complete
     localDate: session.completionLocalDate,
     timezoneOffsetMinutes: session.completionTimezoneOffsetMinutes,
     durationMs: session.plannedDurationMs,
+    completionSound: session.completionSound,
+    feeling: null,
+    acknowledgedAtMs: null,
+  });
+}
+
+/**
+ * Ends a sit before its planned time. Whole minutes sat are kept as a shorter
+ * sit; anything under a minute is not saved.
+ */
+export function endSessionEarly(session: ActiveSession, nowMs: number): CompletedSession | null {
+  const wholeMinutes = Math.floor(projectSession(session, nowMs).elapsedMs / 60_000);
+  if (wholeMinutes < 1) {
+    return null;
+  }
+
+  const completedAtMs = Math.max(session.startedAtMs, nowMs);
+  return completedSessionSchema.parse({
+    id: session.id,
+    startedAtMs: session.startedAtMs,
+    completedAtMs,
+    localDate: toLocalDateKey(completedAtMs),
+    timezoneOffsetMinutes: new Date(completedAtMs).getTimezoneOffset(),
+    durationMs: wholeMinutes * 60_000,
     completionSound: session.completionSound,
     feeling: null,
     acknowledgedAtMs: null,

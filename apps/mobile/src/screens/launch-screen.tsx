@@ -1,9 +1,9 @@
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { EnsoMark } from "@/components/ui/moss/brand-assets";
-import { StandardView } from "@/components/ui/screen-containers/standard-view";
+import { LivingHorizon, useSkyControls } from "@/components/ui/moss/sky/living-horizon";
 import { Typography } from "@/components/ui/typography";
 import { durations, easings, motionUnless } from "@/lib/motion";
 import { useMeditation } from "@/providers/meditation-provider";
@@ -20,15 +20,18 @@ export function LaunchScreen() {
   const { activeSession, isReady, pendingCompletion, preferences, reducedMotion } = useMeditation();
   const [brandMomentComplete, setBrandMomentComplete] = useState(false);
   const breath = useSharedValue(1);
+  const controls = useSkyControls();
+  // A sit in progress or waiting to be closed is a return, not a launch.
+  const resumesPractice = activeSession !== null || pendingCompletion !== null;
 
   useEffect(() => {
-    if (!isReady) {
+    if (!isReady || resumesPractice) {
       return;
     }
 
     const timeout = setTimeout(() => setBrandMomentComplete(true), durations.brandMoment);
     return () => clearTimeout(timeout);
-  }, [isReady]);
+  }, [isReady, resumesPractice]);
 
   useEffect(() => {
     if (!isReady || reducedMotion) {
@@ -44,9 +47,10 @@ export function LaunchScreen() {
     return null;
   }
 
-  if (!brandMomentComplete) {
+  if (!brandMomentComplete && !resumesPractice) {
     return (
-      <StandardView className="flex-1 items-center justify-center bg-background">
+      <View className="flex-1 items-center justify-center bg-background">
+        <LivingHorizon controls={controls} veil={0.08} horizon={0.62} />
         <Animated.View
           entering={FadeIn.duration(durations.entranceSlow)
             .easing(easings.enter)
@@ -55,28 +59,19 @@ export function LaunchScreen() {
           className="items-center gap-5"
         >
           <Animated.View style={breathStyle}>
-            <EnsoMark size={126} />
+            <Typography variant="numeral" align="center">
+              Moss
+            </Typography>
           </Animated.View>
-          <Typography variant="display" align="center">
-            Moss
-          </Typography>
-          <Typography variant="reflection" tone="accent" align="center">
+          <Typography variant="reflection" align="center">
             A quiet rhythm{"\n"}for daily practice.
           </Typography>
         </Animated.View>
-      </StandardView>
+      </View>
     );
   }
 
-  if (pendingCompletion) {
-    return <Redirect href={{ pathname: "/session-complete", params: { id: pendingCompletion.id } }} />;
-  }
-
-  if (activeSession) {
-    return <Redirect href="/meditation" />;
-  }
-
-  if (!preferences.onboardingCompleted) {
+  if (!resumesPractice && !preferences.onboardingCompleted) {
     return <Redirect href={ONBOARDING_ROUTES[preferences.onboardingStep]} />;
   }
 

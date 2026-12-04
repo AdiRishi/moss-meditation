@@ -1,5 +1,5 @@
 import { activeSessionSchema } from "@/domain/meditation";
-import { completeSession, pauseSession, projectSession, resumeSession } from "@/domain/session-timer";
+import { completeSession, endSessionEarly, pauseSession, projectSession, resumeSession } from "@/domain/session-timer";
 
 const STARTED_AT = new Date(2026, 6, 13, 7, 0).getTime();
 
@@ -73,5 +73,22 @@ describe("session timer", () => {
 
     expect(completed.localDate).toBe("2026-07-14");
     expect(completed.timezoneOffsetMinutes).toBe(-600);
+  });
+
+  it("keeps the whole minutes of a sit ended early as a shorter sit", () => {
+    const paused = pauseSession(buildActiveSession(), STARTED_AT + 4 * 60_000 + 50_000);
+
+    const ended = endSessionEarly(paused, STARTED_AT + 9 * 60_000);
+
+    expect(ended).toMatchObject({ durationMs: 4 * 60_000, completedAtMs: STARTED_AT + 9 * 60_000, feeling: null });
+  });
+
+  it("does not save a sit ended before its first minute", () => {
+    expect(endSessionEarly(buildActiveSession(), STARTED_AT + 59_000)).toBeNull();
+  });
+
+  it("enters its final, returning stretch eight seconds before the end", () => {
+    expect(projectSession(buildActiveSession(), STARTED_AT + 10 * 60_000 - 9_000).phase).toBe("active");
+    expect(projectSession(buildActiveSession(), STARTED_AT + 10 * 60_000 - 8_000).phase).toBe("ending");
   });
 });

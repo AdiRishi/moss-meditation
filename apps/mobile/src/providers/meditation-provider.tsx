@@ -11,11 +11,11 @@ import {
   type ActiveSession,
   type AppPreferences,
   type CompletedSession,
-  type CompletionSound,
   type Feeling,
   type SessionDuration,
 } from "@/domain/meditation";
 import { projectSession } from "@/domain/session-timer";
+import { SerialTaskQueue } from "@/lib/serial-task-queue";
 import {
   DENIED_NOTIFICATION_PERMISSION,
   UNDETERMINED_NOTIFICATION_PERMISSION,
@@ -29,7 +29,7 @@ export type Clock = {
 };
 
 const systemClock: Clock = {
-  now: Date.now,
+  now: () => Date.now(),
 };
 
 type MeditationState = {
@@ -45,18 +45,27 @@ type MeditationState = {
 
 type ProviderState = Omit<MeditationState, "reducedMotion">;
 
+/** Preference changes, or a function that derives them from the latest saved preferences. */
+export type PreferenceChanges = Partial<AppPreferences> | ((current: AppPreferences) => Partial<AppPreferences>);
+
 type MeditationContextValue = MeditationState & {
   refresh: () => Promise<boolean>;
-  savePreferences: (preferences: AppPreferences) => Promise<void>;
-  startSession: (durationMinutes: SessionDuration, completionSound?: CompletionSound) => Promise<ActiveSession>;
+  /**
+   * Merges `changes` into the latest saved preferences. Saves run one at a
+   * time, in call order, so derive nested changes, such as one anchor or one
+   * weekday, with a function of the saved preferences.
+   */
+  savePreferences: (changes: PreferenceChanges) => Promise<void>;
+  startSession: (durationMinutes: SessionDuration) => Promise<ActiveSession>;
   pauseSession: () => Promise<ActiveSession>;
   resumeSession: () => Promise<ActiveSession>;
   completeSession: () => Promise<CompletedSession | null>;
-  abandonSession: () => Promise<void>;
+  endSession: () => Promise<CompletedSession | null>;
   setSessionFeeling: (id: string, feeling: Feeling | null) => Promise<void>;
   acknowledgeSession: (id: string) => Promise<void>;
+  /** `savePreferences`, then reschedules reminders and the completion alert to match. */
   saveNotificationPreferences: (
-    preferences: AppPreferences,
+    changes: PreferenceChanges,
     options?: { requestPermission?: boolean },
   ) => Promise<NotificationPreferencesSaveResult>;
   resetAllData: () => Promise<void>;
@@ -143,6 +152,9 @@ async function loadMeditationSnapshot(
 
 export function MeditationProvider({ children, store, clock = systemClock, notifications }: MeditationProviderProps) {
   const stateRevision = useRef(0);
+  // Queued writes read the permission when they run, not when they were queued.
+  const latestPermission = useRef(UNDETERMINED_NOTIFICATION_PERMISSION);
+  const [preferenceWrites] = useState(() => new SerialTaskQueue());
   const [systemReducedMotion, setSystemReducedMotion] = useState(false);
   const [state, setState] = useState<ProviderState>({
     isReady: false,
@@ -161,6 +173,9 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
   const commitState = useCallback(
     (changes: Partial<ProviderState>) => {
       invalidatePendingRefresh();
+      if (changes.notificationPermission) {
+        latestPermission.current = changes.notificationPermission;
+      }
       setState((current) => ({ ...current, ...changes }));
     },
     [invalidatePendingRefresh],
@@ -182,6 +197,9 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
             await loadMeditationSnapshot(store, clock, notifications);
           if (refreshRevision !== stateRevision.current) {
             continue;
+          }
+          if (notificationPermission) {
+            latestPermission.current = notificationPermission;
           }
           setState((current) => ({
             isReady: true,
@@ -236,7 +254,15 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     }
   }, [state.isReady, state.preferences.appearance]);
 
-  const savePreferences = useCallback(
+  const loadMergedPreferences = useCallback(
+    async (changes: PreferenceChanges): Promise<AppPreferences> => {
+      const current = await store.loadPreferences();
+      return { ...current, ...(typeof changes === "function" ? changes(current) : changes) };
+    },
+    [store],
+  );
+
+  const writePreferences = useCallback(
     async (preferences: AppPreferences) => {
       await store.savePreferences(preferences);
       commitState({ preferences });
@@ -244,90 +270,91 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     [commitState, store],
   );
 
+  const savePreferences = useCallback(
+    (changes: PreferenceChanges) =>
+      preferenceWrites.run(async () => writePreferences(await loadMergedPreferences(changes))),
+    [loadMergedPreferences, preferenceWrites, writePreferences],
+  );
+
   const saveNotificationPreferences = useCallback(
-    async (
-      preferences: AppPreferences,
+    (
+      changes: PreferenceChanges,
       { requestPermission = false }: { requestPermission?: boolean } = {},
-    ): Promise<NotificationPreferencesSaveResult> => {
-      const notificationsRequested = preferences.backgroundCompletionAlertsEnabled || preferences.remindersEnabled;
-      let permission = state.notificationPermission;
-      if (notificationsRequested && permission.status !== "granted" && permission.canAskAgain && requestPermission) {
-        permission = notifications
-          ? await notifications.requestPermission({
-              completionSound: preferences.backgroundCompletionAlertsEnabled ? preferences.completionSound : undefined,
-              reminders: preferences.remindersEnabled,
-            })
-          : DENIED_NOTIFICATION_PERMISSION;
-      }
+    ): Promise<NotificationPreferencesSaveResult> =>
+      preferenceWrites.run(async () => {
+        const preferences = await loadMergedPreferences(changes);
+        const notificationsRequested = preferences.backgroundCompletionAlertsEnabled || preferences.remindersEnabled;
+        let permission = latestPermission.current;
+        if (notificationsRequested && permission.status !== "granted" && permission.canAskAgain && requestPermission) {
+          permission = notifications
+            ? await notifications.requestPermission({
+                completionSound: preferences.backgroundCompletionAlertsEnabled
+                  ? preferences.completionSound
+                  : undefined,
+                reminders: preferences.remindersEnabled,
+              })
+            : DENIED_NOTIFICATION_PERMISSION;
+          commitState({ notificationPermission: permission });
+        }
 
-      await store.savePreferences(preferences);
+        await writePreferences(preferences);
 
-      let schedulingResult;
-      try {
-        schedulingResult = notifications
-          ? await notifications.rescheduleWeeklyReminders(preferences)
-          : { permission: DENIED_NOTIFICATION_PERMISSION, scheduledCount: 0 };
-        permission = schedulingResult.permission;
-        await notifications?.syncSessionCompletion(
-          sessionCompletionNotification(
-            state.activeSession,
-            preferences.backgroundCompletionAlertsEnabled,
-            clock.now(),
-          ),
-        );
-      } catch {
-        commitState({
+        let schedulingResult;
+        try {
+          schedulingResult = notifications
+            ? await notifications.rescheduleWeeklyReminders(preferences)
+            : { permission: DENIED_NOTIFICATION_PERMISSION, scheduledCount: 0 };
+          permission = schedulingResult.permission;
+          await notifications?.syncSessionCompletion(
+            sessionCompletionNotification(
+              await store.loadActiveSession(),
+              preferences.backgroundCompletionAlertsEnabled,
+              clock.now(),
+            ),
+          );
+        } catch {
+          commitState({ notificationPermission: permission });
+          return { preferences, permission, scheduledCount: 0, status: "sync-failed" };
+        }
+
+        commitState({ notificationPermission: permission });
+
+        const status = !notificationsRequested
+          ? "disabled"
+          : permission.status !== "granted"
+            ? "permission-denied"
+            : preferences.backgroundCompletionAlertsEnabled && !permission.allowsSound
+              ? "sound-disabled"
+              : preferences.remindersEnabled && schedulingResult.scheduledCount === 0
+                ? "no-scheduled-times"
+                : "saved";
+        return {
           preferences,
-          notificationPermission: permission,
-        });
-        return { preferences, permission, scheduledCount: 0, status: "sync-failed" };
-      }
-
-      commitState({
-        preferences,
-        notificationPermission: permission,
-      });
-
-      const status = !notificationsRequested
-        ? "disabled"
-        : permission.status !== "granted"
-          ? "permission-denied"
-          : preferences.backgroundCompletionAlertsEnabled && !permission.allowsSound
-            ? "sound-disabled"
-            : preferences.remindersEnabled && schedulingResult.scheduledCount === 0
-              ? "no-scheduled-times"
-              : "saved";
-      return {
-        preferences,
-        permission,
-        scheduledCount: schedulingResult.scheduledCount,
-        status,
-      };
-    },
-    [clock, commitState, notifications, state.activeSession, state.notificationPermission, store],
+          permission,
+          scheduledCount: schedulingResult.scheduledCount,
+          status,
+        };
+      }),
+    [clock, commitState, loadMergedPreferences, notifications, preferenceWrites, store, writePreferences],
   );
 
   const startSession = useCallback(
-    async (durationMinutes: SessionDuration, completionSound?: CompletionSound) => {
-      const nowMs = clock.now();
-      const sound = completionSound ?? state.preferences.completionSound;
-      const preferences: AppPreferences = {
-        ...state.preferences,
-        lastDurationMinutes: durationMinutes,
-        completionSound: sound,
-      };
-      const session = await store.startSession({
-        id: createSessionId(),
-        durationMinutes,
-        startedAtMs: nowMs,
-        completionSound: sound,
-        preferences,
-      });
-      commitState({ preferences, activeSession: session });
-      await syncCompletionNotification(session, preferences.backgroundCompletionAlertsEnabled, nowMs);
-      return session;
-    },
-    [clock, commitState, state.preferences, store, syncCompletionNotification],
+    (durationMinutes: SessionDuration) =>
+      preferenceWrites.run(async () => {
+        const nowMs = clock.now();
+        const preferences = await loadMergedPreferences({ lastDurationMinutes: durationMinutes });
+        const session = await store.startSession({
+          id: createSessionId(),
+          durationMinutes,
+          startedAtMs: nowMs,
+          completionSound: preferences.completionSound,
+          preferences,
+        });
+        commitState({ preferences, activeSession: session });
+        await syncCompletionNotification(session, preferences.backgroundCompletionAlertsEnabled, nowMs);
+        return session;
+      }),
+    [clock, commitState, loadMergedPreferences, preferenceWrites, store, syncCompletionNotification],
   );
 
   const pauseActiveSession = useCallback(async () => {
@@ -357,11 +384,16 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     return completed ?? completedSessions.find((session) => session.id === activeSessionId) ?? null;
   }, [clock, commitState, state.activeSession?.id, store, syncCompletionNotification]);
 
-  const abandonActiveSession = useCallback(async () => {
-    await store.abandonActiveSession();
+  const endActiveSession = useCallback(async () => {
+    const ended = await store.endActiveSession(clock.now());
     await syncCompletionNotification(null, false);
-    commitState({ activeSession: null });
-  }, [commitState, store, syncCompletionNotification]);
+    const completedSessions = await store.listCompletedSessions();
+    commitState({
+      activeSession: null,
+      ...completedSessionState(completedSessions),
+    });
+    return ended;
+  }, [clock, commitState, store, syncCompletionNotification]);
 
   const setSessionFeeling = useCallback(
     async (id: string, feeling: Feeling | null) => {
@@ -381,14 +413,18 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     [clock, commitState, store],
   );
 
-  const resetAllData = useCallback(async () => {
-    if (notifications) {
-      await notifications.clearAllManagedNotifications();
-    }
-    await store.resetAllData();
-    invalidatePendingRefresh();
-    await refresh();
-  }, [invalidatePendingRefresh, notifications, refresh, store]);
+  const resetAllData = useCallback(
+    () =>
+      preferenceWrites.run(async () => {
+        if (notifications) {
+          await notifications.clearAllManagedNotifications();
+        }
+        await store.resetAllData();
+        invalidatePendingRefresh();
+        await refresh();
+      }),
+    [invalidatePendingRefresh, notifications, preferenceWrites, refresh, store],
+  );
 
   const value: MeditationContextValue = {
     ...state,
@@ -399,7 +435,7 @@ export function MeditationProvider({ children, store, clock = systemClock, notif
     pauseSession: pauseActiveSession,
     resumeSession: resumeActiveSession,
     completeSession: completeActiveSession,
-    abandonSession: abandonActiveSession,
+    endSession: endActiveSession,
     setSessionFeeling,
     acknowledgeSession,
     saveNotificationPreferences,

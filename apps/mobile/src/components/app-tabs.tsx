@@ -1,30 +1,37 @@
-import { NativeTabs } from "expo-router/unstable-native-tabs";
+import { NativeTabs } from "expo-router/native-tabs";
 
 import { useThemeColors } from "@/hooks/use-theme-colors";
 
-export function AppTabs() {
+/**
+ * Today, Rhythm, and Settings. iPad shows them as a sidebar; phones and
+ * foldables show a tab bar. A sit and its arrival hide them.
+ */
+export function AppTabs({ hidden = false }: { hidden?: boolean }) {
   const colors = useThemeColors();
 
   return (
     <NativeTabs
+      hidden={hidden}
+      sidebarAdaptable
       backgroundColor={colors.surface}
       indicatorColor={colors.accentSoft}
-      tintColor={colors.accent}
+      tintColor={colors.foreground}
       labelVisibilityMode="labeled"
+      iconColor={{ default: colors.muted, selected: colors.foreground }}
       labelStyle={{
         default: { color: colors.muted },
-        selected: { color: colors.accent },
+        selected: { color: colors.foreground },
       }}
     >
       <NativeTabs.Trigger name="today">
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: "sun.max", selected: "sun.max.fill" }} md="wb_sunny" />
+        <NativeTabs.Trigger.Icon sf={{ default: "sun.horizon", selected: "sun.horizon.fill" }} md="wb_twilight" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="progress">
-        <NativeTabs.Trigger.Label>Progress</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Rhythm</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "circle.dashed", selected: "circle.dashed.inset.filled" }}
+          sf={{ default: "circle.dotted", selected: "circle.dotted.circle.fill" }}
           md="donut_large"
         />
       </NativeTabs.Trigger>

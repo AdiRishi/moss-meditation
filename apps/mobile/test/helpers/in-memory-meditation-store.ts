@@ -12,6 +12,7 @@ import {
 import {
   completeSession,
   createActiveSession,
+  endSessionEarly,
   pauseSession,
   projectSession,
   resumeSession,
@@ -83,17 +84,14 @@ export class InMemoryMeditationStore implements MeditationStore {
     if (!projectSession(this.activeSession, nowMs).isComplete) {
       throw new Error("A session cannot be completed while time remains.");
     }
-
-    const completed = completeSession(this.activeSession, nowMs);
-    if (!this.completedSessions.some((session) => session.id === completed.id)) {
-      this.completedSessions.push(completed);
-    }
-    this.activeSession = null;
-    return clone(completed);
+    return this.finish(completeSession(this.activeSession, nowMs));
   }
 
-  async abandonActiveSession() {
-    this.activeSession = null;
+  async endActiveSession(nowMs: number) {
+    if (!this.activeSession) {
+      return null;
+    }
+    return this.finish(endSessionEarly(this.activeSession, nowMs));
   }
 
   async updateSessionFeeling(id: string, feeling: Feeling | null) {
@@ -116,10 +114,34 @@ export class InMemoryMeditationStore implements MeditationStore {
     this.completedSessions = [];
   }
 
+  private finish(completed: CompletedSession | null) {
+    if (completed && !this.completedSessions.some((session) => session.id === completed.id)) {
+      this.completedSessions.push(completed);
+    }
+    this.activeSession = null;
+    return clone(completed);
+  }
+
   private requireActiveSession() {
     if (!this.activeSession) {
       throw new Error("No meditation session is active.");
     }
     return this.activeSession;
+  }
+}
+
+/** A store whose first preference save waits until the test lets it finish. */
+export class SlowFirstSaveStore extends InMemoryMeditationStore {
+  finishFirstSave = () => {};
+  private saves = 0;
+
+  override async savePreferences(preferences: AppPreferences) {
+    this.saves += 1;
+    if (this.saves === 1) {
+      await new Promise<void>((resolve) => {
+        this.finishFirstSave = resolve;
+      });
+    }
+    await super.savePreferences(preferences);
   }
 }

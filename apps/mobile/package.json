@@ -19,7 +19,6 @@
     "@expo-google-fonts/geist": "catalog:",
     "@expo-google-fonts/newsreader": "catalog:",
     "@react-native-community/datetimepicker": "catalog:",
-    "@react-native-segmented-control/segmented-control": "catalog:",
     "@shopify/react-native-skia": "catalog:",
     "expo": "catalog:",
     "expo-application": "catalog:",
@@ -31,6 +30,7 @@
     "expo-dev-client": "catalog:",
     "expo-font": "catalog:",
     "expo-haptics": "catalog:",
+    "expo-hinge": "catalog:",
     "expo-image": "catalog:",
     "expo-keep-awake": "catalog:",
     "expo-linking": "catalog:",
@@ -96,12 +96,5 @@
     "transformIgnorePatterns": [
       "node_modules/(?!(\\.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|react-native-svg|@shopify/react-native-skia|heroui-native|uniwind|tailwind-variants|standard-navigation))"
     ]
-  },
-  "expo": {
-    "install": {
-      "exclude": [
-        "@react-native-segmented-control/segmented-control"
-      ]
-    }
   }
 }

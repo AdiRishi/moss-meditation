@@ -1,10 +1,6 @@
-import { ObservedRoute } from "@/components/observed-route";
-import { SessionCompleteScreen } from "@/screens/session-complete-screen";
+import { Redirect } from "expo-router";
 
+/** The arrival after a sit shows on Today's practice stage. Older links and notifications land there. */
 export default function SessionComplete() {
-  return (
-    <ObservedRoute>
-      <SessionCompleteScreen />
-    </ObservedRoute>
-  );
+  return <Redirect href="/(tabs)/today" />;
 }

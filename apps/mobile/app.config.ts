@@ -45,17 +45,28 @@ export default (): ExpoConfig => ({
   owner: "ar-software",
   version: packageJson.version,
   platforms: ["ios", "android"],
-  orientation: "portrait",
+  // Android tablets and foldables rotate freely. iOS narrows this per idiom below.
+  orientation: "default",
   icon: "./assets/images/icon.png",
   scheme: `${SCHEME}${variant.schemeSuffix}`,
   userInterfaceStyle: "automatic",
   ios: {
     icon: "./assets/expo.icon",
     bundleIdentifier,
+    supportsTablet: true,
     infoPlist: {
       // Without this, App Store Connect asks an export-compliance question
       // before every TestFlight build can be distributed.
       ITSAppUsesNonExemptEncryption: false,
+      // iPhone stays upright. iPad, and any resizable window that ignores this
+      // preference, can turn.
+      UISupportedInterfaceOrientations: ["UIInterfaceOrientationPortrait"],
+      "UISupportedInterfaceOrientations~ipad": [
+        "UIInterfaceOrientationPortrait",
+        "UIInterfaceOrientationPortraitUpsideDown",
+        "UIInterfaceOrientationLandscapeLeft",
+        "UIInterfaceOrientationLandscapeRight",
+      ],
     },
     privacyManifests: {
       // React Native reads and writes UserDefaults, which Apple requires apps to declare.
@@ -70,7 +81,7 @@ export default (): ExpoConfig => ({
   android: {
     package: bundleIdentifier,
     adaptiveIcon: {
-      backgroundColor: "#F5F2EB",
+      backgroundColor: "#F0EFF1",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       backgroundImage: "./assets/images/android-icon-background.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png",
@@ -83,11 +94,11 @@ export default (): ExpoConfig => ({
   plugins: [
     routerPlugin(),
     splashScreenPlugin({
-      backgroundColor: "#F5F2EB",
+      backgroundColor: "#F0EFF1",
       image: "./assets/images/splash-icon.png",
       imageWidth: 104,
       dark: {
-        backgroundColor: "#1E2326",
+        backgroundColor: "#0C0F17",
         image: "./assets/images/splash-icon-dark.png",
       },
     }),
@@ -113,6 +124,12 @@ export default (): ExpoConfig => ({
           {
             fontFamily: "Newsreader",
             fontDefinitions: [
+              { path: `${NEWSREADER}/300Light/Newsreader_300Light.ttf`, weight: 300 },
+              {
+                path: `${NEWSREADER}/300Light_Italic/Newsreader_300Light_Italic.ttf`,
+                weight: 300,
+                style: "italic",
+              },
               { path: `${NEWSREADER}/400Regular/Newsreader_400Regular.ttf`, weight: 400 },
               {
                 path: `${NEWSREADER}/400Regular_Italic/Newsreader_400Regular_Italic.ttf`,
@@ -128,6 +145,8 @@ export default (): ExpoConfig => ({
           `${GEIST}/400Regular/Geist_400Regular.ttf`,
           `${GEIST}/500Medium/Geist_500Medium.ttf`,
           `${GEIST}/600SemiBold/Geist_600SemiBold.ttf`,
+          `${NEWSREADER}/300Light/Newsreader_300Light.ttf`,
+          `${NEWSREADER}/300Light_Italic/Newsreader_300Light_Italic.ttf`,
           `${NEWSREADER}/400Regular/Newsreader_400Regular.ttf`,
           `${NEWSREADER}/400Regular_Italic/Newsreader_400Regular_Italic.ttf`,
         ],
@@ -149,11 +168,12 @@ export default (): ExpoConfig => ({
       {
         android: {
           timePicker: {
-            background: { light: "#FBF9F4", dark: "#2A2F2C" },
-            headerBackground: { light: "#68725F", dark: "#3E463B" },
-            numbersBackgroundColor: { light: "#FBF9F4", dark: "#2A2F2C" },
-            numbersSelectorColor: { light: "#E6DFD2", dark: "#3E463B" },
-            numbersTextColor: { light: "#1E2326", dark: "#F5F2EB" },
+            background: { light: "#F9F8FB", dark: "#131724" },
+            headerBackground: { light: "#1A1F2E", dark: "#232838" },
+            numbersBackgroundColor: { light: "#F9F8FB", dark: "#131724" },
+            numbersSelectorColor: { light: "#DCDDE4", dark: "#343A4D" },
+            numbersTextColor: { light: "#1A1F2E", dark: "#ECE8E0" },
+            numbersInnerTextColor: { light: "#4A5163", dark: "#AAB0BE" },
           },
         },
       },

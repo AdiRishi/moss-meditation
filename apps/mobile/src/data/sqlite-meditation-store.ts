@@ -14,6 +14,7 @@ import {
 import {
   completeSession,
   createActiveSession,
+  endSessionEarly,
   pauseSession,
   projectSession,
   resumeSession,
@@ -172,48 +173,16 @@ export class SQLiteMeditationStore implements MeditationStore {
   }
 
   completeActiveSession(nowMs: number): Promise<CompletedSession | null> {
-    return this.enqueueWrite(async () => {
-      let completed: CompletedSession | null = null;
-
-      await this.db.withExclusiveTransactionAsync(async (transaction) => {
-        const row = await loadActiveSessionRow(transaction);
-        if (!row) {
-          return;
-        }
-
-        const active = mapActiveSession(row);
-        if (!projectSession(active, nowMs).isComplete) {
-          throw new Error("A session cannot be completed while time remains.");
-        }
-
-        completed = completeSession(active, nowMs);
-        await transaction.runAsync(
-          `INSERT INTO completed_sessions (
-             id, started_at_ms, completed_at_ms, local_date, timezone_offset_minutes,
-             duration_ms, completion_sound, feeling, acknowledged_at_ms
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(id) DO NOTHING`,
-          completed.id,
-          completed.startedAtMs,
-          completed.completedAtMs,
-          completed.localDate,
-          completed.timezoneOffsetMinutes,
-          completed.durationMs,
-          completed.completionSound,
-          completed.feeling,
-          completed.acknowledgedAtMs,
-        );
-        await transaction.runAsync("DELETE FROM active_session WHERE singleton_id = 1");
-      });
-
-      return completed;
+    return this.finishActiveSession((active) => {
+      if (!projectSession(active, nowMs).isComplete) {
+        throw new Error("A session cannot be completed while time remains.");
+      }
+      return completeSession(active, nowMs);
     });
   }
 
-  async abandonActiveSession() {
-    await this.enqueueWrite(async () => {
-      await this.db.runAsync("DELETE FROM active_session WHERE singleton_id = 1");
-    });
+  endActiveSession(nowMs: number): Promise<CompletedSession | null> {
+    return this.finishActiveSession((active) => endSessionEarly(active, nowMs));
   }
 
   async updateSessionFeeling(id: string, feeling: Feeling | null) {
@@ -246,6 +215,42 @@ export class SQLiteMeditationStore implements MeditationStore {
           JSON.stringify(DEFAULT_PREFERENCES),
         );
       });
+    });
+  }
+
+  private finishActiveSession(finish: (active: ActiveSession) => CompletedSession | null) {
+    return this.enqueueWrite(async () => {
+      let completed: CompletedSession | null = null;
+
+      await this.db.withExclusiveTransactionAsync(async (transaction) => {
+        const row = await loadActiveSessionRow(transaction);
+        if (!row) {
+          return;
+        }
+
+        completed = finish(mapActiveSession(row));
+        if (completed) {
+          await transaction.runAsync(
+            `INSERT INTO completed_sessions (
+               id, started_at_ms, completed_at_ms, local_date, timezone_offset_minutes,
+               duration_ms, completion_sound, feeling, acknowledged_at_ms
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT(id) DO NOTHING`,
+            completed.id,
+            completed.startedAtMs,
+            completed.completedAtMs,
+            completed.localDate,
+            completed.timezoneOffsetMinutes,
+            completed.durationMs,
+            completed.completionSound,
+            completed.feeling,
+            completed.acknowledgedAtMs,
+          );
+        }
+        await transaction.runAsync("DELETE FROM active_session WHERE singleton_id = 1");
+      });
+
+      return completed;
     });
   }
 

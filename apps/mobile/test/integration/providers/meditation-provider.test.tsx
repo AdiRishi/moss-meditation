@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
-import { DEFAULT_PREFERENCES, type ActiveSession } from "@/domain/meditation";
+import { DEFAULT_PREFERENCES, type ActiveSession, type AppPreferences } from "@/domain/meditation";
 import { MeditationProvider, useMeditation, type Clock } from "@/providers/meditation-provider";
 import type {
   LocalNotificationPermission,
@@ -9,7 +9,7 @@ import type {
   NotificationPermissionRequest,
 } from "@/services/local-notifications";
 
-import { InMemoryMeditationStore } from "../../helpers/in-memory-meditation-store";
+import { InMemoryMeditationStore, SlowFirstSaveStore } from "../../helpers/in-memory-meditation-store";
 
 const STARTED_AT_MS = new Date(2026, 6, 13, 7, 0).getTime();
 const GRANTED_PERMISSION: LocalNotificationPermission = {
@@ -113,9 +113,32 @@ describe("MeditationProvider", () => {
     await expect(store.loadActiveSession()).resolves.toMatchObject({ status: "running" });
 
     await act(async () => {
-      await result.current.abandonSession();
+      await result.current.endSession();
     });
     await expect(store.loadActiveSession()).resolves.toBeNull();
+    await expect(store.listCompletedSessions()).resolves.toEqual([]);
+  });
+
+  it("keeps the whole minutes of a sit ended early and waits for it to be acknowledged", async () => {
+    let nowMs = STARTED_AT_MS;
+    const store = new InMemoryMeditationStore();
+    const wrapper = createWrapper({ store, clock: { now: () => nowMs }, notifications: createNotifications() });
+    const { result } = await renderHook(useMeditation, { wrapper });
+
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+    await act(async () => {
+      await result.current.startSession(20);
+    });
+    nowMs = STARTED_AT_MS + 7 * 60_000 + 40_000;
+
+    let ended: Awaited<ReturnType<typeof result.current.endSession>> = null;
+    await act(async () => {
+      ended = await result.current.endSession();
+    });
+
+    expect(ended).toMatchObject({ durationMs: 7 * 60_000, completedAtMs: nowMs });
+    expect(result.current.activeSession).toBeNull();
+    expect(result.current.pendingCompletion?.durationMs).toBe(7 * 60_000);
   });
 
   it("keeps background completion alerts independent from practice reminders", async () => {
@@ -312,5 +335,35 @@ describe("MeditationProvider", () => {
     expect(result.current.error).toBeNull();
     expect(notifications.clearAllManagedNotifications).toHaveBeenCalledTimes(1);
     await expect(store.loadPreferences()).resolves.toEqual(DEFAULT_PREFERENCES);
+  });
+
+  it("lets a settings save still in flight finish before a reset clears everything", async () => {
+    const store = new SlowFirstSaveStore();
+    const notifications = createNotifications();
+    let remindersScheduledFor: AppPreferences | null = null;
+    notifications.rescheduleWeeklyReminders.mockImplementation(async (preferences) => {
+      remindersScheduledFor = preferences;
+      return { permission: GRANTED_PERMISSION, scheduledCount: preferences.remindersEnabled ? 2 : 0 };
+    });
+    notifications.clearAllManagedNotifications.mockImplementation(async () => {
+      remindersScheduledFor = null;
+    });
+    const wrapper = createWrapper({ store, clock: createClock(STARTED_AT_MS), notifications });
+    const { result } = await renderHook(useMeditation, { wrapper });
+    await waitFor(() => expect(result.current.isReady).toBe(true));
+
+    let pending: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      pending = Promise.all([
+        result.current.saveNotificationPreferences({ remindersEnabled: true, appearance: "dark" }),
+        result.current.resetAllData(),
+      ]);
+    });
+    store.finishFirstSave();
+    await act(() => pending);
+
+    await expect(store.loadPreferences()).resolves.toEqual(DEFAULT_PREFERENCES);
+    expect(result.current.preferences).toEqual(DEFAULT_PREFERENCES);
+    await waitFor(() => expect(remindersScheduledFor).toEqual(DEFAULT_PREFERENCES));
   });
 });

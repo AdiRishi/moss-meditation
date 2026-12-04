@@ -7,8 +7,8 @@ Screen modules should own:
 - data fetching and mutations
 - screen-local state
 - composition of screen-specific components
-- refresh behavior such as `useRefreshOnFocus`
+- refresh behavior, such as `useNow`, which reads the clock again when the screen gains focus
 
 Screen-specific presentational pieces belong in `src/components/screens/<screen-name>/`.
 
-For screen containers, use the shared containers from `src/components/ui/screen-containers/` and follow `src/components/AGENTS.md` for safe-area rules.
+Build each screen from `ScreenScrollView`, `AdaptiveSplit`, or `PracticeStage`, and check it stacked, side by side, and in tabletop posture. Follow `src/components/AGENTS.md` for safe-area rules.

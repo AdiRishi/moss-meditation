@@ -1,10 +1,10 @@
 import { ObservedRoute } from "@/components/observed-route";
-import { ReminderPermissionScreen } from "@/screens/onboarding/reminder-permission-screen";
+import { OnboardingSignalsScreen } from "@/screens/onboarding/onboarding-signals-screen";
 
-export default function Reminders() {
+export default function OnboardingSignals() {
   return (
     <ObservedRoute>
-      <ReminderPermissionScreen />
+      <OnboardingSignalsScreen />
     </ObservedRoute>
   );
 }

@@ -7,7 +7,3 @@ function createIdentifier(prefix: string) {
 export function createSessionId() {
   return createIdentifier("session");
 }
-
-export function createPracticeTimeId() {
-  return createIdentifier("practice");
-}

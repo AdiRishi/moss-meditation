@@ -1,3 +1,5 @@
+import { mockHinge } from "./test/helpers/mock-hinge";
+
 // This file is intentionally limited to platform-level test doubles: native modules,
 // animation runtimes, and design-system primitives that cannot run inside Jest.
 // Feature-specific behavior, such as Expo Router navigation or native tabs, belongs
@@ -18,6 +20,14 @@ jest.mock("expo-router/react-navigation", () => {
     useIsFocused: jest.fn(() => true),
   };
 });
+
+// Tests default to a device with no hinge (`null`). `setMockHinge` simulates
+// any hinge state and fold.
+jest.mock("expo-hinge", () => ({
+  isAvailable: () => mockHinge.get() !== null,
+  getHinge: mockHinge.get,
+  addHingeListener: (listener: () => void) => ({ remove: mockHinge.subscribe(listener) }),
+}));
 
 jest.mock("expo-symbols", () => {
   const React = require("react");
@@ -52,7 +62,7 @@ jest.mock("expo-notifications", () => ({
 
 jest.mock("heroui-native", () => {
   const React = require("react");
-  const { Pressable, Text, TextInput, View } = require("react-native");
+  const { Pressable } = require("react-native");
   const actual = jest.requireActual("heroui-native");
   const themeColors: Record<string, string> = {
     accent: "#d9412e",
@@ -68,71 +78,28 @@ jest.mock("heroui-native", () => {
     warning: "#d97706",
   };
 
-  const renderChildren = (children: React.ReactNode) =>
-    typeof children === "string" || typeof children === "number" ? React.createElement(Text, null, children) : children;
-
-  const createViewComponent = (displayName = "MockView") => {
-    const Component = React.forwardRef(({ children, ...props }: { children?: React.ReactNode }, ref: unknown) =>
-      React.createElement(View, { ...props, ref }, children),
-    );
-    Component.displayName = displayName;
-
-    return Component;
-  };
-
-  const createTextComponent = (displayName = "MockText") => {
-    const Component = React.forwardRef(({ children, ...props }: { children?: React.ReactNode }, ref: unknown) =>
-      React.createElement(Text, { ...props, ref }, children),
-    );
-    Component.displayName = displayName;
-
-    return Component;
-  };
-
-  const createPressableComponent = (displayName = "MockPressable") => {
-    const Component = React.forwardRef(
-      ({ children, isDisabled, disabled, ...props }: Record<string, unknown>, ref: unknown) =>
-        React.createElement(
-          Pressable,
-          { ...props, ref, disabled: Boolean(disabled ?? isDisabled) },
-          renderChildren(children as React.ReactNode),
-        ),
-    );
-    Component.displayName = displayName;
-
-    return Component;
-  };
-
-  const Alert = Object.assign(createViewComponent("MockAlert"), {
-    Content: createViewComponent("MockAlertContent"),
-    Indicator: createViewComponent("MockAlertIndicator"),
-    Title: createTextComponent("MockAlertTitle"),
-  });
-  const Button = Object.assign(createPressableComponent("MockButton"), {
-    Label: createTextComponent("MockButtonLabel"),
-  });
-  const Card = Object.assign(createViewComponent("MockCard"), {
-    Body: createViewComponent("MockCardBody"),
-  });
-  const Checkbox = ({
-    isSelected,
-    onSelectedChange,
-    ...props
-  }: {
-    isSelected?: boolean;
-    onSelectedChange?: (isSelected: boolean) => void;
-  }) =>
-    React.createElement(Pressable, {
-      accessibilityRole: "checkbox",
-      accessibilityState: { checked: Boolean(isSelected) },
-      onPress: () => onSelectedChange?.(!isSelected),
-      ...props,
-    });
-  const Chip = createPressableComponent("MockChip");
-  const Input = React.forwardRef((props: Record<string, unknown>, ref: unknown) =>
-    React.createElement(TextInput, { ...props, ref }),
+  // The real switch reads animation settings from `HeroUINativeProvider` and
+  // the theme name from Uniwind, neither of which exists under Jest.
+  const Switch = Object.assign(
+    ({
+      isSelected,
+      isDisabled,
+      onSelectedChange,
+      ...props
+    }: {
+      isSelected?: boolean;
+      isDisabled?: boolean;
+      onSelectedChange?: (isSelected: boolean) => void;
+    }) =>
+      React.createElement(Pressable, {
+        ...props,
+        accessibilityRole: "switch",
+        accessibilityState: { checked: Boolean(isSelected), disabled: Boolean(isDisabled) },
+        disabled: Boolean(isDisabled),
+        onPress: () => onSelectedChange?.(!isSelected),
+      }),
+    { Thumb: () => null },
   );
-  Input.displayName = "MockInput";
 
   function HeroUINativeProvider({ children }: { children?: React.ReactNode }) {
     return React.createElement(React.Fragment, null, children);
@@ -140,18 +107,8 @@ jest.mock("heroui-native", () => {
 
   return {
     ...actual,
-    Alert,
-    Button,
-    Card,
-    Checkbox,
-    Chip,
-    FieldError: createTextComponent("MockFieldError"),
     HeroUINativeProvider,
-    Input,
-    Label: createTextComponent("MockLabel"),
-    Separator: createViewComponent("MockSeparator"),
-    Spinner: () => React.createElement(Text, { accessibilityLabel: "Loading" }, "Loading"),
-    TextField: createViewComponent("MockTextField"),
+    Switch,
     useThemeColor: (token: string | string[]) =>
       Array.isArray(token) ? token.map((item) => themeColors[item] ?? "#111827") : (themeColors[token] ?? "#111827"),
   };
@@ -172,3 +129,21 @@ jest.mock("react-native-reanimated", () => ({
   ...jest.requireActual("react-native-reanimated"),
   useFrameCallback: () => ({ setActive: () => undefined, isActive: false, callbackId: -1 }),
 }));
+
+// Skia's own mock renders `Canvas` as a plain View and `useCanvasRef` as
+// `{ current: 0 }`, so a canvas ref has no `redraw()`.
+jest.mock("@shopify/react-native-skia/lib/module/mock", () => {
+  const React = require("react");
+  const { Mock } = jest.requireActual("@shopify/react-native-skia/lib/module/mock");
+
+  return {
+    Mock: (canvasKit: unknown) => ({
+      ...Mock(canvasKit),
+      Canvas: ({ ref, ...props }: { ref?: React.Ref<{ redraw: () => void }> }) => {
+        React.useImperativeHandle(ref, () => ({ redraw: () => undefined }));
+        return React.createElement(require("react-native").View, props);
+      },
+      useCanvasRef: () => React.useRef(null),
+    }),
+  };
+});

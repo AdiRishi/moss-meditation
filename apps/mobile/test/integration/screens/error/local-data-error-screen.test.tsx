@@ -21,7 +21,7 @@ describe("<LocalDataErrorScreen />", () => {
     const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const { getByText } = await renderWithTestProviders(<LocalDataErrorScreen onRetry={jest.fn()} onReset={onReset} />);
 
-    await fireEvent.press(getByText("Delete All Moss Data"));
+    await fireEvent.press(getByText("Delete all Moss data"));
     expect(onReset).not.toHaveBeenCalled();
     expect(alert).toHaveBeenCalledWith(
       "Delete all Moss data?",
@@ -30,7 +30,7 @@ describe("<LocalDataErrorScreen />", () => {
     );
 
     const buttons = alert.mock.calls[0]?.[2];
-    const resetButton = buttons?.find((button) => button.text === "Delete All Moss Data");
+    const resetButton = buttons?.find((button) => button.text === "Delete all Moss data");
     await act(async () => {
       resetButton?.onPress?.();
       resetButton?.onPress?.();

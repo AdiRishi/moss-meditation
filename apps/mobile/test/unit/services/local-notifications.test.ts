@@ -199,7 +199,6 @@ describe("LocalNotifications", () => {
         input: {
           name: "Practice reminders",
           importance: 5,
-          sound: "default",
         },
       },
       {
@@ -304,6 +303,20 @@ describe("LocalNotifications", () => {
       "another-app-alert",
       "moss.weekly-practice-reminder.1.2345",
       "moss.weekly-practice-reminder.2.0630",
+    ]);
+  });
+
+  it("reminds before both default anchors under the default quiet hours", async () => {
+    const nativeApi = new FakeNotificationsApi(permission("granted"));
+    const notifications = createLocalNotifications(nativeApi);
+
+    await notifications.rescheduleWeeklyReminders(preferences({ remindersEnabled: true, selectedWeekdays: [1] }));
+
+    expect(
+      nativeApi.requests.map(({ trigger }) => trigger && "hour" in trigger && [trigger.hour, trigger.minute]),
+    ).toEqual([
+      [6, 50],
+      [19, 20],
     ]);
   });
 
