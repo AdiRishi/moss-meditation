@@ -12,8 +12,7 @@
       "env": {
         "APP_VARIANT": "development",
         "EAS_GRADLE_CACHE": "1",
-        "EAS_USE_CACHE": "1",
-        "GRADLE_OPTS": "-Dorg.gradle.jvmargs=\"-XX:MaxMetaspaceSize=1g -Xmx4g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
+        "EAS_USE_CACHE": "1"
       }
     },
     "preview": {
@@ -26,8 +25,7 @@
       "env": {
         "APP_VARIANT": "preview",
         "EAS_GRADLE_CACHE": "1",
-        "EAS_USE_CACHE": "1",
-        "GRADLE_OPTS": "-Dorg.gradle.jvmargs=\"-XX:MaxMetaspaceSize=1g -Xmx4g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
+        "EAS_USE_CACHE": "1"
       }
     },
     "production": {
@@ -43,8 +41,7 @@
       "env": {
         "APP_VARIANT": "production",
         "EAS_GRADLE_CACHE": "1",
-        "EAS_USE_CACHE": "1",
-        "GRADLE_OPTS": "-Dorg.gradle.jvmargs=\"-XX:MaxMetaspaceSize=1g -Xmx4g -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8\" -Dorg.gradle.parallel=false -Dorg.gradle.daemon=false"
+        "EAS_USE_CACHE": "1"
       }
     }
   },
