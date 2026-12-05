@@ -1,6 +1,6 @@
 # Moss Screen System
 
-> **Current specification.** The approved prototype at [`prototype/index.html`](./prototype/index.html) is the canonical visual reference for these screens. The boards in `screens/` predate the visual overhaul and are superseded. Copy may tighten during implementation, but the structure and behaviour below should remain stable.
+> **Current specification.** The approved prototype at [`prototype/index.html`](./prototype/index.html) is the canonical visual reference for these screens, and the boards in [`screens/`](./screens/README.md) show the main ones as the app renders them. Copy may tighten during implementation, but the structure and behaviour below should remain stable.
 
 Moss has three tabs: **Today**, **Rhythm**, and **Settings**. Today, a sit, and the arrival share one stage, with the tabs hidden while sitting. Every screen works stacked on a phone, side by side on a wide window or an open foldable, and in tabletop posture on a half-open foldable. [`BRAND.md`](./BRAND.md) defines the three layouts.
 

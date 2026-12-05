@@ -10,7 +10,7 @@ Moss is a meditation companion that supports the practice without becoming the f
 
 </div>
 
-![Moss daily practice experience](./docs/design/screens/02-daily-practice.png)
+![Today in Moss on light and dark, with the completion sound sheet](./docs/design/screens/02-today.png)
 
 ## Presence without pressure
 
