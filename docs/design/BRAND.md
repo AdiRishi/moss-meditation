@@ -1,6 +1,6 @@
 # Moss Brand System
 
-> **Current specification.** The approved prototype at [`prototype/index.html`](./prototype/index.html) is the canonical visual reference for colour, type, the living horizon, and every screen. The boards in `brand/` predate the visual overhaul. Their foundation and voice still hold, but their green palette, type scale, and components are superseded by this document and `tokens.json`.
+> **Current specification.** The approved prototype at [`prototype/index.html`](./prototype/index.html) is the canonical visual reference for colour, type, the living horizon, and every screen. The boards in [`brand/`](./brand/README.md) summarise this document, and [`tokens.json`](./tokens.json) holds its values.
 
 ## Foundation
 
