@@ -1,5 +1,16 @@
 # Release Notes
 
+## v1.6.4 - 2026-12-05
+
+### Moss 1.6.4
+
+This is a maintenance release with no changes to the in-app experience.
+
+### Internal Changes
+
+- Replaced outdated design boards with captures of the current app and refreshed the brand reference assets.
+- Updated the Android EAS build configuration to prevent out-of-memory failures on SDK 58.
+
 ## v1.6.3 - 2026-12-04
 
 ### More reliable end bells and tab navigation
