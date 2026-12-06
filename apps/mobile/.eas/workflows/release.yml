@@ -4,7 +4,7 @@ defaults:
   image: sdk-58
   tools:
     node: 26.13.1
-    pnpm: 12.23.0
+    pnpm: 12.26.0
 
 on:
   push:
